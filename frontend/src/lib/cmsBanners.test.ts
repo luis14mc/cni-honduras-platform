@@ -13,6 +13,13 @@ import {
 } from "@/src/lib/cmsBanners";
 import type { SiteBanner } from "@/src/types/cms";
 
+const imageFields = {
+  title: "Banner",
+  caption: "",
+  media_type: "image" as const,
+  created_at: "2026-01-01T00:00:00Z",
+};
+
 const baseBanner: SiteBanner = {
   id: 1,
   placement: "home_hero",
@@ -30,8 +37,8 @@ const baseBanner: SiteBanner = {
   dismissible: false,
   background_color: "",
   text_color: "",
-  image: { id: 1, file: "/media/banners/hero-desktop.webp", alt_text: "Hero" },
-  mobile_image: { id: 2, file: "/media/banners/hero-mobile.webp", alt_text: "Hero móvil" },
+  image: { ...imageFields, id: 1, file: "/media/banners/hero-desktop.webp", alt_text: "Hero" },
+  mobile_image: { ...imageFields, id: 2, file: "/media/banners/hero-mobile.webp", alt_text: "Hero móvil" },
   published_at: "2026-01-01T00:00:00Z",
 };
 
@@ -62,6 +69,7 @@ describe("banner images", () => {
     const banner: SiteBanner = {
       ...baseBanner,
       image: {
+        ...imageFields,
         id: 1,
         file: "/media/banners/hero-desktop.webp",
         file_url: "https://api-test.cni.hn/media/banners/hero-desktop.webp",
@@ -117,7 +125,7 @@ describe("heroSlideImages", () => {
     const second = {
       ...baseBanner,
       id: 2,
-      image: { id: 3, file: "/media/banners/hero-2.webp", alt_text: "2" },
+      image: { ...imageFields, id: 3, file: "/media/banners/hero-2.webp", alt_text: "2" },
     };
     expect(heroSlideImages([baseBanner, second])).toEqual([
       "http://localhost:8000/media/banners/hero-desktop.webp",

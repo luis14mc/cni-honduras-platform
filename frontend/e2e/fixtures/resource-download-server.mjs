@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
+import { serveFixtureS3 } from "./media-s3.mjs";
 
 const origin = "http://127.0.0.1:4327";
+const media = "http://localhost:4328/media";
 const category = { documentId: "guides", slug: "guias", title: "Guías", description: "Guías técnicas" };
 const baseDocument = {
   category: "biblioteca",
@@ -10,10 +12,13 @@ const baseDocument = {
 };
 const documents = [
   { ...baseDocument, id: 1, documentId: "freedoc", access: "free", slug: "guia-libre", title: "Guía libre",
-    file: { url: `${origin}/free.pdf`, mime: "application/pdf" } },
+    file: { url: `${origin}/free.pdf`, mime: "application/pdf" },
+    cover: { url: `${media}/recurso_123456789a.webp`, mime: "image/webp" } },
   { ...baseDocument, id: 2, documentId: "gateddoc", access: "gated", slug: "guia-restringida", title: "Guía restringida",
     document_type: "project_sheet", sector: "turismo", file: { url: `${origin}/must-not-leak.pdf` } },
   { ...baseDocument, id: 3, documentId: "otherdoc", access: "gated", slug: "guia-adicional", title: "Guía adicional" },
+  { ...baseDocument, id: 4, documentId: "proxied", access: "free", slug: "guia-media", title: "Guía con proxy",
+    file: { url: `${media}/media/documents/2026/11/guia.pdf`, mime: "application/pdf" } },
 ];
 const articleSlug = "inversion-productiva-prueba";
 const articleTitles = { es: "Impulso a la inversión productiva", en: "Supporting productive investment" };
@@ -39,15 +44,21 @@ createServer(async (request, response) => {
       "Access-Control-Allow-Headers": "Content-Type" }).end();
     return;
   }
+  if (pathname.startsWith("/cni-media-test/")) return serveFixtureS3(request, response, pathname);
   if (pathname === "/health") return json(response, { ok: true });
   if (pathname === "/api/news") {
     const title = articleTitles[searchParams.get("locale")];
     const slug = searchParams.get("filters[slug][$eq]");
     const data = title && (!slug || slug === articleSlug)
-      ? [{ id: 1, slug: articleSlug, title, summary: title, published_date: "2026-11-23", category: "news" }]
+      ? [{ id: 1, slug: articleSlug, title, summary: title, published_date: "2026-11-23", category: "news", cover: { url: `${media}/noticia_123456789a.webp` } }]
       : [];
     return json(response, { data, meta: {} });
   }
+  if (pathname === "/api/v1/investment/projects/") return json(response, [{
+    id: 8, slug: "puerto-de-prueba", title: "Proyecto portuario de prueba", sector,
+    cover_image_url: "/media/media/media_assets/2026/11/portafolio.webp",
+    investment_amount: "1200000", phase: "pre_feasibility",
+  }]);
   if (pathname === "/api/v1/investment/sectors/") return json(response, [sector]);
   if (pathname === "/api/v1/geo/departments/geojson/") {
     return json(response, { type: "FeatureCollection", features: [{ type: "Feature", properties: department, geometry: null }] });
