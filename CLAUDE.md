@@ -104,7 +104,7 @@ Resumen: …
 
 | Agente | Rol |
 |--------|-----|
-| **Cursor** | Implementador — crea rama, código, commit, push, PR |
+| **Codex** | Implementador — crea rama, código, commit, push, PR |
 | **Claude** | Auditor — revisa PR, no implementa |
 | **MiniMax** | Según delegación del humano (implementación o revisión secundaria) |
 

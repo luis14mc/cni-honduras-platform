@@ -9,7 +9,7 @@ pnpm exec playwright test --config playwright.resources.config.ts
 
 ## Staging de Railway
 
-Registre commit, fecha y evidencia antes de autorizar el corte. Use `https://test.cni.hn`, `https://api.test.cni.hn` y `https://cms.test.cni.hn/admin`, según la [guía de Railway](deployment/railway.md).
+Registre commit, fecha y evidencia antes de autorizar el corte. Use `https://testing.cni.hn`, `https://api.testing.cni.hn` y `https://cms.testing.cni.hn/admin`, según la [guía de Railway](deployment/railway.md).
 
 - [ ] Inicio ES y EN, cambio de idioma de ida y vuelta y noticia publicada en cada traducción. Abra una noticia desde Prensa y confirme el título en la ficha.
 - [ ] En Strapi, cree borradores de noticia, documento libre, documento con formulario, banner `site_top` y página. Compruebe los permisos de editor y publicador. Publique las entradas de prueba y verifíquelas en el portal.
@@ -27,15 +27,15 @@ Use la comprobación siguiente para el CMS Django mientras `/cms` siga habilitad
 
 - Staff account with Editor role (or Superuser for admin modules)
 - Browser devtools open (Network + Console)
-- `NEXT_PUBLIC_API_URL=https://api.test.cni.hn/api/v1` on frontend
-- Backend CORS/CSRF includes `https://test.cni.hn`
+- `NEXT_PUBLIC_API_URL=https://api.testing.cni.hn/api/v1` on frontend
+- Backend CORS/CSRF includes `https://testing.cni.hn`
 
 ## 1. Authentication
 
 1. Open `/cms/login`
 2. Confirm CSRF preflight (`GET /api/v1/cms-admin/csrf/`) returns 200
 3. Login with valid credentials
-4. Confirm redirect to `/cms` and `sessionid` cookie (HttpOnly) on `api.test.cni.hn`
+4. Confirm redirect to `/cms` and `sessionid` cookie (HttpOnly) on `api.testing.cni.hn`
 5. Confirm `GET /api/v1/cms-admin/me/` returns user + permissions
 6. Logout — session cleared, redirected to login
 7. Return to `/cms` — should redirect to login (401/expired)
