@@ -63,5 +63,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|favicon\\.ico|robots\\.txt).*)"],
+  matcher: ["/((?!_next/|media(?:/|$)|favicon\\.ico|robots\\.txt).*)"],
 };

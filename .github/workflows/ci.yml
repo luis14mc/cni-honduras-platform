@@ -200,7 +200,7 @@ jobs:
       - name: Test editorial role permissions
         run: |
           npm run validate:news-schema
-          node --test scripts/test-editorial-roles.mjs
+          node --test scripts/test-editorial-roles.mjs scripts/test-rewrite-media-urls.mjs
 
       - name: Start Strapi
         run: |

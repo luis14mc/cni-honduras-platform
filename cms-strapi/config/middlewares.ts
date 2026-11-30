@@ -1,7 +1,8 @@
 import type { Core } from '@strapi/strapi';
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewares => {
-  const r2Host = env('CF_PUBLIC_ACCESS_URL', '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  const publicUrl = env('CF_PUBLIC_ACCESS_URL', '').trim();
+  const mediaOrigin = publicUrl ? new URL(publicUrl).origin : '';
 
   return [
     'strapi::logger',
@@ -18,14 +19,14 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewar
               'data:',
               'blob:',
               'market-assets.strapi.io',
-              ...(r2Host ? [r2Host] : []),
+              ...(mediaOrigin ? [mediaOrigin] : []),
             ],
             'media-src': [
               "'self'",
               'data:',
               'blob:',
               'market-assets.strapi.io',
-              ...(r2Host ? [r2Host] : []),
+              ...(mediaOrigin ? [mediaOrigin] : []),
             ],
             upgradeInsecureRequests: null,
           },

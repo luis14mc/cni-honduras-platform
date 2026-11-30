@@ -67,7 +67,7 @@ Genere una clave de Django distinta en cada entorno con `python -c "import secre
 | `DJANGO_SESSION_COOKIE_SAMESITE` / `DJANGO_CSRF_COOKIE_SAMESITE` | `Lax` | Igual |
 | `USE_S3_STORAGE` | `true` | Igual |
 | `AWS_STORAGE_BUCKET_NAME` | `cni-media-test` | `cni-media-prod` |
-| `AWS_S3_CUSTOM_DOMAIN` | `pub-<id>.r2.dev` | `media.cni.hn` |
+| `AWS_S3_CUSTOM_DOMAIN` | `testing.cni.hn/media` | `cni.hn/media` |
 | `AWS_S3_ENDPOINT_URL` | `<endpoint S3 de R2>` | `<endpoint S3 de R2>` |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `<credencial R2 pública, escritura staging>` | `<credencial R2 pública, escritura producción>` |
 | `AWS_S3_REGION_NAME` / `AWS_S3_ADDRESSING_STYLE` | `auto` / `path` | Igual |
@@ -105,7 +105,7 @@ Genere una clave de Django distinta en cada entorno con `python -c "import secre
 | `STRAPI_PREVIEW_ORIGIN` | `https://testing.cni.hn` | `https://cni.hn` |
 | `STRAPI_PREVIEW_SECRET` | `<secreto de preview staging>` | `<secreto de preview producción>` |
 | `STRAPI_REQUIRE_R2` | `true` | Igual |
-| `CF_BUCKET` / `CF_PUBLIC_ACCESS_URL` | `cni-media-test` / `https://pub-<id>.r2.dev` | `cni-media-prod` / `https://media.cni.hn` |
+| `CF_BUCKET` / `CF_PUBLIC_ACCESS_URL` | `cni-media-test` / `https://testing.cni.hn/media` | `cni-media-prod` / `https://cni.hn/media` |
 | `CF_ENDPOINT` | `<endpoint S3 de R2>` | `<endpoint S3 de R2>` |
 | `CF_ACCESS_KEY_ID` / `CF_ACCESS_SECRET` | `<credencial R2 pública, escritura staging>` | `<credencial R2 pública, escritura producción>` |
 | `GATED_RESOURCE_BUCKET` | `cni-private-test` | `cni-private-prod` |
@@ -120,7 +120,10 @@ Genere una clave de Django distinta en cada entorno con `python -c "import secre
 | `NEXT_PUBLIC_SITE_URL` | `https://testing.cni.hn` | `https://cni.hn` |
 | `NEXT_PUBLIC_API_URL` | `https://api.testing.cni.hn/api/v1` | `https://api.cni.hn/api/v1` |
 | `NEXT_PUBLIC_CMS_ENV` | `staging` | `production` |
-| `NEXT_PUBLIC_MEDIA_HOSTNAME` | `pub-<id>.r2.dev` | `media.cni.hn` |
+| `NEXT_PUBLIC_MEDIA_HOSTNAME` | `testing.cni.hn` | `cni.hn` |
+| `MEDIA_BUCKET` | `cni-media-test` | `cni-media-prod` |
+| `MEDIA_ENDPOINT` | `<endpoint HTTPS de la API S3 de R2>` | `<endpoint HTTPS de la API S3 de R2>` |
+| `MEDIA_ACCESS_KEY` / `MEDIA_SECRET_KEY` | `<credenciales de cni-media-test-ro>` | `<credenciales de cni-media-prod-ro>` |
 | `NEXT_PUBLIC_STRAPI_URL` | `/strapi-api` | Igual |
 | `STRAPI_URL` / `STRAPI_ORIGIN` | `https://cms.testing.cni.hn` | `https://cms.cni.hn` |
 | `STRAPI_API_TOKEN` | `<token de lectura editorial y preview staging>` | `<token de lectura editorial y preview producción>` |
@@ -138,22 +141,33 @@ Use el origen de cada entorno exactamente como figura en la tabla, sin barra fin
 
 ## DNS y almacenamiento
 
-El DNS autoritativo de `cni.hn` sigue en **punto.hn**. Para staging, cree allí los CNAME de `testing`, `api.testing` y `cms.testing` hacia el destino de Railway de cada servicio. Cree también en punto.hn el TXT de verificación que Railway emita por cada dominio. Railway emite los certificados TLS tras validar los registros.
+El DNS autoritativo de `cni.hn` se mantiene en **punto.hn**. Cree allí los registros para ambos entornos y use los destinos y TXT que Railway emita. Railway provisiona los certificados TLS. [Dominios en Railway](https://docs.railway.com/networking/domains/working-with-domains).
 
-Las imágenes de staging se sirven desde la **Public Development URL** de `cni-media-test`. Sustituya `<id>` en las variables por el valor asignado a ese bucket. [URL pública de R2 para pruebas](https://developers.cloudflare.com/r2/buckets/public-buckets/).
-
-**Requisito previo de producción.** Traslade el DNS autoritativo de `cni.hn` de punto.hn a Cloudflare para poder asociar `media.cni.hn` al bucket `cni-media-prod`. Antes de cambiar los servidores de nombres, copie y verifique la zona actual, incluidos los registros de staging y correo. Complete el traslado, conecte el dominio desde R2 y confirme que un objeto público responde por HTTPS en `media.cni.hn` antes del corte del portal. [Dominios personalizados de R2](https://developers.cloudflare.com/r2/buckets/public-buckets/#connect-a-bucket-to-a-custom-domain).
-
-| Nombre de producción en Cloudflare | Registro y destino |
+| Nombre en punto.hn | Registro y destino |
 | --- | --- |
-| `@` | CNAME al destino de Railway del frontend. Cloudflare aplana el CNAME de la raíz. |
-| `api`, `cms`, `stats` | CNAME al destino que Railway emita para Django, Strapi y Umami respectivamente. |
-| `www` | CNAME a `cni.hn` con proxy Cloudflare activo. |
-| `media` | Registro gestionado por Cloudflare al conectar `media.cni.hn` a `cni-media-prod` desde R2. |
-| Verificación Railway | Un TXT por cada dominio de Railway, con el nombre y valor exactos que emita el servicio. |
+| `testing`, `api.testing`, `cms.testing` | CNAME hacia el frontend, Django y Strapi de staging respectivamente. |
+| `@` | Registro de raíz compatible con punto.hn, con el destino indicado por Railway para el frontend de producción. Confirme el soporte del registro de raíz antes del corte. |
+| `api`, `cms`, `stats` | CNAME hacia Django, Strapi y Umami de producción respectivamente. |
+| `www` | Agregue `www.cni.hn` al frontend de producción en Railway y cree el CNAME/TXT correspondientes. Next responde 301 al dominio canónico y conserva ruta y query. Como alternativa, use forwarding HTTPS de punto.hn si permite conservar ambos. |
+| Verificación Railway | TXT de cada dominio, con el nombre y valor exactos que emita Railway. |
 | Verificación Search Console | TXT de Google en `@` si se verifica la propiedad de dominio. |
 
-En Cloudflare, configure primero los CNAME de Railway en modo DNS only y confirme el certificado TLS antes del corte. Si activa el proxy de Cloudflare, use Full (strict). En Cloudflare cree una Single Redirect con filtro `http.host eq "www.cni.hn"`, destino dinámico `concat("https://cni.hn", http.request.uri.path)`, código **301** y **Preserve query string** habilitado. Los buckets privados `cni-private-test` y `cni-private-prod` quedan con acceso público y `r2.dev` deshabilitados y sin dominios. El endpoint S3 sale del panel R2. Limite cada credencial al bucket y entorno correspondiente. [DNS de Railway](https://docs.railway.com/networking/domains/working-with-domains) · [Dominios de R2](https://developers.cloudflare.com/r2/buckets/public-buckets/).
+### Proxy de archivos públicos
+
+El frontend sirve imágenes y PDF libres en `https://testing.cni.hn/media/…` y `https://cni.hn/media/…`. Cree un token S3 de lectura de objetos por entorno, limitado a su bucket de medios: `cni-media-test-ro` para `cni-media-test` y `cni-media-prod-ro` para `cni-media-prod`. Guarde las credenciales como variables de servidor del frontend. Use el endpoint S3 de R2, disponible en el panel del bucket. Las descargas con formulario y los buckets privados conservan su flujo y sus credenciales independientes.
+
+En Railway, active **Edge → Enable CDN Caching** para el servicio `frontend` en ambos entornos. El proxy envía `Cache-Control: public, max-age=31536000, immutable` en respuestas de medios válidas. Suba un objeto nuevo para obtener una clave nueva cuando cambie un archivo. Conserve `AWS_S3_FILE_OVERWRITE=false`. Django incluye `media/` en la clave de R2, por lo que su URL puede ser `/media/media/documents/…`. Strapi genera claves con hash. [Caché de Railway](https://railway.com/changelog/2026-03-27-cdn).
+
+### Reescribir URLs de Strapi
+
+Despliegue primero el proxy y compruebe una clave conocida de cada origen. Después cambie `AWS_S3_CUSTOM_DOMAIN` y `CF_PUBLIC_ACCESS_URL`. Django genera las URLs al vuelo. Para actualizar URLs ya almacenadas por Strapi, tome un respaldo de su PostgreSQL y ejecute desde `cms-strapi/` dentro del entorno correspondiente, con las variables de base del servicio.
+
+```sh
+node scripts/rewrite-media-urls.mjs --from 'https://pub-<id>.r2.dev' --to 'https://testing.cni.hn/media'
+node scripts/rewrite-media-urls.mjs --from 'https://pub-<id>.r2.dev' --to 'https://testing.cni.hn/media' --apply
+```
+
+Sustituya el hostname anterior por el del bucket que se usaba en ese entorno. Para producción use `--to 'https://cni.hn/media'`. El primer comando solo audita. `--apply` actualiza `files.url` y las URLs de las variantes en `files.formats`, en una transacción. Repita la auditoría y confirme cero cambios pendientes. Tras verificar contenidos y miniaturas, puede deshabilitar la URL pública anterior de R2.
 
 ## Orden de despliegue
 
@@ -177,7 +191,7 @@ En Cloudflare, configure primero los CNAME de Railway en modo DNS only y confirm
 3. Despliegue Strapi y confirme `/_health`, `/api/health` (conectividad de base) y `/admin`. Cree los tokens de lectura y migración en Strapi y cargue sus variables en los servicios correspondientes. En el backend ejecute `python manage.py migrate_editorial_to_strapi` para auditar, luego con `--apply`. Revise y publique los borradores desde el editor. Ejecute con `--verify-published` hasta obtener código 0 y retire el token temporal.
 4. Active el cron tras migrar Django. Despliegue Next con `CNI_BANNER_SOURCE=django` para validar el portal, y cambie a `strapi` tras verificar la publicación de banners. El retiro del CMS editorial legado corresponde al PR final del #80.
 5. Promueva `master` a `testing` por PR. Una vez desplegado ese commit, ejecute el [smoke test del #86](../CMS_STAGING_SMOKE_TEST.md). Compruebe la entrega al CRM de staging, navegación ES/EN, mapa, ficha, prensa, carga pública y descarga firmada. Repita la prueba de archivos tras un redeploy. Valide inicio, noticia y ficha en Rich Results Test. Compruebe el encabezado `X-Robots-Tag: noindex, nofollow` y la regla `Disallow: /` en `/robots.txt`. Registre el SHA desplegado.
-6. Con el smoke en verde para ese SHA, abra el PR de `testing` hacia `production` y obtenga la aprobación del CNI. Prepare las variables, bases y Umami de producción antes del merge. Tras la CI del commit de merge y el autodeploy, confirme el SHA y los healthchecks de Railway. Antes del corte del portal, confirme el traslado del DNS y el acceso HTTPS a `media.cni.hn`. Siga el [checklist de producción](checklist-produccion.md).
+6. Con el smoke en verde para ese SHA, abra el PR de `testing` hacia `production` y obtenga la aprobación del CNI. Prepare las variables, bases y Umami de producción antes del merge. Tras la CI del commit de merge y el autodeploy, confirme el SHA y los healthchecks de Railway. Antes del corte del portal, confirme que punto.hn sigue como DNS autoritativo y que el proxy HTTPS entrega los archivos públicos. Siga el [checklist de producción](checklist-produccion.md).
 
 ## Backups y rollback
 
