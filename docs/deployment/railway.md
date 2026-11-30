@@ -7,7 +7,7 @@ Un proyecto con entornos `staging` y `production`. Cada entorno tiene Django, cr
 | Rama | Entorno Railway | Cómo se promueve |
 | --- | --- | --- |
 | `master` | Integración y CI | PR de feature auditado |
-| `testing` | `staging` · `test.cni.hn` | PR de `master` hacia `testing` |
+| `testing` | `staging` · `testing.cni.hn` | PR de `master` hacia `testing` |
 | `production` | `production` · `cni.hn` | PR de `testing` hacia `production`, con el smoke de staging en verde y aprobación del CNI |
 
 En cada servicio de código fuente (`backend`, `cron-crm`, `cms` y `frontend`), seleccione `testing` como rama de despliegue en staging y `production` en producción. Habilite autodeploy y **Wait for CI** en ambos entornos. Los servicios basados en plantillas conservan su propia fuente. Durante la adopción del flujo, confirme que cada primer merge de promoción incorpora el workflow actualizado y que Railway espera la CI del commit posterior al merge. [Configuración de autodeploy en Railway](https://docs.railway.com/deployments/github-autodeploys).
@@ -18,16 +18,29 @@ Proteja `testing` y `production` en GitHub con PR y CI obligatorios y bloqueo de
 
 Los servicios de aplicación usan Dockerfiles. Configure los campos de la tabla en Settings de cada servicio. Railway retiró el soporte para configurar servicios nuevos con `railway.json`. Los Dockerfiles siguen siendo la fuente del build. [Documentación de Railway sobre Config as Code](https://docs.railway.com/config-as-code).
 
-| Servicio | Fuente y raíz | Start Command | Pre-deploy Command | Healthcheck |
-| --- | --- | --- | --- | --- |
-| `db-geo` | Plantilla PostGIS, PostgreSQL 16, volumen persistente | Plantilla | — | `pg_isready` y `SELECT PostGIS_Version()` desde la red privada |
-| `backend` | GitHub, `/`, `docker/backend/Dockerfile` | `sh -c 'exec gunicorn config.wsgi:application --bind "0.0.0.0:$PORT"'` | `python manage.py migrate --noinput` | `/health/`, 120 s |
-| `cron-crm` | GitHub, `/`, el mismo Dockerfile de Django | `python manage.py process_webhook_events` | — | Revisar ejecución, salida y entrega en CRM |
-| `db-strapi` | Plantilla PostgreSQL, volumen persistente | Plantilla | — | `pg_isready` desde la red privada |
-| `cms` | GitHub, `/cms-strapi`, `Dockerfile` | CMD del Dockerfile | — | `/_health`, 180 s, devuelve HTTP 204 |
-| `frontend` | GitHub, `/frontend`, `Dockerfile` | CMD del Dockerfile | — | `/`, 120 s |
-| `db-umami` | PostgreSQL de la plantilla Umami, solo producción | Plantilla | — | `pg_isready` desde la red privada |
-| `umami` | Plantilla oficial de Umami, 3.2 o posterior, solo producción | Plantilla | — | `/api/heartbeat`, 120 s |
+| Servicio | Rama en staging | Rama en production | Root Directory | Dockerfile | Watch Paths |
+| --- | --- | --- | --- | --- | --- |
+| `backend` | `testing` | `production` | `/` | `docker/backend/Dockerfile` | `/backend/**` y `/docker/backend/**` |
+| `cron-crm` | `testing` | `production` | `/` | `docker/backend/Dockerfile` | `/backend/**` y `/docker/backend/**` |
+| `cms` | `testing` | `production` | `/cms-strapi` | `Dockerfile` | `/cms-strapi/**` |
+| `frontend` | `testing` | `production` | `/frontend` | `Dockerfile` | `/frontend/**` |
+| `db-geo` | Plantilla PostGIS (PostgreSQL 16) | Plantilla PostGIS (PostgreSQL 16) | — | — | — |
+| `db-strapi` | Plantilla PostgreSQL | Plantilla PostgreSQL | — | — | — |
+| `db-umami` | — | PostgreSQL de la plantilla Umami | — | — | — |
+| `umami` | — | Plantilla oficial de Umami (3.2 o posterior) | — | — | — |
+
+Las rutas de Dockerfile son relativas al Root Directory. Para Django y el cron, configure `RAILWAY_DOCKERFILE_PATH=docker/backend/Dockerfile`. Strapi y Next detectan su `Dockerfile` en el directorio del servicio. En **Watch Paths**, ingrese un patrón por línea. Los patrones parten de la raíz del repositorio. [Configuración de builds](https://docs.railway.com/builds/build-configuration) · [Dockerfiles](https://docs.railway.com/builds/dockerfiles).
+
+| Servicio | Start Command | Pre-deploy Command | Healthcheck |
+| --- | --- | --- | --- |
+| `db-geo` | Plantilla | — | `pg_isready` y `SELECT PostGIS_Version()` desde la red privada |
+| `backend` | `sh -c 'exec gunicorn config.wsgi:application --bind "0.0.0.0:$PORT"'` | `python manage.py migrate --noinput` | `/health/`, 120 s |
+| `cron-crm` | `python manage.py process_webhook_events` | — | Revisar ejecución, salida y entrega en CRM |
+| `db-strapi` | Plantilla | — | `pg_isready` desde la red privada |
+| `cms` | CMD del Dockerfile | — | `/_health`, 180 s, devuelve HTTP 204 |
+| `frontend` | CMD del Dockerfile | — | `/`, 120 s |
+| `db-umami` | Plantilla | — | `pg_isready` desde la red privada |
+| `umami` | Plantilla | — | `/api/heartbeat`, 120 s |
 
 Configure `cron-crm` con `*/5 * * * *` (UTC), Restart Policy **Never**, sin puerto público ni healthcheck HTTP. Confirme que el proceso termina dentro del intervalo en pruebas. El puerto de destino de cada dominio público es el `PORT` indicado en las variables. Los tres PostgreSQL usan red privada, sin TCP proxy público. Compruebe que el PostGIS elegido exporta `DATABASE_URL` y que la base permite usar la extensión.
 
@@ -47,25 +60,25 @@ Genere una clave de Django distinta en cada entorno con `python -c "import secre
 | `DJANGO_DEBUG` / `DJANGO_ENABLE_GIS` | `false` / `true` | Igual |
 | `DATABASE_URL` | `${{db-geo.DATABASE_URL}}` | Igual |
 | `DJANGO_SECRET_KEY` | `<clave Django staging>` | `<clave Django producción>` |
-| `DJANGO_ALLOWED_HOSTS` | `api.test.cni.hn,healthcheck.railway.app` | `api.cni.hn,healthcheck.railway.app` |
-| `CORS_ALLOWED_ORIGINS` | `https://test.cni.hn` | `https://cni.hn` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://test.cni.hn,https://api.test.cni.hn` | `https://cni.hn,https://api.cni.hn` |
+| `DJANGO_ALLOWED_HOSTS` | `api.testing.cni.hn,healthcheck.railway.app` | `api.cni.hn,healthcheck.railway.app` |
+| `CORS_ALLOWED_ORIGINS` | `https://testing.cni.hn` | `https://cni.hn` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://testing.cni.hn,https://api.testing.cni.hn` | `https://cni.hn,https://api.cni.hn` |
 | `CORS_ALLOW_CREDENTIALS` / `DJANGO_USE_SECURE_PROXY_HEADERS` / `DJANGO_SECURE_SSL_REDIRECT` | `true` | Igual |
 | `DJANGO_SESSION_COOKIE_SAMESITE` / `DJANGO_CSRF_COOKIE_SAMESITE` | `Lax` | Igual |
 | `USE_S3_STORAGE` | `true` | Igual |
 | `AWS_STORAGE_BUCKET_NAME` | `cni-media-test` | `cni-media-prod` |
-| `AWS_S3_CUSTOM_DOMAIN` | `media.test.cni.hn` | `media.cni.hn` |
+| `AWS_S3_CUSTOM_DOMAIN` | `media.testing.cni.hn` | `media.cni.hn` |
 | `AWS_S3_ENDPOINT_URL` | `<endpoint S3 de R2>` | `<endpoint S3 de R2>` |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `<credencial R2 pública, escritura staging>` | `<credencial R2 pública, escritura producción>` |
 | `AWS_S3_REGION_NAME` / `AWS_S3_ADDRESSING_STYLE` | `auto` / `path` | Igual |
 | `AWS_QUERYSTRING_AUTH` / `AWS_S3_FILE_OVERWRITE` | `false` | Igual |
 | `AWS_DEFAULT_ACL` | Vacía | Igual |
-| `GATED_RESOURCE_STRAPI_URL` | `https://cms.test.cni.hn` | `https://cms.cni.hn` |
+| `GATED_RESOURCE_STRAPI_URL` | `https://cms.testing.cni.hn` | `https://cms.cni.hn` |
 | `GATED_RESOURCE_STRAPI_TOKEN` | `<token lector de documentos staging>` | `<token lector de documentos producción>` |
 | `GATED_RESOURCE_BUCKET` | `cni-private-test` | `cni-private-prod` |
 | `GATED_RESOURCE_ENDPOINT` / `GATED_RESOURCE_REGION` | `<endpoint S3 de R2>` / `auto` | Igual |
 | `GATED_RESOURCE_ACCESS_KEY` / `GATED_RESOURCE_SECRET_KEY` | `<credencial de solo lectura del bucket privado staging>` | `<credencial de solo lectura del bucket privado producción>` |
-| `STRAPI_MIGRATION_URL` / `STRAPI_MIGRATION_TOKEN` (temporales) | `https://cms.test.cni.hn` / `<token de migración staging>` | `https://cms.cni.hn` / `<token de migración producción si corresponde>` |
+| `STRAPI_MIGRATION_URL` / `STRAPI_MIGRATION_TOKEN` (temporales) | `https://cms.testing.cni.hn` / `<token de migración staging>` | `https://cms.cni.hn` / `<token de migración producción si corresponde>` |
 
 ### cron-crm
 
@@ -88,11 +101,11 @@ Genere una clave de Django distinta en cada entorno con `python -c "import secre
 | `APP_KEYS` | `<claves aleatorias separadas por comas para staging>` | `<claves aleatorias separadas por comas para producción>` |
 | `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT`, `ENCRYPTION_KEY`, `JWT_SECRET` | `<un valor aleatorio y distinto para cada variable>` | `<nuevos valores aleatorios y distintos>` |
 | `STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE` / `ADMIN_PATH` | `es` / `/admin` | Igual |
-| `STRAPI_PUBLIC_URL` | `https://cms.test.cni.hn` | `https://cms.cni.hn` |
-| `STRAPI_PREVIEW_ORIGIN` | `https://test.cni.hn` | `https://cni.hn` |
+| `STRAPI_PUBLIC_URL` | `https://cms.testing.cni.hn` | `https://cms.cni.hn` |
+| `STRAPI_PREVIEW_ORIGIN` | `https://testing.cni.hn` | `https://cni.hn` |
 | `STRAPI_PREVIEW_SECRET` | `<secreto de preview staging>` | `<secreto de preview producción>` |
 | `STRAPI_REQUIRE_R2` | `true` | Igual |
-| `CF_BUCKET` / `CF_PUBLIC_ACCESS_URL` | `cni-media-test` / `https://media.test.cni.hn` | `cni-media-prod` / `https://media.cni.hn` |
+| `CF_BUCKET` / `CF_PUBLIC_ACCESS_URL` | `cni-media-test` / `https://media.testing.cni.hn` | `cni-media-prod` / `https://media.cni.hn` |
 | `CF_ENDPOINT` | `<endpoint S3 de R2>` | `<endpoint S3 de R2>` |
 | `CF_ACCESS_KEY_ID` / `CF_ACCESS_SECRET` | `<credencial R2 pública, escritura staging>` | `<credencial R2 pública, escritura producción>` |
 | `GATED_RESOURCE_BUCKET` | `cni-private-test` | `cni-private-prod` |
@@ -104,12 +117,12 @@ Genere una clave de Django distinta en cada entorno con `python -c "import secre
 | Variable | staging | production |
 | --- | --- | --- |
 | `PORT` | `3000` | Igual |
-| `NEXT_PUBLIC_SITE_URL` | `https://test.cni.hn` | `https://cni.hn` |
-| `NEXT_PUBLIC_API_URL` | `https://api.test.cni.hn/api/v1` | `https://api.cni.hn/api/v1` |
+| `NEXT_PUBLIC_SITE_URL` | `https://testing.cni.hn` | `https://cni.hn` |
+| `NEXT_PUBLIC_API_URL` | `https://api.testing.cni.hn/api/v1` | `https://api.cni.hn/api/v1` |
 | `NEXT_PUBLIC_CMS_ENV` | `staging` | `production` |
-| `NEXT_PUBLIC_MEDIA_HOSTNAME` | `media.test.cni.hn` | `media.cni.hn` |
+| `NEXT_PUBLIC_MEDIA_HOSTNAME` | `media.testing.cni.hn` | `media.cni.hn` |
 | `NEXT_PUBLIC_STRAPI_URL` | `/strapi-api` | Igual |
-| `STRAPI_URL` / `STRAPI_ORIGIN` | `https://cms.test.cni.hn` | `https://cms.cni.hn` |
+| `STRAPI_URL` / `STRAPI_ORIGIN` | `https://cms.testing.cni.hn` | `https://cms.cni.hn` |
 | `STRAPI_API_TOKEN` | `<token de lectura editorial y preview staging>` | `<token de lectura editorial y preview producción>` |
 | `STRAPI_PREVIEW_SECRET` | `${{cms.STRAPI_PREVIEW_SECRET}}` | Igual |
 | `CNI_BANNER_SOURCE` | `django` hasta verificar publicación, luego `strapi` | Mismo criterio |
@@ -127,12 +140,12 @@ Use el origen de cada entorno exactamente como figura en la tabla, sin barra fin
 
 | Nombre en la zona cni.hn | Registro y destino |
 | --- | --- |
-| `@`, `test` | CNAME al destino que Railway emita para el frontend de su entorno. Cloudflare aplana el CNAME de la raíz. |
-| `api`, `api.test` | CNAME al destino emitido para Django por entorno |
-| `cms`, `cms.test` | CNAME al destino emitido para Strapi por entorno |
+| `@`, `testing` | CNAME al destino que Railway emita para el frontend de su entorno. Cloudflare aplana el CNAME de la raíz. |
+| `api`, `api.testing` | CNAME al destino emitido para Django por entorno |
+| `cms`, `cms.testing` | CNAME al destino emitido para Strapi por entorno |
 | `stats` | CNAME al destino emitido para Umami en producción |
 | `www` | CNAME a `cni.hn` con proxy Cloudflare activo |
-| `media`, `media.test` | CNAME gestionado por Cloudflare al conectar `media.cni.hn` a `cni-media-prod` y `media.test.cni.hn` a `cni-media-test` desde R2 |
+| `media`, `media.testing` | CNAME gestionado por Cloudflare al conectar `media.cni.hn` a `cni-media-prod` y `media.testing.cni.hn` a `cni-media-test` desde R2 |
 | Verificación Railway | Un TXT por cada dominio agregado a Railway. Use el nombre y valor exactos que emita ese servicio. |
 | Verificación Search Console | TXT de Google en `@` si se verifica la propiedad de dominio |
 

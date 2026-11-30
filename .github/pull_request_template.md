@@ -62,7 +62,7 @@
 
 
 ## Rutas para validar
-<!-- URLs en test.cni.hn o local -->
+<!-- URLs en testing.cni.hn o local -->
 
 
 ## Capturas
