@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { SectorIcon } from "@/src/components/cni/SectorIcon";
 import { sectorPalette } from "@/src/lib/sectorVisuals";
 import type { Locale } from "@/src/i18n/config";
@@ -30,6 +31,8 @@ export function MapResultsList({
   onSelectProject: (project: MapInvestmentProject) => void;
   onHoverProject: (id: number | null) => void;
 }) {
+  const [order, setOrder] = useState("investment");
+  const sorted = order === "name" ? [...projects].sort((a, b) => a.title.localeCompare(b.title, locale)) : projects;
   return (
     <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
       {loading ? <p className="text-sm text-[#d5e3ff]/70">{copy.loadingProjects}</p> : null}
@@ -37,8 +40,18 @@ export function MapResultsList({
       {!loading && !error && projects.length === 0 ? (
         <p className="text-sm text-[#d5e3ff]/70">{emptyMessage}</p>
       ) : null}
+      {projects.length > 1 && (
+        <label className="mb-3 flex items-center justify-between gap-2 text-sm">
+          {locale === "es" ? "Ordenar por" : "Sort by"}
+          <select className="rounded-lg border border-white/20 bg-[#171d38] px-2 py-1"
+            value={order} onChange={(event) => setOrder(event.target.value)}>
+            <option value="investment">{locale === "es" ? "Inversión" : "Investment"}</option>
+            <option value="name">{locale === "es" ? "Nombre" : "Name"}</option>
+          </select>
+        </label>
+      )}
       <ul className="space-y-2">
-        {projects.map((item) => {
+        {sorted.map((item) => {
           const kind = item.kind ?? "project";
           const amount = item.amountText || formatMapInvestment(item.investment_amount, locale);
           return (

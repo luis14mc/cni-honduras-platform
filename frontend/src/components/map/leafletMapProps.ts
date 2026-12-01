@@ -1,3 +1,4 @@
+import type { MapMode } from "./MapDepartmentCard";
 
 import type {
   DepartmentFeatureCollection,
@@ -16,6 +17,8 @@ import type {
 import { InfrastructureTooltipCopy, RegionTooltipCopy } from "./mapLeafletVisuals";
 export type LeafletMapProps = {
   data: DepartmentFeatureCollection;
+  mode?: MapMode;
+  locale?: "es" | "en";
   summaries: Map<string, MapDepartmentSummary>;
   activeSector: string;
   selectedDepartmentSlug: string | null;

@@ -40,6 +40,7 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   });
 
   await page.goto("/portafolio/mapa");
+  await page.getByText("Filtros", { exact: true }).click();
   const sectorSelect = page.getByLabel("Filtrar por sector");
   await expect(sectorSelect.locator("option").nth(1)).toHaveText("Turismo");
   await sectorSelect.selectOption("turismo");
@@ -49,17 +50,23 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   await page.getByRole("combobox", { name: "Departamento", exact: true }).selectOption("cortes");
   await page.getByRole("combobox", { name: "Etapa", exact: true }).selectOption("implementing");
   await page.getByRole("spinbutton", { name: "Inversión mínima (USD)", exact: true }).fill("1000000");
+  await page.getByText("Filtros", { exact: true }).click();
+  await page.locator(".cni-map-results summary").click();
   await page.getByRole("tab", { name: "Proyectos", exact: true }).click();
   await expect.poll(() => Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({
     sector: "turismo", department: "cortes", kind: "project", stage: "implementing", minInvestment: "1000000",
   });
 
   await page.reload();
+  await page.getByText("Filtros", { exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Departamento", exact: true })).toHaveValue("cortes");
   await expect(page.getByRole("spinbutton", { name: "Inversión mínima (USD)", exact: true })).toHaveValue("1000000");
-  const results = page.locator("aside");
+  await page.getByText("Filtros", { exact: true }).click();
+  await page.locator(".cni-map-results summary").click();
+  const results = page.locator(".cni-map-results aside");
   await expect(results.getByRole("button", { name: /Proyecto turístico de Cortés/ })).toBeVisible();
   await expect(results.getByRole("button", { name: /Proyecto turístico de Atlántida|Proyecto energético de Cortés/ })).toHaveCount(0);
+  await page.locator(".cni-map-results summary").click();
   await page.locator("#investment-map-canvas").scrollIntoViewIfNeeded();
   const marker = page.locator(".leaflet-marker-icon[title='Proyecto turístico de Cortés']");
   await expect(marker).toBeVisible();
@@ -67,4 +74,9 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   await expect(marker).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("link", { name: "Ver ficha completa" })).toHaveAttribute("href", "/portafolio/fichas-proyectos/turismo-cortes");
+  await expect(page.locator(".leaflet-cni-neighbor-context-pane path").first()).toBeAttached();
+  await expect(page.locator(".leaflet-cni-neighbor-context-pane .leaflet-interactive")).toHaveCount(0);
+  await page.getByRole("button", { name: /^Oportunidades ·/ }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get("kinds")).toBe("project,opportunity");
+
 });

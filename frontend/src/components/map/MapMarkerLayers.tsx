@@ -1,20 +1,25 @@
 import L from "leaflet";
-import { Marker, Pane, Tooltip } from "react-leaflet";
+import { useState } from "react";
+import { sectorPalette } from "@/src/lib/sectorVisuals";
+import type { MapInvestmentProject } from "@/src/lib/types/investment-map";
+import { Marker, Pane, Tooltip, useMapEvents } from "react-leaflet";
 
 import type { PortCategory } from "@/src/lib/types/investment-map";
 import { localizeInfrastructure, toLeafletPointPosition } from "@/src/lib/types/investment-map";
 import { groupMarkersByPosition } from "@/src/lib/mapMarkers";
 
 import {
-  MARKER_FILL,
   MARKER_SELECTED,
-  MARKER_OPPORTUNITY,
   MARKER_STROKE,
   PROJECTS_PANE_Z,
   INFRASTRUCTURE_MARKERS,
   clusterDivIcon,
 } from "./mapLeafletVisuals";
 import type { LeafletMapProps } from "./leafletMapProps";
+
+function projectColor(project: MapInvestmentProject) {
+  return sectorPalette(project.sector ?? { slug: "" }).accent;
+}
 
 function markerSelection(select: () => void): L.LeafletEventHandlerFnMap {
   return {
@@ -31,6 +36,8 @@ function markerSelection(select: () => void): L.LeafletEventHandlerFnMap {
 export function MapMarkerLayers({
   markerProjects,
   selectedProjectId,
+  selectedDepartmentSlug,
+  summaries,
   onSelectProject,
   hoveredProjectId = null,
   onSelectCluster,
@@ -40,9 +47,11 @@ export function MapMarkerLayers({
   onSelectInfrastructure,
   infrastructureCopy,
 }: LeafletMapProps) {
+  const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const [zoom, setZoom] = useState(() => map.getZoom());
   return <>
       <Pane name="cni-projects" style={{ zIndex: PROJECTS_PANE_Z }}>
-      {groupMarkersByPosition(markerProjects).map((group) => {
+      {(zoom >= 8 || selectedDepartmentSlug || !summaries.size ? groupMarkersByPosition(markerProjects) : []).map((group) => {
         const highlighted = group.items.some(
           (item) => item.id === selectedProjectId || item.id === hoveredProjectId,
         );
@@ -53,14 +62,16 @@ export function MapMarkerLayers({
           "";
         if (group.items.length === 1) {
           const project = group.items[0];
-          const color = project.kind === "opportunity" ? MARKER_OPPORTUNITY : MARKER_FILL;
+          const color = projectColor(project);
+          const kind = project.kind ?? "project";
           const border = highlighted ? MARKER_SELECTED : MARKER_STROKE;
-          const size = highlighted ? 22 : 14;
+          const amount = Number(project.investment_amount ?? 0);
+          const size = highlighted || amount >= 100_000_000 ? 24 : amount >= 10_000_000 ? 20 : 16;
           const icon = L.divIcon({
             className: "",
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2],
-            html: `<span style="display:block;width:100%;height:100%;border-radius:50%;background:${color};border:${highlighted ? 3 : 2}px solid ${border}"></span>`,
+            html: `<span class="cni-map-project-pin cni-map-pin-${kind}" style="--pin-color:${color};--pin-border:${border}"></span>`,
           });
           return (
             <Marker
@@ -75,9 +86,7 @@ export function MapMarkerLayers({
             </Marker>
           );
         }
-        const projectCount = group.items.filter((item) => (item.kind ?? "project") === "project").length;
-        const opportunityCount = group.items.length - projectCount;
-        const icon = clusterDivIcon(group.items.length, highlighted, projectCount, opportunityCount);
+        const icon = clusterDivIcon(group.items.map(projectColor), highlighted);
         const title = clusterTooltip ? clusterTooltip(group.items.length, place) : `${group.items.length} · ${place}`;
         return (
           <Marker
