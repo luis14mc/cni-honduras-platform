@@ -137,7 +137,7 @@ export function MapLayer({
                   weight: 2.8,
                   opacity: 1,
                   fillColor: HOVER_FILL,
-                  fillOpacity: 0.68,
+                  fillOpacity: 0.45,
                 });
               }
               pathLayer.bringToFront();
@@ -175,7 +175,7 @@ export function MapLayer({
                   weight: 1.6,
                   opacity: 1,
                   fillColor: HOVER_FILL,
-                  fillOpacity: 0.72,
+                  fillOpacity: 0.45,
                 });
                 pathLayer.bringToFront();
               },

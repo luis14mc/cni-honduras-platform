@@ -21,8 +21,10 @@ export const STROKE = "#b6c5d7";
 export const MUNICIPALITY_STROKE = "#7BA3D4";
 export const FILL_BASE = "#526685";
 export const FILL_ACTIVE = "#627b99";
-export const HOVER_FILL = "var(--cni-tertiary-gold)";
-const SELECTED_FILL = HOVER_FILL;
+// Resolved value of --cni-tertiary-gold for Leaflet SVG attributes.
+export const CNI_GREEN = "#35A963";
+export const HOVER_FILL = CNI_GREEN;
+const SELECTED_FILL = CNI_GREEN;
 export const SELECTED_STROKE = "#334E88";
 export const MARKER_SELECTED = "#F7BF06";
 export const MARKER_OPPORTUNITY = "#F7BF06";
