@@ -1,7 +1,6 @@
 import { trackEvent } from "@/src/lib/analytics";
 import { useMapLayerFilters, useMapLayerResults } from "./useMapLayerFilters";
 import { useMapFilters } from "./useMapFilters";
-import { MAP_INVESTMENT_AMOUNT } from "@/src/lib/types/investment-map";
 import { useInvestmentMapSelection } from "./useInvestmentMapSelection";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,7 +15,7 @@ import type {
   MapSearchResult,
 } from "@/src/lib/types/investment-map";
 import {
-  getRegionLegendItems,
+  MAP_INFRASTRUCTURE_LAYERS, MAP_INVESTMENT_AMOUNT, getRegionLegendItems,
   findMapItemByQuery,
   sortMapProjectsByAmount,
   getMarkerProjects,
@@ -27,7 +26,6 @@ import {
   toLeafletProjectPosition,
 } from "@/src/lib/types/investment-map";
 import { assignMapDepartments, assignMapMunicipalities, groupMarkersByPosition } from "@/src/lib/mapMarkers";
-
 import { useInvestmentMapData } from "./useInvestmentMapData";
 export function useInvestmentMapDashboard({
   locale,
@@ -219,6 +217,9 @@ export function useInvestmentMapDashboard({
   const projectFocusPosition = visibleSelection
     ? toLeafletProjectPosition(visibleSelection)
     : clusterFocus;
+  const infrastructureQuery = MAP_INFRASTRUCTURE_LAYERS.filter((layer) =>
+    layer === "roads" ? roadsActive : activeInfrastructureLayers.has(layer),
+  ).join(",");
   const queryReady = sectorsLoaded && geo.status !== "loading" && catalogReady && (
     regionMode
       ? activeRegionStatus === "ready" || activeRegionStatus === "error"
@@ -254,6 +255,7 @@ export function useInvestmentMapDashboard({
       opportunity: selectedKind === "opportunity" ? selectedProject?.slug ?? null : null,
       case: selectedKind === "case" ? selectedProject?.slug ?? null : null,
       kinds: kindLayers || null,
+      infra: infrastructureQuery || null,
       sectors: sectorLayers.join(",") || null,
       kind: kindFilter === "all" ? null : kindFilter,
       stage: stage || null,
@@ -264,7 +266,7 @@ export function useInvestmentMapDashboard({
     });
     const target = query ? `${pathname}?${query}` : pathname;
     if (`${window.location.pathname}${window.location.search}` !== target) window.history.replaceState(null, "", target);
-  }, [activeSector, kindFilter, kindLayers, sectorLayers, stage, minInvestment, maxInvestment, pathname, queryReady, regionLayer, selectedDepartment, selectedMunicipality, selectedProject, selectedRegion]);
+  }, [activeSector, infrastructureQuery, kindFilter, kindLayers, sectorLayers, stage, minInvestment, maxInvestment, pathname, queryReady, regionLayer, selectedDepartment, selectedMunicipality, selectedProject, selectedRegion]);
 
   const chooseSearchResult = (result: MapSearchResult) => {
     if (result.type === "department") handleSelectDepartment(result.department);

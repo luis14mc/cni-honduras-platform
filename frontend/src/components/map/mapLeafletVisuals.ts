@@ -21,10 +21,9 @@ export const STROKE = "#b6c5d7";
 export const MUNICIPALITY_STROKE = "#7BA3D4";
 export const FILL_BASE = "#526685";
 export const FILL_ACTIVE = "#627b99";
-export const HOVER_FILL = "#32B372";
-export const SELECTED_FILL = "#32B372";
+export const HOVER_FILL = "var(--cni-tertiary-gold)";
+const SELECTED_FILL = HOVER_FILL;
 export const SELECTED_STROKE = "#334E88";
-export const MARKER_FILL = "#32B372";
 export const MARKER_SELECTED = "#F7BF06";
 export const MARKER_OPPORTUNITY = "#F7BF06";
 export const MARKER_STROKE = "#ffffff";
@@ -33,6 +32,7 @@ export const CLUSTER_FILL = "#334E88";
 export const REGIONS_PANE_Z = 450;
 // Above every polygon layer (regions included) and below project markers.
 export const ROADS_PANE_Z = 455;
+export const INFRASTRUCTURE_PANE_Z = 457;
 export const PROJECTS_PANE_Z = 460;
 export const ROAD_STYLES: Record<RoadClass, PathOptions> = {
   primaria: { color: "#F7BF06", weight: 3.5, opacity: 1 },
@@ -143,7 +143,7 @@ export function styleDepartment(
     (summary?.sectors?.some((sector) => sector.slug === activeSector) ?? false);
   const selected = properties.slug === selectedDepartmentSlug;
 
-  if (selected) return { color:"#f2ffdb", weight:2, fillColor:"#a6d362", fillOpacity:1 };
+  if (selected) return { color:STROKE, weight:2, fillColor:SELECTED_FILL, fillOpacity:1 };
   if (selectedDepartmentSlug) return { color:STROKE, weight:1, opacity:.55, fillColor:FILL_BASE, fillOpacity:.62 };
 
   if (activeSector !== "all" && matches) {
