@@ -50,7 +50,7 @@ describe("portfolio catalog grouping and filters", () => {
 
   it("hides empty sectors when grouping", () => {
     const groups = groupPortfolioItemsBySector(items);
-    expect(groups.map((group) => group.sectorSlug)).toEqual(["agroindustria", "energia", "turismo"]);
+    expect(groups.map((group) => group.sectorSlug)).toEqual(["agroindustria", "turismo", "energia"]);
     expect(groups.find((group) => group.sectorSlug === "manufactura")).toBeUndefined();
     expect(groups.find((group) => group.sectorSlug === "infraestructura")).toBeUndefined();
   });

@@ -12,6 +12,8 @@ import { getSiteBanners, getInstitutionalLinks } from "@/src/services/cms";
 import type { InstitutionalLink, SiteBanner } from "@/src/types/cms";
 import { getBanners } from "@/src/lib/strapi/editorial";
 import { loadAsyncData } from "@/src/lib/asyncData";
+import { getSectors } from "@/src/services/investment";
+import { orderedSectors } from "@/src/lib/sectorVisuals";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -46,10 +48,10 @@ export default async function LocaleLayout({
     console.error(`Unable to load site banners (${locale})`, error);
   }
 
-  const footerLinksResult = await loadAsyncData(
-    () => getInstitutionalLinks("footer_external", { locale }),
-    [] as InstitutionalLink[],
-  );
+  const [footerLinksResult, sectorResult] = await Promise.all([
+    loadAsyncData(() => getInstitutionalLinks("footer_external", { locale }), [] as InstitutionalLink[]),
+    loadAsyncData(() => getSectors({ locale }), []),
+  ]);
 
   return (
     <>
@@ -61,7 +63,7 @@ export default async function LocaleLayout({
         {skip}
       </a>
       <SiteBannerBar locale={locale} banners={banners} />
-      <Navbar />
+      <Navbar sectors={orderedSectors(sectorResult.data).map(({ slug, name }) => ({ slug, name }))} />
       <main id="main-content" className="flex flex-1 flex-col pt-[var(--cni-header-height)]">
         {children}
       </main>

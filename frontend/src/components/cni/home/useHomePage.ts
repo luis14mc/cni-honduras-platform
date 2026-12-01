@@ -7,10 +7,8 @@ import type { NewsArticle, InstitutionalLink } from "@/src/types/cms";
 import type { Sector, SuccessStory } from "@/src/types/investment";
 import { ledgerChartPalette } from "@/src/lib/themes/architectural-ledger";
 import { ledgerHomeShell } from "@/src/lib/themes/ledger-home";
-import { designImages } from "@/src/lib/designAssets";
 import { mapSuccessStoryToCard, successStoryDetailHref } from "@/src/lib/cmsSuccessStories";
-import { sectorIconAssets } from "@/src/lib/sectorIcons";
-import { SECTOR_ACCENTS } from "@/src/i18n/copy/invertirPage";
+import { orderedSectors, sectorPalette, sectorPhoto } from "@/src/lib/sectorVisuals";
 type LoadStatus = "ok" | "error";
 
 export type HomePageProps = {
@@ -78,49 +76,15 @@ export function useHomePage({
   const sectorsData = useMemo(() => {
     if (sectorsStatus !== "ok" || apiSectors.length === 0) return [];
 
-    const visualBySlug: Record<string, { iconSrc: string; img: string }> = {
-      agroindustria: {
-        iconSrc: sectorIconAssets.agroindustria.src,
-        img: designImages.sectors.agroindustria,
-      },
-      manufactura: {
-        iconSrc: sectorIconAssets.manufactura.src,
-        img: designImages.sectors.manufactura,
-      },
-      energia: {
-        iconSrc: sectorIconAssets.energia.src,
-        img: designImages.sectors.energia,
-      },
-      logistica: {
-        iconSrc: sectorIconAssets.logistica.src,
-        img: designImages.sectors.logistica,
-      },
-      turismo: {
-        iconSrc: sectorIconAssets.turismo.src,
-        img: designImages.sectors.turismo,
-      },
-      infraestructura: {
-        iconSrc: sectorIconAssets.infraestructura.src,
-        img: designImages.sectors.infraestructura,
-      },
-    };
-
-    return [...apiSectors]
-      .filter((sector) => sector.is_active)
-      .sort((a, b) => a.order - b.order)
-      .map((sector) => {
-        const visual = visualBySlug[sector.slug];
-        const palette = SECTOR_ACCENTS[sector.slug];
-        return {
-          slug: sector.slug,
-          iconSrc: visual?.iconSrc ?? sectorIconAssets.agroindustria.src,
-          accent: palette?.accent || sector.color_hex || "#252A58",
-          img: visual?.img || sector.image || designImages.sectors.agroindustria,
-          name: sector.name,
-          desc: sector.short_description || sector.description || "",
-          href: getSectorHref(locale, sector.slug),
-        };
-      });
+    return orderedSectors(apiSectors).map((sector) => ({
+      slug: sector.slug,
+      logo: sector.logo,
+      accent: sectorPalette(sector).accent,
+      img: sectorPhoto(sector),
+      name: sector.name,
+      desc: sector.short_description || sector.description || "",
+      href: getSectorHref(locale, sector.slug),
+    }));
   }, [apiSectors, locale, sectorsStatus]);
 
   const { partnerBenefits, testimonialsCopy, dCopy, actionCards, postExtra } = homeSectionCopy(locale);

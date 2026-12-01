@@ -3,11 +3,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SectorIcon } from "@/src/components/cni/SectorIcon";
 import type { SectorMetric } from "@/src/data/sectorPageContent";
-import type { SectorSlug } from "@/src/data/investmentSectors";
 import { layout } from "@/src/lib/typography";
 
 type Props = {
-  slug: SectorSlug;
+  slug: string;
+  logo?: string | null;
   name: string;
   headline: string;
   metrics: readonly SectorMetric[];
@@ -18,6 +18,7 @@ type Props = {
 
 export function SectorHero({
   slug,
+  logo,
   name,
   headline,
   metrics,
@@ -57,7 +58,7 @@ export function SectorHero({
               className="al-sector-icon-frame flex h-16 w-16 items-center justify-center rounded-2xl backdrop-blur-md md:h-20 md:w-20"
               aria-hidden
             >
-              <SectorIcon slug={slug} size={56} className="text-white" />
+              <SectorIcon slug={slug} logo={logo} size={56} className="text-white" />
             </span>
             <p className="al-sector-eyebrow inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-headline text-[10px] font-bold uppercase tracking-[0.22em] backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-current" />

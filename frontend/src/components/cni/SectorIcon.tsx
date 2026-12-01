@@ -1,30 +1,28 @@
 import Image from "next/image";
+import { Building2 } from "lucide-react";
 import { cn } from "@/src/lib/utils";
-import type { SectorSlug } from "@/src/data/investmentSectors";
-import { sectorIconAssets } from "@/src/lib/sectorIcons";
+import { sectorLogo } from "@/src/lib/sectorVisuals";
 
 type SectorIconProps = {
-  slug: SectorSlug;
+  slug: string;
+  logo?: string | null;
   className?: string;
-  /** Lado del contenedor cuadrado (px). */
   size?: number;
 };
 
-export function SectorIcon({ slug, className, size = 40 }: SectorIconProps) {
-  const icon = sectorIconAssets[slug];
+export function SectorIcon({ slug, logo, className, size = 40 }: SectorIconProps) {
+  const src = sectorLogo({ slug, logo });
 
   return (
     <span
+      aria-hidden="true"
       className={cn("inline-flex shrink-0 items-center justify-center", className)}
       style={{ width: size, height: size }}
     >
-      <Image
-        src={icon.src}
-        alt=""
-        width={icon.width}
-        height={icon.height}
-        className="h-full w-full object-contain"
-      />
+      {src ? (
+        <Image src={src} alt="" width={size} height={size} unoptimized={Boolean(logo)}
+          className="h-full w-full object-contain" />
+      ) : <Building2 className="h-3/5 w-3/5" />}
     </span>
   );
 }

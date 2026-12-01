@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/src/i18n/config";
 import { makeGenerateMetadata } from "@/src/lib/seo";
 import { PAGE_SEO } from "@/src/config/pageSeo";
+import { orderedSectors } from "@/src/lib/sectorVisuals";
 import { PageHero } from "@/src/components/cni/PageHero";
 import { PortfolioCatalogClient } from "@/src/components/cni/PortfolioCatalogClient";
 import { loadAsyncData } from "@/src/lib/asyncData";
-import { getOpportunities, getProjects } from "@/src/services/investment";
+import { getOpportunities, getProjects, getSectors } from "@/src/services/investment";
 import { getDocuments } from "@/src/services/cms";
 import {
   opportunityToCatalogItem,
@@ -49,13 +50,14 @@ export default async function PortafolioPage({
   const hero = HERO[locale];
   const initialFilters = parseUnifiedFilters(await searchParams);
 
-  const [djangoProjects, djangoOpportunities, documents] = await Promise.all([
+  const [djangoProjects, djangoOpportunities, documents, sectors] = await Promise.all([
     loadAsyncData(() => getProjects({ locale }), [] as InvestmentProject[]),
     loadAsyncData(() => getOpportunities({ locale }), [] as InvestmentOpportunity[]),
     loadAsyncData(
       () => getDocuments({ locale }),
       [] as CmsDocument[],
     ),
+    loadAsyncData(() => getSectors({ locale }), []),
   ]);
 
   const projects = djangoProjects.data.filter(({ slug }) => !isDemoSlug(slug))

@@ -183,9 +183,14 @@ Sustituya el hostname anterior por el del bucket que se usaba en ese entorno. Pa
    python manage.py import_road_corridors
    python manage.py import_institutional_links
    python manage.py seed_cms_roles
+   python manage.py seed_sectors --fix-names
    python manage.py retire_demo_investment
    python manage.py import_portafolio_cni
    ```
+
+   Confirme `[X] 0012_sector_logo`. `seed_sectors` crea los seis sectores oficiales y sube el PNG y el color de respaldo solo cuando el campo está vacío. `--fix-names` aplica los nombres ES/EN y el orden oficiales. Revise los slugs no oficiales reportados y, si el PO aprueba la reasignación, use `python manage.py seed_sectors --merge OLD=NEW`. El comando mueve proyectos, oportunidades y casos al destino y desactiva el antiguo. Desde el admin de staging, cambie temporalmente el logo PNG/WebP y el color de Energía, recargue Sectores, Inicio, Portafolio y Mapa después de la revalidación de 60 segundos y restablezca los valores editoriales.
+
+   Los destacados, la guía y los beneficios del detalle aún se mantienen en `frontend/src/data/sectorPageContent.ts`.
 
    Confirme `[X] 0011_portfolio_territorial_fields` y que la importación del portafolio terminó antes de compilar Next.
 3. Despliegue Strapi y confirme `/_health`, `/api/health` (conectividad de base) y `/admin`. Cree los tokens de lectura y migración en Strapi y cargue sus variables en los servicios correspondientes. En el backend ejecute `python manage.py migrate_editorial_to_strapi` para auditar, luego con `--apply`. Revise y publique los borradores desde el editor. Ejecute con `--verify-published` hasta obtener código 0 y retire el token temporal.
