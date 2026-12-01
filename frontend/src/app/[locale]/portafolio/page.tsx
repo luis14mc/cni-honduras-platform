@@ -107,6 +107,7 @@ export default async function PortafolioPage({
 
       <PortfolioCatalogClient
         locale={locale}
+        sectors={orderedSectors(sectors.data)}
         projects={projects}
         opportunities={opportunities}
         errors={{ proyectos: djangoProjects.status === "error", oportunidades: djangoOpportunities.status === "error" }}
