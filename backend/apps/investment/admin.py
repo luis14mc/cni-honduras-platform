@@ -34,13 +34,19 @@ class SectorAdmin(TranslationAdmin):
     list_display = ("name", "slug", "is_featured", "is_active", "order", "updated_at")
     list_filter = ("is_featured", "is_active")
     search_fields = ("name", "slug", "description", "short_description")
-    prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")
+
+    def get_readonly_fields(self, request, obj=None):
+        return (*self.readonly_fields, "slug") if obj else self.readonly_fields
+
+    def get_prepopulated_fields(self, request, obj=None):
+        return {} if obj else {"slug": ("name",)}
+
     ordering = ("order", "name")
 
     fieldsets = (
         (None, {"fields": ("name", "slug", "short_description", "description")}),
-        ("Presentación", {"fields": ("icon", "image", "color_hex", "order")}),
+        ("Presentación", {"fields": ("logo", "image", "color_hex", "order", "icon")}),
         ("Estado", {"fields": ("is_featured", "is_active")}),
         ("Metadatos", {"fields": ("created_at", "updated_at")}),
     )

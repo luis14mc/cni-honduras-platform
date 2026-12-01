@@ -23,9 +23,14 @@ PUBLIC_VALUE_PROP_MAX = 280
 
 
 class SectorLiteSerializer(serializers.ModelSerializer):
+    logo = serializers.SerializerMethodField()
+
+    def get_logo(self, obj):
+        return absolute_file_url(obj.logo, self.context)
+
     class Meta:
         model = Sector
-        fields = ("id", "name", "slug", "icon", "color_hex")
+        fields = ("id", "name", "slug", "icon", "color_hex", "logo", "order")
 
 
 class RegionRefSerializer(serializers.ModelSerializer):
@@ -55,7 +60,7 @@ def cover_image_url(obj, context) -> str | None:
     return absolute_file_url(asset.file, context)
 
 
-class SectorSerializer(serializers.ModelSerializer):
+class SectorSerializer(SectorLiteSerializer):
     class Meta:
         model = Sector
         fields = (
@@ -66,6 +71,7 @@ class SectorSerializer(serializers.ModelSerializer):
             "short_description",
             "icon",
             "image",
+            "logo",
             "color_hex",
             "is_featured",
             "is_active",
@@ -320,17 +326,17 @@ class SuccessStorySerializer(serializers.ModelSerializer):
         )
 
 
-def _sector_properties(sector) -> dict | None:
+def _sector_properties(sector, context) -> dict | None:
     if sector is None:
         return None
-    return {"id": sector.id, "name": sector.name, "slug": sector.slug, "color_hex": sector.color_hex}
+    return SectorLiteSerializer(sector, context=context).data
 
 
 def _place_slug(place) -> str | None:
     return place.slug if place is not None else None
 
 
-def opportunity_feature(opp: InvestmentOpportunity) -> dict | None:
+def opportunity_feature(opp: InvestmentOpportunity, context=None) -> dict | None:
     """GeoJSON Feature (punto) de una oportunidad. None si no se puede ubicar."""
     coords = opp.map_coordinates
     if coords is None:
@@ -345,7 +351,7 @@ def opportunity_feature(opp: InvestmentOpportunity) -> dict | None:
             "code": opp.code,
             "title": opp.title,
             "slug": opp.slug,
-            "sector": _sector_properties(opp.sector),
+            "sector": _sector_properties(opp.sector, context or {}),
             "department": _place_slug(opp.department),
             "status": opp.lifecycle_status,
             "estimated_investment": (
@@ -357,12 +363,12 @@ def opportunity_feature(opp: InvestmentOpportunity) -> dict | None:
     }
 
 
-def opportunities_feature_collection(queryset) -> dict:
-    features = [feature for opp in queryset if (feature := opportunity_feature(opp)) is not None]
+def opportunities_feature_collection(queryset, context=None) -> dict:
+    features = [feature for opp in queryset if (feature := opportunity_feature(opp, context)) is not None]
     return {"type": "FeatureCollection", "features": features}
 
 
-def project_feature(project: InvestmentProject) -> dict | None:
+def project_feature(project: InvestmentProject, context=None) -> dict | None:
     """GeoJSON Feature (punto) de un proyecto. None si no tiene ubicación."""
     if not project.location:
         return None
@@ -375,7 +381,7 @@ def project_feature(project: InvestmentProject) -> dict | None:
             "layer": "project",
             "title": project.title,
             "slug": project.slug,
-            "sector": _sector_properties(project.sector),
+            "sector": _sector_properties(project.sector, context or {}),
             "department": _place_slug(project.department),
             "municipality": _place_slug(project.municipality),
             "stage": project.project_stage,
@@ -387,8 +393,8 @@ def project_feature(project: InvestmentProject) -> dict | None:
     }
 
 
-def projects_feature_collection(queryset) -> dict:
-    features = [feature for p in queryset if (feature := project_feature(p)) is not None]
+def projects_feature_collection(queryset, context=None) -> dict:
+    features = [feature for p in queryset if (feature := project_feature(p, context)) is not None]
     return {"type": "FeatureCollection", "features": features}
 
 

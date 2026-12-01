@@ -1,5 +1,8 @@
 "use client";
 
+import { SectorIcon } from "@/src/components/cni/SectorIcon";
+import { sectorPalette } from "@/src/lib/sectorVisuals";
+
 import { createMapFilterHandlers } from "./mapFilterHandlers";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -124,6 +127,7 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
     resetFilters: handleResetFilters,
   });
 
+  const sectorVisual = sectors.find(({ slug }) => slug === activeSector);
   return (
     <section className="relative overflow-hidden bg-[#001a33] text-white">
       <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(141,192,70,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(141,192,70,0.08)_1px,transparent_1px)] [background-size:48px_48px]" />
@@ -142,6 +146,13 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
                 <option value="all">{copy.allSectors}</option>
                 {sectors.map((sector) => <option key={sector.slug} value={sector.slug}>{sector.name}</option>)}
               </select>
+              {sectorVisual && (
+                <div className="mt-2 inline-flex items-center gap-2 rounded-lg border px-2 py-1 text-xs text-white"
+                  style={{ borderColor: sectorPalette(sectorVisual).accent }}>
+                  <SectorIcon slug={sectorVisual.slug} logo={sectorVisual.logo} size={26} />
+                  {sectorVisual.name}
+                </div>
+              )}
               {sectorError ? <p className="mt-2 text-xs text-[#d5e3ff]/70">{copy.allSectors}</p> : null}
             </div>
             <div className="relative min-w-0">

@@ -74,14 +74,14 @@ function buildSectorChildren(): SiteNavNode[] {
   }));
 }
 
-function injectSectorChildren(nodes: SiteNavNode[]): SiteNavNode[] {
+function injectSectorChildren(nodes: SiteNavNode[], sectors: SiteNavNode[]): SiteNavNode[] {
   return nodes.map((node) => {
     if (node.id !== "invertir") {
-      return node.children ? { ...node, children: injectSectorChildren(node.children) } : node;
+      return node.children ? { ...node, children: injectSectorChildren(node.children, sectors) } : node;
     }
     const children = (node.children ?? []).map((child) => {
       if (child.id !== "invertir-sectores") return child;
-      return { ...child, children: buildSectorChildren() };
+      return { ...child, children: sectors };
     });
     return { ...node, children };
   });
@@ -93,7 +93,16 @@ const baseNavigation = siteNavigationJson as SiteNavNode[];
 export const topBarNavigation: SiteNavNode[] = topBarNavigationJson as SiteNavNode[];
 
 /** Árbol de navegación con fichas sectoriales bajo Sectores Clave. */
-export const siteNavigation: SiteNavNode[] = injectSectorChildren(baseNavigation);
+export const siteNavigation: SiteNavNode[] = injectSectorChildren(baseNavigation, buildSectorChildren());
+
+/** The public menu renders the Django catalog in the current locale. */
+export function navigationWithSectors(sectors: readonly { slug: string; name: string }[]) {
+  return injectSectorChildren(baseNavigation, sectors.map(({ slug, name }) => ({
+    id: `sector-${slug}`,
+    label: { es: name, en: name },
+    path: { es: `${SECTOR_PATH_PREFIX.es}/${slug}`, en: `${SECTOR_PATH_PREFIX.en}/${slug}` },
+  })));
+}
 
 export const homePaths: LocalizedString = { es: "/", en: "/en" };
 

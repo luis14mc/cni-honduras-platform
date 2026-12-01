@@ -14,6 +14,7 @@ from django.utils.text import slugify
 
 from apps.cms.models import PublishStatus
 from apps.geo.models import CNIRegion, Municipality
+from apps.investment.sector_catalog import OFFICIAL_SECTORS
 from apps.investment.models import (
     InvestmentOpportunity,
     InvestmentProject,
@@ -35,14 +36,6 @@ PHASE_TO_STAGE = {
     "ejecucion y monitoreo": ProjectStage.IMPLEMENTING,
     "operación y expansión": ProjectStage.FINISHED,
     "operacion y expansion": ProjectStage.FINISHED,
-}
-
-SECTOR_DEFAULTS = {
-    "agroindustria": ("Agroindustria", "Agribusiness", "#2E7D32", 1),
-    "turismo": ("Turismo", "Tourism", "#0077B6", 2),
-    "energia": ("Energía", "Energy", "#F9A825", 3),
-    "manufactura": ("Manufactura", "Manufacturing", "#5E35B1", 4),
-    "infraestructura": ("Infraestructura", "Infrastructure", "#546E7A", 5),
 }
 
 
@@ -244,16 +237,17 @@ class Command(BaseCommand):
         existing = Sector.objects.filter(slug=key).first()
         if existing:
             return existing
-        name_es, name_en, color, order = SECTOR_DEFAULTS.get(
-            key, (key.replace("-", " ").title(), key.replace("-", " ").title(), "", 99)
-        )
+        defaults = OFFICIAL_SECTORS.get(key)
+        label = key.replace("-", " ").title()
+        name_es = defaults.name_es if defaults else label
+        name_en = defaults.name_en if defaults else label
         return Sector.objects.create(
             slug=key,
             name=name_es,
             name_es=name_es,
             name_en=name_en,
-            color_hex=color,
-            order=order,
+            color_hex=defaults.color_hex if defaults else "",
+            order=defaults.order if defaults else 99,
             is_active=True,
         )
 

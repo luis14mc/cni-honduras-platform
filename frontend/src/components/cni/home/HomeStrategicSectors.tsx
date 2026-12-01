@@ -1,3 +1,4 @@
+import { SectorIcon } from "@/src/components/cni/SectorIcon";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -85,13 +86,7 @@ export function HomeStrategicSectors({
                       borderColor: `${sector.accent}40`,
                     }}
                   >
-                    <Image
-                      src={sector.iconSrc}
-                      alt=""
-                      width={88}
-                      height={88}
-                      className="h-[76px] w-[76px] md:h-[88px] md:w-[88px] object-contain"
-                    />
+                    <SectorIcon slug={sector.slug} logo={sector.logo} size={88} />
                   </div>
 
                   <h3

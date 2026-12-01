@@ -30,7 +30,15 @@ const nextConfig: NextConfig = {
     root: path.join(__dirname),
   },
   async redirects() {
-    return [
+    const site = process.env.NEXT_PUBLIC_SITE_URL;
+    const canonical = site && isIndexableDeployment() ? new URL(site) : null;
+    const www = canonical ? [{
+      source: "/:path*",
+      has: [{ type: "host" as const, value: `www\\.${canonical.hostname.replaceAll(".", "\\.")}` }],
+      destination: `${canonical.origin}/:path*`,
+      statusCode: 301 as const,
+    }] : [];
+    return [...www, ...[
       ["/mapa", "/portafolio/mapa"],
       ["/es/mapa", "/portafolio/mapa"],
       ["/en/mapa", "/en/portfolio/map"],
@@ -70,7 +78,7 @@ const nextConfig: NextConfig = {
       ["/en/institucional/:slug", "/en/institutional/:slug"],
       ["/es", "/"],
       ["/es/:path+", "/:path+"],
-    ].map(([source, destination]) => ({ source, destination, statusCode: 301 }));
+    ].map(([source, destination]) => ({ source, destination, statusCode: 301 as const }))];
   },
   async rewrites() {
     return {
@@ -90,7 +98,7 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "127.0.0.1", pathname: "/**" },
       ...remoteFromPublicUrl(process.env.NEXT_PUBLIC_API_URL),
       ...(mediaHost
-        ? ([{ protocol: "https", hostname: mediaHost, pathname: "/**" }] as const)
+        ? ([{ protocol: "https", hostname: mediaHost, pathname: "/media/**" }] as const)
         : []),
     ],
   },

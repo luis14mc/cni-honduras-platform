@@ -718,6 +718,8 @@ export type MapSector = {
   slug: string;
   icon: string;
   color_hex: string;
+  logo?: string | null;
+  order?: number;
 };
 
 export type MapDepartmentCenter = {

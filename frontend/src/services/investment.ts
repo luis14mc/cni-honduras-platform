@@ -9,6 +9,7 @@ import type {
 
 const BASE = "/investment";
 const REVALIDATE = { next: { revalidate: 300 } } as const;
+const SECTOR_REVALIDATE = { next: { revalidate: 60 } } as const;
 const CATALOG_REVALIDATE = { next: { revalidate: 3600 } } as const;
 
 type LocaleOptions = { locale?: Locale };
@@ -18,11 +19,11 @@ function localeOpts(locale?: Locale, revalidate: { next: { revalidate: number } 
 }
 
 export function getSectors(options: LocaleOptions = {}): Promise<Sector[]> {
-  return apiGetList<Sector>(`${BASE}/sectors/`, localeOpts(options.locale));
+  return apiGetList<Sector>(`${BASE}/sectors/`, localeOpts(options.locale, SECTOR_REVALIDATE));
 }
 
 export function getSector(slug: string, options: LocaleOptions = {}): Promise<Sector> {
-  return apiGet<Sector>(`${BASE}/sectors/${slug}/`, localeOpts(options.locale));
+  return apiGet<Sector>(`${BASE}/sectors/${slug}/`, localeOpts(options.locale, SECTOR_REVALIDATE));
 }
 
 export function getOpportunities(options: LocaleOptions = {}): Promise<InvestmentOpportunity[]> {

@@ -8,7 +8,7 @@ Este documento describe cómo trabajan los agentes automatizados en `luis14mc/cn
 |----------|-------|
 | Repositorio | `luis14mc/cni-honduras-platform` |
 | Rama de integración | `master` |
-| Entorno Railway `staging` | Rama `testing` · `test.cni.hn` |
+| Entorno Railway `staging` | Rama `testing` · `testing.cni.hn` |
 | Entorno Railway `production` | Rama `production` · `cni.hn` |
 
 Las ramas permanentes reciben cambios mediante pull requests. [Decisión del PO](https://github.com/luis14mc/cni-honduras-platform/issues/91#issuecomment-7143751224).
@@ -17,14 +17,14 @@ Las ramas permanentes reciben cambios mediante pull requests. [Decisión del PO]
 
 ## Roles
 
-### Cursor (implementador)
+### Codex (implementador)
 
 - Crea rama desde `master`
 - Audita, implementa, valida, commit, push
 - Abre PR contra `master`
 - **No mergea**
 
-Reglas: `.cursor/rules/cni-project.mdc`, `AGENTS.md`
+Reglas: `AGENTS.md`
 
 ### Claude (auditor)
 
@@ -37,7 +37,7 @@ Reglas: `CLAUDE.md`
 ### MiniMax (opcional)
 
 - Delegación del humano para implementación alternativa o revisión secundaria
-- Mismas reglas que Cursor si implementa
+- Mismas reglas que Codex si implementa
 
 ### Humano (owner)
 
@@ -206,7 +206,6 @@ Pause el autodeploy del entorno afectado y restaure en Railway la última revisi
 |---------|-----------|
 | `AGENTS.md` | Reglas globales para agentes |
 | `CLAUDE.md` | Rol del auditor |
-| `.cursor/rules/cni-project.mdc` | Reglas Cursor en IDE |
 | `.github/pull_request_template.md` | Template de PR |
 | `.github/workflows/ci.yml` | CI automático |
 | `.github/CODEOWNERS` | Revisores requeridos |

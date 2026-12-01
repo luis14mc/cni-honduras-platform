@@ -1,18 +1,18 @@
 import { SectorIcon } from "@/src/components/cni/SectorIcon";
-import type { SectorSlug } from "@/src/data/investmentSectors";
 import { layout, type as t } from "@/src/lib/typography";
 import { cn } from "@/src/lib/utils";
 import { getYoutubeEmbedUrl } from "@/src/lib/youtubeEmbed";
 
 type Props = {
-  slug: SectorSlug;
+  slug: string;
+  logo?: string | null;
   title: string;
   description: string;
   videoUrl: string | null;
   videoTitle: string;
 };
 
-export function SectorIntro({ slug, title, description, videoUrl, videoTitle }: Props) {
+export function SectorIntro({ slug, logo, title, description, videoUrl, videoTitle }: Props) {
   const embedSrc = getYoutubeEmbedUrl(videoUrl);
   const paragraphs = description
     .split(/\n\s*\n/)
@@ -29,7 +29,7 @@ export function SectorIntro({ slug, title, description, videoUrl, videoTitle }: 
                 className="al-sector-intro-logo flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center rounded-2xl md:h-20 md:w-20"
                 aria-hidden
               >
-                <SectorIcon slug={slug} size={64} />
+                <SectorIcon slug={slug} logo={logo} size={64} />
               </span>
               <p className="al-sector-intro-eyebrow font-headline text-[11px] font-bold uppercase tracking-[0.22em]">
                 01

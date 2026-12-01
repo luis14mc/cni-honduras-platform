@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { SectorIcon } from "@/src/components/cni/SectorIcon";
+import { sectorPalette } from "@/src/lib/sectorVisuals";
 import type { Locale } from "@/src/i18n/config";
 import type { InvestmentMapCopy } from "@/src/i18n/copy/investmentMap";
 import type { MapInvestmentProject } from "@/src/lib/types/investment-map";
@@ -54,7 +56,8 @@ export function MapResultsList({
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold leading-snug">{item.title}</span>
                   {item.code ? <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wide text-[#d5e3ff]/70">{item.code}</span> : null}
-                  <span className="mt-1 block text-xs text-[#d5e3ff]/75">
+                  <span className="mt-1 flex items-center gap-1 text-xs text-[#d5e3ff]/75">
+                    {item.sector && <SectorIcon slug={item.sector.slug} logo={item.sector.logo} size={20} />}
                     {item.sector?.name ?? "—"}
                     {amount ? ` · ${amount}` : ""}
                     {item.municipality?.name || item.locationText ? ` · ${item.municipality?.name || item.locationText}` : ""}
@@ -79,7 +82,7 @@ function SheetThumb({ item }: { item: MapInvestmentProject }) {
   return (
     <span
       className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg"
-      style={{ backgroundColor: kind === "opportunity" ? OPPORTUNITY_COLOR : PROJECT_COLOR }}
+      style={{ backgroundColor: item.sector ? sectorPalette(item.sector).accent : kind === "opportunity" ? OPPORTUNITY_COLOR : PROJECT_COLOR }}
     >
       {item.coverImageUrl ? (
         <Image

@@ -2,8 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { SectorIcon } from "@/src/components/cni/SectorIcon";
-import { sectorPhotoHeaders, SECTOR_ICON_SIZE } from "@/src/lib/sectorIcons";
-import type { SectorSlug } from "@/src/data/investmentSectors";
+import { SECTOR_ICON_SIZE } from "@/src/lib/sectorIcons";
 import { getSectorHref } from "@/src/i18n/path";
 import type { Locale } from "@/src/i18n/config";
 import { type as t } from "@/src/lib/typography";
@@ -11,7 +10,8 @@ import { cn } from "@/src/lib/utils";
 
 type Props = {
   locale: Locale;
-  slug: SectorSlug;
+  slug: string;
+  logo?: string | null;
   name: string;
   short: string;
   image: string;
@@ -23,6 +23,7 @@ type Props = {
 export function SectorTeaserCard({
   locale,
   slug,
+  logo,
   name,
   short,
   image,
@@ -30,15 +31,15 @@ export function SectorTeaserCard({
   badgeIndex,
   viewDetailLabel,
 }: Props) {
-  const photoSrc = sectorPhotoHeaders[slug] ?? image;
-  const useIconHeader = !sectorPhotoHeaders[slug];
+  const photoSrc = image;
+  const useIconHeader = !image;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-cni-primary/10 bg-white shadow-sm transition-all hover:-translate-y-1 hover:border-[#29AB85]/30 hover:shadow-lg">
       {useIconHeader ? (
         <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-b from-white to-[#eff4ff]">
           <div className="site-footer-mesh pointer-events-none absolute inset-0 opacity-[0.15]" aria-hidden />
-          <SectorIcon slug={slug} size={SECTOR_ICON_SIZE.header} />
+          <SectorIcon slug={slug} logo={logo} size={SECTOR_ICON_SIZE.header} />
           <span className="absolute left-4 top-4 rounded bg-[#29AB85] px-2.5 py-1 font-headline text-[10px] font-bold uppercase tracking-[0.14em] text-white">
             {badge} 0{badgeIndex + 1}
           </span>
@@ -60,7 +61,7 @@ export function SectorTeaserCard({
       )}
 
       <div className="flex flex-1 flex-col p-6 md:p-7">
-        {!useIconHeader && <SectorIcon slug={slug} size={SECTOR_ICON_SIZE.teaser} className="mb-4" />}
+        {!useIconHeader && <SectorIcon slug={slug} logo={logo} size={SECTOR_ICON_SIZE.teaser} className="mb-4" />}
         <h3 className={t.h3Card}>{name}</h3>
         <p className={cn("mt-3 flex-1", t.bodySm, "text-cni-on-surface-variant")}>{short}</p>
         <Link

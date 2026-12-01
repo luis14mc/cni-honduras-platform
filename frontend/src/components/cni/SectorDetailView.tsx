@@ -8,13 +8,11 @@ import { SectorBenefits } from "@/src/components/cni/sector/SectorBenefits";
 import { SectorOpportunities } from "@/src/components/cni/sector/SectorOpportunities";
 import { SectorSuccessStories } from "@/src/components/cni/sector/SectorSuccessStories";
 import { SectorGuide } from "@/src/components/cni/sector/SectorGuide";
-import { sectorPhotoHeaders, SECTOR_ICON_SIZE } from "@/src/lib/sectorIcons";
-import { designImages } from "@/src/lib/designAssets";
+import { SECTOR_ICON_SIZE } from "@/src/lib/sectorIcons";
 import type { Locale } from "@/src/i18n/config";
-import type { SectorCopy, SectorSlug } from "@/src/data/investmentSectors";
-import { getSectorDisplayName, SECTOR_SLUGS } from "@/src/data/investmentSectors";
+import { isSectorSlug } from "@/src/data/investmentSectors";
+import { sectorPalette, type DisplaySector } from "@/src/lib/sectorVisuals";
 import { getSectorPageContent, sectorTemplateChrome } from "@/src/data/sectorPageContent";
-import { SECTOR_ACCENTS } from "@/src/i18n/copy/invertirPage";
 import { withLocale, getSectorHref } from "@/src/i18n/path";
 import { layout, type as t } from "@/src/lib/typography";
 import { cn } from "@/src/lib/utils";
@@ -23,8 +21,9 @@ import type { InvestmentOpportunity, SuccessStory } from "@/src/types/investment
 
 type Props = {
   locale: Locale;
-  slug: SectorSlug;
-  sector: SectorCopy;
+  slug: string;
+  sector: DisplaySector;
+  sectors: DisplaySector[];
   opportunities: AsyncData<InvestmentOpportunity[]>;
   successStories: AsyncData<SuccessStory[]>;
 };
@@ -33,39 +32,42 @@ export function SectorDetailView({
   locale,
   slug,
   sector,
+  sectors,
   opportunities,
   successStories,
 }: Props) {
-  const page = getSectorPageContent(slug, locale);
+  const page = isSectorSlug(slug) ? getSectorPageContent(slug, locale) : null;
   const chrome = sectorTemplateChrome[locale];
   const L = (path: string) => withLocale(locale, path);
-  const photoSrc = sectorPhotoHeaders[slug] ?? designImages.sectors.agroindustria;
+  const palette = sectorPalette(sector);
   const sectorStyle: CSSProperties & Record<string, string> = {
-    "--sector-accent": page.palette.accent,
-    "--sector-soft": page.palette.soft,
-    "--sector-border": page.palette.border,
+    "--sector-accent": palette.accent,
+    "--sector-soft": palette.soft,
+    "--sector-border": palette.border,
   };
-  const otherSectors = SECTOR_SLUGS.filter((item) => item !== slug);
+  const otherSectors = sectors.filter((item) => item.slug !== slug);
 
   return (
     <div className={cn("flex flex-1 flex-col bg-[#f8f9ff]", "al-sector-detail")} style={sectorStyle}>
       <SectorHero
         slug={slug}
-        name={sector.name || page.name}
-        headline={page.hero.headline}
-        metrics={page.hero.metrics}
-        photoSrc={photoSrc}
+        logo={sector.logo}
+        name={sector.name}
+        headline={page?.hero.headline ?? sector.name}
+        metrics={page?.hero.metrics ?? []}
+        photoSrc={sector.image}
         backHref={L("/invertir/sectores")}
         backLabel={chrome.backToSectors}
       />
       <SectorIntro
         slug={slug}
-        title={page.intro.title}
-        description={page.intro.description}
-        videoUrl={page.intro.videoUrl}
-        videoTitle={`${chrome.videoTitle}: ${page.name}`}
+        logo={sector.logo}
+        title={page?.intro.title ?? sector.name}
+        description={sector.fullText || page?.intro.description || ""}
+        videoUrl={page?.intro.videoUrl ?? null}
+        videoTitle={`${chrome.videoTitle}: ${sector.name}`}
       />
-      <SectorBenefits title={page.benefits.title} items={page.benefits.items} />
+      {page && <SectorBenefits title={page.benefits.title} items={page.benefits.items} />}
       <SectorOpportunities locale={locale} result={opportunities} />
       <SectorSuccessStories locale={locale} result={successStories} />
 
@@ -86,12 +88,12 @@ export function SectorDetailView({
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {otherSectors.map((otherSlug) => {
-              const otherPalette = SECTOR_ACCENTS[otherSlug];
+            {otherSectors.map((other) => {
+              const otherPalette = sectorPalette(other);
               return (
                 <Link
-                  key={otherSlug}
-                  href={getSectorHref(locale, otherSlug)}
+                  key={other.slug}
+                  href={getSectorHref(locale, other.slug)}
                   className="al-sector-pill-card group flex items-center gap-3 rounded-xl border border-cni-primary/8 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
                   style={
                     {
@@ -105,10 +107,10 @@ export function SectorDetailView({
                     className="al-sector-mini-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                     aria-hidden
                   >
-                    <SectorIcon slug={otherSlug} size={SECTOR_ICON_SIZE.sidebar} />
+                    <SectorIcon slug={other.slug} logo={other.logo} size={SECTOR_ICON_SIZE.sidebar} />
                   </span>
                   <span className="min-w-0 font-headline text-xs font-bold leading-tight text-cni-primary">
-                    {getSectorDisplayName(locale, otherSlug)}
+                    {other.name}
                   </span>
                 </Link>
               );
@@ -117,7 +119,7 @@ export function SectorDetailView({
         </div>
       </section>
 
-      <SectorGuide locale={locale} guide={page.guide} />
+      {page && <SectorGuide locale={locale} guide={page.guide} />}
     </div>
   );
 }

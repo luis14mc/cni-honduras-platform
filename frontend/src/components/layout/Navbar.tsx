@@ -16,6 +16,7 @@ import {
   homePaths,
   pathIsActive,
   siteNavigation,
+  navigationWithSectors,
   type SiteNavNode,
 } from "@/src/config/siteNavigation";
 import { LanguageSwitch } from "@/src/components/layout/LanguageSwitch";
@@ -219,7 +220,8 @@ function MobileNavBranch({
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ sectors }: { sectors?: readonly { slug: string; name: string }[] }) {
+  const navNodes = sectors ? navigationWithSectors(sectors) : siteNavigation;
   const pathname = usePathname();
   const locale = getLocaleFromPathname(pathname) as Locale;
   const t = layoutCopy[locale].nav;
@@ -233,6 +235,20 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobilePanelRef = useRef<HTMLDivElement | null>(null);
   const wasMobileOpen = useRef(false);
+
+  useEffect(() => {
+    const header = navRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const syncHeight = () => root.style.setProperty("--cni-navbar-height", `${header.getBoundingClientRect().height}px`);
+    const observer = new ResizeObserver(syncHeight);
+    syncHeight();
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cni-navbar-height");
+    };
+  }, []);
 
   const closeMenus = useCallback(() => {
     setOpenDropdownId(null);
@@ -338,7 +354,7 @@ export default function Navbar() {
               </Link>
             </li>
 
-            {siteNavigation.map((node) => {
+            {navNodes.map((node) => {
               const hasChildren = Boolean(node.children?.length);
               const isOpen = openDropdownId === node.id;
               const href = getNavHref(node, locale);
@@ -430,7 +446,7 @@ export default function Navbar() {
             >
               {t.home}
             </Link>
-            {siteNavigation.map((node) => (
+            {navNodes.map((node) => (
               <div key={node.id} className="border-t border-slate-100 py-2">
                 {node.children?.length ? (
                   <>

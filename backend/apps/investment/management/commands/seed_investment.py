@@ -23,12 +23,11 @@ from apps.investment.models import (
     Sector,
     SuccessStory,
 )
+from apps.investment.sector_catalog import OFFICIAL_SECTORS
 
 
 SECTORS = [
     {
-        "name": "Agroindustria",
-        "name_en": "Agribusiness",
         "slug": "agroindustria",
         "short_description": "Transformación y exportación de productos agrícolas.",
         "short_description_en": "Agricultural processing and export value chains.",
@@ -42,12 +41,8 @@ SECTORS = [
             "food processing and agro-export value chains with access to "
             "regional and international markets."
         ),
-        "color_hex": "#2E7D32",
-        "order": 1,
     },
     {
-        "name": "Turismo",
-        "name_en": "Tourism",
         "slug": "turismo",
         "short_description": "Destinos naturales, culturales y de negocios.",
         "short_description_en": "Natural, cultural and business destinations.",
@@ -61,12 +56,8 @@ SECTORS = [
             "ecotourism and corporate events, with opportunities in hospitality, "
             "operators and complementary services."
         ),
-        "color_hex": "#0077B6",
-        "order": 2,
     },
     {
-        "name": "Energía",
-        "name_en": "Energy",
         "slug": "energia",
         "short_description": "Generación renovable y eficiencia energética.",
         "short_description_en": "Renewable generation and energy efficiency.",
@@ -80,12 +71,8 @@ SECTORS = [
             "solutions and grid modernization, drive the country's energy "
             "transition."
         ),
-        "color_hex": "#F9A825",
-        "order": 3,
     },
     {
-        "name": "Manufactura",
-        "name_en": "Manufacturing",
         "slug": "manufactura",
         "short_description": "Industria liviana, textil y ensamble.",
         "short_description_en": "Light industry, textiles and assembly.",
@@ -98,12 +85,8 @@ SECTORS = [
             "Manufacturing leverages logistics proximity, competitive labor "
             "and trade agreements to export industrial goods and components."
         ),
-        "color_hex": "#5E35B1",
-        "order": 4,
     },
     {
-        "name": "Infraestructura",
-        "name_en": "Infrastructure",
         "slug": "infraestructura",
         "short_description": "Obras públicas, logística y conectividad.",
         "short_description_en": "Public works, logistics and connectivity.",
@@ -115,12 +98,8 @@ SECTORS = [
             "Investment in roads, ports, airports, industrial parks and "
             "telecommunications to strengthen territorial competitiveness."
         ),
-        "color_hex": "#546E7A",
-        "order": 5,
     },
     {
-        "name": "Logística y Transporte",
-        "name_en": "Logistics and Transport",
         "slug": "logistica",
         "short_description": "Conectividad multimodal y servicios de valor agregado.",
         "short_description_en": "Multimodal connectivity and value-added services.",
@@ -134,8 +113,6 @@ SECTORS = [
             "deep-water ports, dry corridors and 3PL services under ZOLI regimes that "
             "link regional production with North America and Europe."
         ),
-        "color_hex": "#2EB29C",
-        "order": 6,
     },
 ]
 
@@ -329,21 +306,22 @@ class Command(BaseCommand):
         self.stdout.write("Sectores:")
         sectors_by_slug: dict[str, Sector] = {}
         for data in SECTORS:
+            official = OFFICIAL_SECTORS[data["slug"]]
             defaults = {
-                "name": data["name"],
-                "name_en": data["name_en"],
                 "short_description": data["short_description"],
                 "short_description_en": data["short_description_en"],
                 "description": data["description"],
                 "description_en": data["description_en"],
-                "color_hex": data["color_hex"],
                 "is_featured": True,
                 "is_active": True,
-                "order": data["order"],
             }
             obj, was_created = Sector.objects.update_or_create(
                 slug=data["slug"],
                 defaults=defaults,
+                create_defaults={
+                    **defaults, "name": official.name_es, "name_es": official.name_es,
+                    "name_en": official.name_en, "order": official.order, "color_hex": official.color_hex,
+                },
             )
             sectors_by_slug[obj.slug] = obj
             if was_created:

@@ -6,6 +6,8 @@ export interface SectorLite {
   slug: string;
   icon: string;
   color_hex: string;
+  logo?: string | null;
+  order?: number;
 }
 
 export interface DepartmentLite {
@@ -51,6 +53,7 @@ export interface Sector {
   short_description: string;
   icon: string;
   image: string | null;
+  logo?: string | null;
   color_hex: string;
   is_featured: boolean;
   is_active: boolean;
