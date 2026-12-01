@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
 import { PAGE_SEO } from "@/src/config/pageSeo";
-import { SECTOR_SLUGS } from "@/src/data/investmentSectors";
 import { getAllResourceCategorySlugs, resourceCategoryHref } from "@/src/data/resourceCategoryMeta";
 import { editorialCollections, editorialIndex, editorialPath } from "@/src/lib/editorialSeo";
 import { alternateLanguages, siteUrl } from "@/src/lib/seo";
 import { getResourceCategories } from "@/src/lib/strapi/editorial";
-import { getOpportunities, getProjects } from "@/src/services/investment";
+import { getOpportunities, getProjects, getSectors } from "@/src/services/investment";
 import type { Locale } from "@/src/i18n/config";
 
 const LOCALES = ["es", "en"] as const;
@@ -28,11 +27,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   add({ es: "/postula-tu-proyecto", en: "/en/submit-your-project" });
 
-  const [resourcesEs, resourcesEn, projects, opportunities] = await Promise.all([
+  const [resourcesEs, resourcesEn, projects, opportunities, sectors] = await Promise.all([
     getResourceCategories("es").catch(() => []),
     getResourceCategories("en").catch(() => []),
     getProjects({ locale: "es" }).catch(() => []),
     getOpportunities({ locale: "es" }).catch(() => []),
+    getSectors({ locale: "es" }).catch(() => []),
   ]);
   const staticCategories = new Set(getAllResourceCategorySlugs());
   const categoryEs = new Set(resourcesEs.map(({ slug }) => slug));
@@ -62,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const { slug } of opportunities) {
     add({ es: `/portafolio/oportunidades/${slug}`, en: `/en/portfolio/opportunities/${slug}` });
   }
-  for (const slug of SECTOR_SLUGS) {
+  for (const { slug } of sectors) {
     add({ es: `/invertir/sectores/${slug}`, en: `/en/invest/sectors/${slug}` });
   }
   return [...entries.values()];

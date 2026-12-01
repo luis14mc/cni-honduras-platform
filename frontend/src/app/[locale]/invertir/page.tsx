@@ -5,14 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/src/components/cni/PageHero";
 import { Section, SectionHeader } from "@/src/components/cni/Section";
 import { SectorTeaserCard } from "@/src/components/cni/SectorTeaserCard";
-import { SectorIcon } from "@/src/components/cni/SectorIcon";
-import {
-  getSectorBySlug,
-  isSectorSlug,
-  type SectorCopy,
-  type SectorSlug,
-} from "@/src/data/investmentSectors";
-import { sectorPhotoHeaders, SECTOR_ICON_SIZE } from "@/src/lib/sectorIcons";
+import { displaySector, orderedSectors } from "@/src/lib/sectorVisuals";
 import { isLocale } from "@/src/i18n/config";
 import { makeGenerateMetadata } from "@/src/lib/seo";
 import { PAGE_SEO } from "@/src/config/pageSeo";
@@ -22,22 +15,8 @@ import { getSectorHref, withLocale } from "@/src/i18n/path";
 import { getSectors } from "@/src/services/investment";
 import type { Sector } from "@/src/types/investment";
 import { loadAsyncData } from "@/src/lib/asyncData";
-import { designImages } from "@/src/lib/designAssets";
 
 export const generateMetadata = makeGenerateMetadata(PAGE_SEO.invertir);
-
-function toSectorCopy(api: Sector, locale: Locale): SectorCopy {
-  const fallback = isSectorSlug(api.slug) ? getSectorBySlug(locale, api.slug) : undefined;
-  return {
-    slug: (fallback?.slug ?? api.slug) as SectorCopy["slug"],
-    name: api.name,
-    short: api.short_description || "",
-    fullText: api.description || "",
-    highlights: fallback?.highlights ?? [],
-    image: api.image || fallback?.image || designImages.sectors.agroindustria,
-    color_hex: fallback?.color_hex ?? "#252A58",
-  };
-}
 
 export default async function InvertirPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -47,13 +26,7 @@ export default async function InvertirPage({ params }: { params: Promise<{ local
   const L = (path: string) => withLocale(locale, path);
 
   const result = await loadAsyncData(() => getSectors({ locale }), [] as Sector[]);
-  const sectors: SectorCopy[] =
-    result.status === "ok"
-      ? [...result.data]
-          .filter((sector) => sector.is_active)
-          .sort((a, b) => a.order - b.order)
-          .map((sector) => toSectorCopy(sector, locale))
-      : [];
+  const sectors = orderedSectors(result.data).map((sector) => displaySector(sector, locale));
 
   return (
     <div className="flex flex-1 flex-col bg-[#f8f9ff]">
@@ -120,7 +93,8 @@ export default async function InvertirPage({ params }: { params: Promise<{ local
               <SectorTeaserCard
                 key={sector.slug}
                 locale={locale}
-                slug={sector.slug as SectorSlug}
+                slug={sector.slug}
+                logo={sector.logo}
                 name={sector.name}
                 short={sector.short}
                 image={sector.image}
@@ -134,10 +108,6 @@ export default async function InvertirPage({ params }: { params: Promise<{ local
       </Section>
 
       {sectors.map((s, idx) => {
-        const slug = s.slug as SectorSlug;
-        if (!isSectorSlug(slug)) return null;
-        const sidePhoto = sectorPhotoHeaders[slug] ?? s.image;
-        const sideUsesIcon = !sectorPhotoHeaders[slug];
 
         return (
         <Section key={s.slug} id={s.slug} tone={idx % 2 === 0 ? "surface" : "low"}>
@@ -177,16 +147,10 @@ export default async function InvertirPage({ params }: { params: Promise<{ local
               </div>
             </div>
             <div className={`lg:col-span-5 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
-              {sideUsesIcon ? (
-                <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-white to-[#eef0f2] tonal-depth-layering">
-                  <SectorIcon slug={slug} size={SECTOR_ICON_SIZE.card} />
-                </div>
-              ) : (
                 <div className="relative aspect-[4/5] overflow-hidden rounded-2xl tonal-depth-layering">
-                  <Image src={sidePhoto} alt={s.name} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+                  <Image src={s.image} alt={s.name} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#252A58]/70 via-transparent to-transparent" />
                 </div>
-              )}
             </div>
           </div>
         </Section>

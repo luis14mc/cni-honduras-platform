@@ -1,18 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Check, Globe2, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, Globe2, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 import type { CSSProperties } from "react";
 import { SectionHeader } from "@/src/components/cni/Section";
 import { SectorIcon } from "@/src/components/cni/SectorIcon";
-import type { SectorCopy, SectorSlug } from "@/src/data/investmentSectors";
+import { sectorPalette, type DisplaySector } from "@/src/lib/sectorVisuals";
 import type { Locale } from "@/src/i18n/config";
 import {
   type SectoresIndexCopy,
-  SECTOR_ACCENTS,
   sectoresIndexCopy,
 } from "@/src/i18n/copy/invertirPage";
 import { getSectorHref, withLocale } from "@/src/i18n/path";
-import { sectorPhotoHeaders } from "@/src/lib/sectorIcons";
 import { layout, type as t } from "@/src/lib/typography";
 import { cn } from "@/src/lib/utils";
 import { SectorGuide } from "@/src/components/cni/sector/SectorGuide";
@@ -21,36 +19,15 @@ import { getDefaultSectorGuide } from "@/src/data/sectorPageContent";
 type Props = {
   locale: Locale;
   copy: SectoresIndexCopy;
-  sectors: ReadonlyArray<SectorCopy>;
+  sectors: ReadonlyArray<DisplaySector>;
   loadStatus?: "ok" | "error";
 };
 
 const SECTORES_HERO_IMAGE =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuCkhGbKl8Lz7IlbOD3CCQNNw7PIii4skuAOK5RQs4CG9eZvct26UCGdfj9t-CZKKM4XilJWv1G2ipBQw0jHUn8F-fIL5gFwWYKjBlTHSnq1ZEec8HstOuCoSRg6FVR0HhcJ9D7AzmVFMbjFZi1-Z69Kg7NoqC3crywxEHSTOKQeY0GfWp7bnzJ5iPwCCHUo3FIjbUG3WD1ImAc6ZOJJ9luz1VlnxAYQe5HbpdJ6MrzjoV3b0zpjCRNFqKlhlP7K5em02xaA3ntMzPPj";
 
-function indexLabel(slug: SectorSlug, locale: Locale): string {
-  const display = sectoresIndexCopy[locale];
-  switch (slug) {
-    case "agroindustria":
-      return locale === "es" ? "Sector 01" : "Sector 01";
-    case "manufactura":
-      return locale === "es" ? "Sector 02" : "Sector 02";
-    case "turismo":
-      return locale === "es" ? "Sector 03" : "Sector 03";
-    case "energia":
-      return locale === "es" ? "Sector 04" : "Sector 04";
-    case "infraestructura":
-      return locale === "es" ? "Sector 05" : "Sector 05";
-    case "logistica":
-      return locale === "es" ? "Sector 06" : "Sector 06";
-  }
-  // unreachable
-  void display;
-  return slug;
-}
-
 function quickStats(
-  slug: SectorSlug,
+  slug: string,
   locale: Locale,
 ): ReadonlyArray<{ value: string; label: string }> {
   switch (slug) {
@@ -115,6 +92,7 @@ function quickStats(
             { value: "Hub", label: "Active regional" },
           ];
   }
+  return [];
 }
 
 export function SectoresPageView({ locale, copy: c, sectors, loadStatus = "ok" }: Props) {
@@ -238,10 +216,9 @@ export function SectoresPageView({ locale, copy: c, sectors, loadStatus = "ok" }
               </div>
             ) : (
               sectors.map((sector, idx) => {
-              const slug = sector.slug as SectorSlug;
-              const palette = SECTOR_ACCENTS[slug];
-              if (!palette) return null;
-              const photoSrc = sectorPhotoHeaders[slug] ?? sector.image;
+              const slug = sector.slug;
+              const palette = sectorPalette(sector);
+              const photoSrc = sector.image;
               const stats = quickStats(slug, locale);
               const reverse = idx % 2 === 1;
 
@@ -305,7 +282,7 @@ export function SectoresPageView({ locale, copy: c, sectors, loadStatus = "ok" }
                           borderTop: "none",
                         }}
                       >
-                        <SectorIcon slug={slug} size={72} />
+                        <SectorIcon slug={slug} logo={sector.logo} size={72} />
                       </div>
                     </div>
 

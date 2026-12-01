@@ -77,7 +77,7 @@ class InvestmentOpportunityViewSet(LocalizedViewSetMixin, viewsets.ReadOnlyModel
     @action(detail=False, methods=["get"], url_path="geojson")
     def geojson(self, request):
         """Capa del mapa: oportunidades como puntos (ubicación o centro de departamento)."""
-        return Response(opportunities_feature_collection(self.get_queryset()))
+        return Response(opportunities_feature_collection(self.get_queryset(), self.get_serializer_context()))
 
 
 class InvestmentProjectViewSet(LocalizedViewSetMixin, viewsets.ReadOnlyModelViewSet):
@@ -128,7 +128,7 @@ class InvestmentProjectViewSet(LocalizedViewSetMixin, viewsets.ReadOnlyModelView
     def geojson(self, request):
         """Capa del mapa: proyectos georreferenciados como puntos."""
         queryset = self.get_queryset().filter(location__isnull=False)
-        return Response(projects_feature_collection(queryset))
+        return Response(projects_feature_collection(queryset, self.get_serializer_context()))
 
 
 class SuccessStoryViewSet(LocalizedViewSetMixin, viewsets.ReadOnlyModelViewSet):

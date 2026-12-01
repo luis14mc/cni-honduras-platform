@@ -9,13 +9,14 @@ import { withLocale } from "@/src/i18n/path";
 import { portfolioCatalogCopy } from "@/src/i18n/copy/portfolioCatalog";
 import {
   applyUnifiedFilters,
-  PORTFOLIO_CATALOG_SECTORS,
   serializeUnifiedFilters,
   type PortfolioCatalogItem,
   type UnifiedPortfolioFilters,
   type UnifiedPortfolioTab,
 } from "@/src/lib/portfolioCatalog";
-import { getSectorBySlug, getSectorDisplayName } from "@/src/data/investmentSectors";
+import { sectorPalette } from "@/src/lib/sectorVisuals";
+import { SectorIcon } from "@/src/components/cni/SectorIcon";
+import type { Sector } from "@/src/types/investment";
 import { PortfolioDocumentCard } from "@/src/components/cni/PortfolioDocumentCard";
 import { PortfolioItemCard } from "@/src/components/cni/PortfolioItemCard";
 import type { CmsDocument } from "@/src/types/cms";
@@ -23,6 +24,7 @@ import { cn } from "@/src/lib/utils";
 
 type Props = {
   locale: Locale;
+  sectors: Sector[];
   projects: PortfolioCatalogItem[];
   opportunities: PortfolioCatalogItem[];
   documents: CmsDocument[];
@@ -33,6 +35,7 @@ type Props = {
 
 export function PortfolioCatalogClient({
   locale,
+  sectors,
   projects,
   opportunities,
   documents,
@@ -101,6 +104,7 @@ export function PortfolioCatalogClient({
   const tabDocuments = documents.filter((doc) => doc.document_type === docType && doc.file_url);
   const searchPlaceholder =
     filtersState.tipo === "oportunidades" ? t.searchPlaceholderOpportunities : t.searchPlaceholder;
+  const sectorsBySlug = new Map(sectors.map((sector) => [sector.slug, sector]));
   const sectorCounts = new Map<string, number>();
   const allSectorResults = applyUnifiedFilters(allItems, filtersState.tipo, { ...filtersState, sector: null });
   for (const item of allSectorResults) {
@@ -160,14 +164,15 @@ export function PortfolioCatalogClient({
           <SectorChip active={!filtersState.sector} onClick={() => update({ sector: null })}>
             {t.allSectors} · {allSectorResults.length}
           </SectorChip>
-          {PORTFOLIO_CATALOG_SECTORS.map((slug) => (
+          {sectors.map((sector) => (
             <SectorChip
-              key={slug}
-              active={filtersState.sector === slug}
-              color={getSectorBySlug(locale, slug)?.color_hex}
-              onClick={() => update({ sector: filtersState.sector === slug ? null : slug })}
+              key={sector.slug}
+              active={filtersState.sector === sector.slug}
+              color={sectorPalette(sector).accent}
+              onClick={() => update({ sector: filtersState.sector === sector.slug ? null : sector.slug })}
             >
-              {getSectorDisplayName(locale, slug)} · {sectorCounts.get(slug) ?? 0}
+              <SectorIcon slug={sector.slug} logo={sector.logo} size={18} />
+              {sector.name} · {sectorCounts.get(sector.slug) ?? 0}
             </SectorChip>
           ))}
         </div>
@@ -200,6 +205,7 @@ export function PortfolioCatalogClient({
                 key={`${item.kind}-${item.slug}`}
                 locale={locale}
                 item={item}
+                sector={sectorsBySlug.get(item.sectorSlug)}
               />
             ))}
           </div>

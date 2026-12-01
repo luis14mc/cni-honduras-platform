@@ -3,34 +3,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Building2, Compass, Factory, Leaf, MapPin, Truck, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import type { Locale } from "@/src/i18n/config";
 import { withLocale } from "@/src/i18n/path";
 import { portfolioCatalogCopy } from "@/src/i18n/copy/portfolioCatalog";
 import type { PortfolioCatalogItem } from "@/src/lib/portfolioCatalog";
-import { getSectorBySlug, isSectorSlug } from "@/src/data/investmentSectors";
+import { SectorIcon } from "@/src/components/cni/SectorIcon";
+import { sectorPalette, sectorPhoto } from "@/src/lib/sectorVisuals";
+import type { Sector } from "@/src/types/investment";
 import { formatUsdShort } from "@/src/lib/formatUsdShort";
 
-const sectorIcons = {
-  agroindustria: Leaf,
-  infraestructura: Building2,
-  turismo: Compass,
-  manufactura: Factory,
-  energia: Zap,
-  logistica: Truck,
-};
-
-export function PortfolioItemCard({ locale, item }: { locale: Locale; item: PortfolioCatalogItem }) {
+export function PortfolioItemCard({ locale, item, sector }: { locale: Locale; item: PortfolioCatalogItem; sector?: Sector }) {
   const t = portfolioCatalogCopy[locale];
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const isProject = item.kind === "project";
   const slug = encodeURIComponent(item.slug);
   const detailHref = withLocale(locale, isProject ? `/portafolio/fichas-proyectos/${slug}` : `/portafolio/oportunidades/${slug}`);
   const mapHref = withLocale(locale, `/portafolio/mapa?${isProject ? "project" : "opportunity"}=${slug}`);
-  const sectorSlug = isSectorSlug(item.sectorSlug) ? item.sectorSlug : null;
-  const sector = sectorSlug ? getSectorBySlug(locale, sectorSlug) : undefined;
-  const SectorIcon = sectorSlug ? sectorIcons[sectorSlug] : Building2;
-  const color = sector?.color_hex ?? "#334E88";
+  const visual = sector ?? { slug: item.sectorSlug, logo: item.sectorLogo, color_hex: item.sectorColor };
+  const color = sectorPalette(visual).accent;
+  const cover = item.coverImageUrl || (sector?.image ? sectorPhoto(sector) : null);
+  const sectorName = sector?.name ?? item.sectorName;
   const location = [item.locationText, item.subregionLabel].filter(Boolean).join(" · ");
   const pdfUrl = isProject ? null : item.pdfUrl;
 
@@ -38,24 +31,25 @@ export function PortfolioItemCard({ locale, item }: { locale: Locale; item: Port
     <article className="group relative isolate flex h-full flex-col rounded-xl border border-[#dce3ee] bg-white shadow-sm transition motion-safe:hover:-translate-y-1 hover:shadow-lg focus-within:ring-2 focus-within:ring-[#13704d] focus-within:ring-offset-2">
       <div className="relative grid aspect-video place-items-center overflow-hidden rounded-t-[11px] bg-[#252a58]">
         <div className="absolute inset-0 grid place-items-center text-white" style={{ backgroundColor: color }} aria-hidden="true">
-          <div className="rounded-full bg-[#172044] p-3"><SectorIcon className="size-8" /></div>
+          <div className="rounded-full bg-[#172044] p-3"><SectorIcon slug={visual.slug} logo={visual.logo} size={38} /></div>
         </div>
-        {item.coverImageUrl && failedImage !== item.coverImageUrl && (
+        {cover && failedImage !== cover && (
           <Image
-            src={item.coverImageUrl}
+            src={cover}
             alt=""
             fill
             sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"
-            onError={() => setFailedImage(item.coverImageUrl)}
+            onError={() => setFailedImage(cover)}
             className={`object-cover transition duration-300 motion-safe:group-hover:scale-[1.03] ${isProject ? "object-center" : "object-top"}`}
           />
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10182f]/55 via-transparent to-[#10182f]/25" aria-hidden="true" />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-          {item.sectorName && (
+          {sectorName && (
             <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#252a58]">
               <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
-              {sector?.name ?? item.sectorName}
+              <SectorIcon slug={visual.slug} logo={visual.logo} size={20} />
+              {sectorName}
             </span>
           )}
           {item.code && <span className="ml-auto shrink-0 rounded-md bg-[#172044] px-2 py-1 font-mono text-[11px] font-bold text-white">{item.code}</span>}

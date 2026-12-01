@@ -1,3 +1,4 @@
+import { orderedSectors } from "@/src/lib/sectorVisuals";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/src/i18n/config";
 import type {
@@ -66,7 +67,7 @@ export function useInvestmentMapData({
     getSectors({ locale })
       .then((data) => {
         if (cancelled) return;
-        setSectors(data);
+        setSectors(orderedSectors(data));
         const slug = initialQueryRef.current.sector;
         if (slug && !data.some((sector) => sector.slug === slug)) setActiveSector("all");
         initialQueryRef.current.sector = null;

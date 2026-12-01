@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator, RegexValidator
 from django.contrib.gis.db import models
 from django.utils.text import slugify
 
@@ -18,12 +19,23 @@ class TimeStampedModel(models.Model):
 
 class Sector(TimeStampedModel):
     name = models.CharField(max_length=150)
-    slug = models.SlugField(max_length=170, unique=True, db_index=True)
+    slug = models.SlugField(
+        max_length=170, unique=True, db_index=True,
+        help_text="El slug forma parte de las URLs del sector. Revíselo antes de crear el sector.",
+    )
     description = models.TextField(blank=True, default="")
     short_description = models.CharField(max_length=255, blank=True, default="")
     icon = models.CharField(max_length=100, blank=True, default="")
     image = models.FileField(upload_to="sectors/%Y/%m/", null=True, blank=True)
-    color_hex = models.CharField(max_length=7, blank=True, default="")
+    logo = models.ImageField(
+        upload_to="sectors/%Y/%m/", null=True, blank=True,
+        validators=[FileExtensionValidator(["png", "webp"])],
+        help_text="Logo público del sector en PNG o WebP.",
+    )
+    color_hex = models.CharField(
+        max_length=7, blank=True, default="",
+        validators=[RegexValidator(r"\A#[0-9A-Fa-f]{6}\Z", "Use un color hexadecimal de seis dígitos, por ejemplo #252A58.")],
+    )
     is_featured = models.BooleanField(default=False, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
     order = models.PositiveIntegerField(default=0)

@@ -1,15 +1,9 @@
 import type { Locale } from "@/src/i18n/config";
 import type { CmsDocument } from "@/src/types/cms";
 import type { InvestmentOpportunity, InvestmentProject, RegionRef } from "@/src/types/investment";
-import type { SectorSlug } from "@/src/data/investmentSectors";
+import { SECTOR_SLUGS } from "@/src/data/investmentSectors";
 
-export const PORTFOLIO_CATALOG_SECTORS = [
-  "agroindustria",
-  "infraestructura",
-  "energia",
-  "turismo",
-  "manufactura",
-] as const satisfies readonly SectorSlug[];
+
 
 /** Slugs of seed_investment demo records. Hidden from the public catalog and map. */
 export const DEMO_SLUGS = [
@@ -43,6 +37,8 @@ export type PortfolioCatalogItem = {
   coverImageUrl: string | null;
   sectorSlug: string;
   sectorName: string;
+  sectorLogo?: string | null;
+  sectorColor?: string;
   phase: string;
   phaseDetail: string;
   amountText: string;
@@ -256,7 +252,7 @@ export function filterPortfolioItems(
 
 export function groupPortfolioItemsBySector(
   items: PortfolioCatalogItem[],
-  sectorOrder: readonly string[] = PORTFOLIO_CATALOG_SECTORS,
+  sectorOrder: readonly string[] = SECTOR_SLUGS,
 ): Array<{ sectorSlug: string; items: PortfolioCatalogItem[] }> {
   return sectorOrder
     .map((sectorSlug) => ({
@@ -276,6 +272,8 @@ export function projectToCatalogItem(project: InvestmentProject, locale: Locale)
     coverImageUrl: project.cover_image_url || null,
     sectorSlug: project.sector?.slug || "",
     sectorName: project.sector?.name || "",
+    sectorLogo: project.sector?.logo,
+    sectorColor: project.sector?.color_hex,
     phase: project.phase || "",
     phaseDetail: project.phase_detail || "",
     amountText: project.amount_text || "",
@@ -304,6 +302,8 @@ export function opportunityToCatalogItem(
     coverImageUrl: opportunity.cover_image_url || null,
     sectorSlug: opportunity.sector?.slug || "",
     sectorName: opportunity.sector?.name || "",
+    sectorLogo: opportunity.sector?.logo,
+    sectorColor: opportunity.sector?.color_hex,
     phase: opportunity.phase || "",
     phaseDetail: opportunity.phase_detail || "",
     amountText: opportunity.amount_text || "",

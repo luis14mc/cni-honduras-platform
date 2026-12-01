@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const cortes = { id: 5, name: "Cortés", slug: "cortes", code: "05" };
 const atlantida = { id: 1, name: "Atlántida", slug: "atlantida", code: "01" };
-const turismo = { id: 1, name: "Turismo", slug: "turismo", color_hex: "#0E7A7C" };
-const energia = { id: 2, name: "Energía", slug: "energia", color_hex: "#35A963" };
+const turismo = { id: 1, name: "Turismo", slug: "turismo", color_hex: "#0E7A7C", is_active: true, order: 3, logo: "/icons/sectors/turismo.webp" };
+const energia = { id: 2, name: "Energía", slug: "energia", color_hex: "#35A963", is_active: true, order: 4 };
 
 const projects = [
   { id: 3, title: "Proyecto turístico de Cortés", slug: "turismo-cortes", department: cortes, sector: turismo, latitude: 15.48, longitude: -88.02 },
@@ -26,7 +26,7 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     const fixtures: Record<string, unknown> = {
-      "/api/v1/investment/sectors/": [turismo, energia],
+      "/api/v1/investment/sectors/": [energia, turismo],
       "/api/v1/investment/map-items/": projects,
       "/api/v1/investment/map-summary/": [],
       "/api/v1/geo/departments/geojson/": {
@@ -40,7 +40,12 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   });
 
   await page.goto("/portafolio/mapa");
-  await page.getByLabel("Filtrar por sector").selectOption("turismo");
+  const sectorSelect = page.getByLabel("Filtrar por sector");
+  await expect(sectorSelect.locator("option").nth(1)).toHaveText("Turismo");
+  await sectorSelect.selectOption("turismo");
+  const selected = sectorSelect.locator("..").locator("div").filter({ has: page.locator('img[src="/icons/sectors/turismo.webp"]') })
+    .filter({ hasText: "Turismo" });
+  await expect(selected).toHaveCSS("border-top-color", "rgb(14, 122, 124)");
   await page.getByRole("combobox", { name: "Departamento", exact: true }).selectOption("cortes");
   await page.getByRole("combobox", { name: "Etapa", exact: true }).selectOption("implementing");
   await page.getByRole("spinbutton", { name: "Inversión mínima (USD)", exact: true }).fill("1000000");
