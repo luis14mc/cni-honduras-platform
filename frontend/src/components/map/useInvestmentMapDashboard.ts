@@ -1,6 +1,6 @@
 import { trackEvent } from "@/src/lib/analytics";
 import { useMapFilters } from "./useMapFilters";
-import { MAP_INVESTMENT_AMOUNT } from "@/src/lib/types/investment-map";
+import { MAP_INVESTMENT_AMOUNT, MAP_ITEM_KINDS, type MapItemKind } from "@/src/lib/types/investment-map";
 import { useInvestmentMapSelection } from "./useInvestmentMapSelection";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -47,7 +47,30 @@ export function useInvestmentMapDashboard({
   const [selectedDepartment, setSelectedDepartment] = useState<DepartmentProperties | null>(null);
   const [selectedMunicipality, setSelectedMunicipality] = useState<MunicipalityProperties | null>(null);
   const [selectedProject, setSelectedProject] = useState<MapInvestmentProject | null>(null);
-  const [kindFilter, setKindFilter] = useState<MapKindFilter>(initialQueryState.kind ?? "all");
+  const [kindFilter, setSingleKind] = useState<MapKindFilter>(initialQueryState.kind ?? "all");
+  const [kindLayers, setKindLayers] = useState(initialQueryState.kinds ?? "");
+  const [sectorLayers, setSectorLayers] = useState(initialQueryState.sectors?.split(",") ?? []);
+  const enabledKinds = kindLayers ? MAP_ITEM_KINDS.filter((kind) => kindLayers.split(",").includes(kind))
+    : kindFilter === "all" ? MAP_ITEM_KINDS : [kindFilter];
+
+  function setKindFilter(kind: MapKindFilter) {
+    setSingleKind(kind);
+    setKindLayers("");
+  }
+
+  function toggleKind(kind: MapItemKind) {
+    const next = enabledKinds.includes(kind) ? enabledKinds.filter((entry) => entry !== kind) : [...enabledKinds, kind];
+    setSingleKind("all");
+    setKindLayers(next.length === MAP_ITEM_KINDS.length ? "" : next.join(",") || "none");
+  }
+
+  function toggleSector(slug: string) {
+    const current = activeSector === "all" ? sectorLayers : [activeSector];
+    const next = current.includes(slug) ? current.filter((entry) => entry !== slug) : [...current, slug];
+    handleSectorChange("all");
+    setSectorLayers(next);
+  }
+
   const [stage, setStage] = useState(initialQueryState.stage ?? "");
   const [minInvestment, setMinInvestment] = useState(initialQueryState.minInvestment ?? "");
   const [maxInvestment, setMaxInvestment] = useState(initialQueryState.maxInvestment ?? "");
@@ -110,12 +133,14 @@ export function useInvestmentMapDashboard({
   const handleSectorChange = useCallback((sector: string) => {
     trackEvent("map_filter", { filter: "sector", value: sector });
     setActiveSector(sector);
+    setSectorLayers([]);
     setSelectedProject(null);
     setActiveClusterKey(null);
   }, [setActiveClusterKey]);
 
   const handleResetFilters = () => {
     setActiveSector("all");
+    setSectorLayers([]);
     setKindFilter("all");
     setStage("");
     setMinInvestment("");
@@ -160,10 +185,29 @@ export function useInvestmentMapDashboard({
   );
   const catalogReady = projectsKey === locale;
   const projectsLoading = !catalogReady;
-  const visibleProjects = useMapFilters(territorialCatalog, {
+  const scopedProjects = useMapFilters(territorialCatalog, {
     activeSector, catalogReady, kindFilter, stage, minInvestment, maxInvestment,
     regionMode, selectedDepartment, selectedMunicipality, selectedRegion,
   });
+  const visibleProjects = useMemo(() => scopedProjects.filter((item) =>
+    (!kindLayers || kindLayers.split(",").includes(item.kind ?? "project"))
+    && (!sectorLayers.length || sectorLayers.includes(item.sector?.slug ?? "")),
+  ), [scopedProjects, kindLayers, sectorLayers]);
+  const kindCounts = useMemo(() => {
+    const counts = { project: 0, opportunity: 0, case: 0 };
+    for (const item of scopedProjects) {
+      if (!sectorLayers.length || sectorLayers.includes(item.sector?.slug ?? "")) counts[item.kind ?? "project"]++;
+    }
+    return counts;
+  }, [scopedProjects, sectorLayers]);
+  const sectorCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of territorialCatalog) {
+      const slug = item.sector?.slug;
+      if (slug) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+    }
+    return counts;
+  }, [territorialCatalog]);
   const visibleSelection = selectedProject && visibleProjects.some(({ id }) => id === selectedProject.id)
     ? selectedProject : null;
   const markerGroups = useMemo(() => groupMarkersByPosition(getMarkerProjects(visibleProjects)), [visibleProjects]);
@@ -250,6 +294,8 @@ export function useInvestmentMapDashboard({
       project: selectedKind === "project" ? selectedProject?.slug ?? null : null,
       opportunity: selectedKind === "opportunity" ? selectedProject?.slug ?? null : null,
       case: selectedKind === "case" ? selectedProject?.slug ?? null : null,
+      kinds: kindLayers || null,
+      sectors: sectorLayers.join(",") || null,
       kind: kindFilter === "all" ? null : kindFilter,
       stage: stage || null,
       minInvestment: MAP_INVESTMENT_AMOUNT.test(minInvestment) ? minInvestment : null,
@@ -259,7 +305,7 @@ export function useInvestmentMapDashboard({
     });
     const target = query ? `${pathname}?${query}` : pathname;
     if (`${window.location.pathname}${window.location.search}` !== target) window.history.replaceState(null, "", target);
-  }, [activeSector, kindFilter, stage, minInvestment, maxInvestment, pathname, queryReady, regionLayer, selectedDepartment, selectedMunicipality, selectedProject, selectedRegion]);
+  }, [activeSector, kindFilter, kindLayers, sectorLayers, stage, minInvestment, maxInvestment, pathname, queryReady, regionLayer, selectedDepartment, selectedMunicipality, selectedProject, selectedRegion]);
 
   const chooseSearchResult = (result: MapSearchResult) => {
     if (result.type === "department") handleSelectDepartment(result.department);
@@ -272,7 +318,7 @@ export function useInvestmentMapDashboard({
 
   return {
     copy, activeSector, selectedDepartment, selectedMunicipality, selectedProject: visibleSelection, kindFilter,
-    setKindFilter, hoveredProjectId, setHoveredProjectId, hoveredDepartment, setHoveredDepartment,
+    setKindFilter, enabledKinds, toggleKind, sectorLayers, toggleSector, kindCounts, sectorCounts, hoveredProjectId, setHoveredProjectId, hoveredDepartment, setHoveredDepartment,
     hoveredMunicipality, setHoveredMunicipality, activeInfrastructureLayers, infrastructureCache,
     infrastructureStatus, selectedInfrastructure, setSelectedInfrastructure, roadsActive, roads,
     roadsStatus, selectedRoad, setSelectedRoad, regionLayer, regionMode, search, setSearch,

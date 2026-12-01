@@ -17,10 +17,10 @@ export const HONDURAS_BOUNDS: L.LatLngBoundsExpression = [
   [12.6, -90.4],
   [17, -82.4],
 ];
-export const STROKE = "#334E88";
+export const STROKE = "#b6c5d7";
 export const MUNICIPALITY_STROKE = "#7BA3D4";
-export const FILL_BASE = "#E8F1FA";
-export const FILL_ACTIVE = "#C5DCF0";
+export const FILL_BASE = "#526685";
+export const FILL_ACTIVE = "#627b99";
 export const HOVER_FILL = "#32B372";
 export const SELECTED_FILL = "#32B372";
 export const SELECTED_STROKE = "#334E88";
@@ -84,24 +84,23 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
-export function clusterDivIcon(
-  count: number,
-  highlighted: boolean,
-  projectCount: number,
-  opportunityCount: number,
-) {
+export function clusterDivIcon(colors: string[], highlighted: boolean) {
   const size = highlighted ? 40 : 34;
-  const total = Math.max(1, projectCount + opportunityCount);
-  const projectDeg = (projectCount / total) * 360;
-  const ring =
-    projectCount > 0 && opportunityCount > 0
-      ? `conic-gradient(${MARKER_FILL} 0 ${projectDeg}deg, ${MARKER_OPPORTUNITY} ${projectDeg}deg 360deg)`
-      : CLUSTER_FILL;
+  const counts = new Map<string, number>();
+  for (const color of colors) counts.set(color, (counts.get(color) ?? 0) + 1);
+  let start = 0;
+  const stops = Array.from(counts, ([color, count]) => {
+    const end = start + count * 360 / colors.length;
+    const stop = `${color} ${start}deg ${end}deg`;
+    start = end;
+    return stop;
+  });
+  const ring = stops.length > 1 ? `conic-gradient(${stops.join(", ")})` : colors[0];
   return L.divIcon({
     className: "",
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<span style="display:grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${ring};padding:3px;box-shadow:0 2px 8px rgba(0,26,51,.35)"><span style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:${CLUSTER_FILL};color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;border:2px solid #fff">${count}</span></span>`,
+    html: `<span style="display:grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${ring};padding:3px;box-shadow:0 2px 8px rgba(0,26,51,.35)"><span style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:${CLUSTER_FILL};color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;border:2px solid #fff">${colors.length}</span></span>`,
   });
 }
 
@@ -144,15 +143,8 @@ export function styleDepartment(
     (summary?.sectors?.some((sector) => sector.slug === activeSector) ?? false);
   const selected = properties.slug === selectedDepartmentSlug;
 
-  if (selected) {
-    return {
-      color: SELECTED_STROKE,
-      weight: 3,
-      opacity: 1,
-      fillColor: FILL_ACTIVE,
-      fillOpacity: 0.45,
-    };
-  }
+  if (selected) return { color:"#f2ffdb", weight:2, fillColor:"#a6d362", fillOpacity:1 };
+  if (selectedDepartmentSlug) return { color:STROKE, weight:1, opacity:.55, fillColor:FILL_BASE, fillOpacity:.62 };
 
   if (activeSector !== "all" && matches) {
     return {
@@ -178,7 +170,7 @@ export function styleDepartment(
     const activity = (summary?.projects_count ?? 0) + (summary?.opportunities_count ?? 0);
     return {
       color: STROKE,
-      weight: 1.6,
+      weight: 1,
       opacity: 1,
       fillColor: FILL_ACTIVE,
       fillOpacity: Math.min(0.78, 0.48 + activity * 0.03),
@@ -187,7 +179,7 @@ export function styleDepartment(
 
   return {
     color: STROKE,
-    weight: 1.3,
+    weight: 1,
     opacity: 0.95,
     fillColor: FILL_BASE,
     fillOpacity: 0.82,

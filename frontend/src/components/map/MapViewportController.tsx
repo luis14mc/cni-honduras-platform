@@ -48,8 +48,9 @@ export function ViewportController({
     if (initialFit.current || data.features.length === 0) return;
     const bounds = L.geoJSON(data as unknown as GeoJSON.GeoJsonObject).getBounds();
     if (!bounds.isValid()) return;
-    map.fitBounds(bounds, { padding: [12, 12], maxZoom: 8, animate: false });
-    map.setMaxBounds(bounds.pad(0.12));
+    map.fitBounds(bounds, { padding: [28, 48], maxZoom: 7.75, animate: false });
+    map.setMinZoom(Math.max(5, map.getZoom() - 0.5));
+    map.setMaxBounds(bounds.pad(0.42));
     initialFit.current = true;
   }, [data, map]);
 
@@ -74,7 +75,13 @@ export function ViewportController({
       const feature = data.features.find((item) => item.properties.slug === selectedDepartmentSlug);
       if (!feature) return;
       const bounds = L.geoJSON(feature as unknown as GeoJSON.GeoJsonObject).getBounds();
-      if (bounds.isValid()) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 9, animate: true });
+      if (bounds.isValid()) map.flyToBounds(bounds, {
+        paddingTopLeft: [30, 28],
+        paddingBottomRight: [map.getSize().x >= 900 ? 360 : 25, 28],
+        maxZoom: 9,
+        animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+        duration: 0.46,
+      });
       previousDepartment.current = selectedDepartmentSlug;
       return;
     }

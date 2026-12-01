@@ -9,7 +9,7 @@ import type {
   RoadCorridorProperties,
   TerritorialRegionProperties,
 } from "@/src/lib/types/investment-map";
-import { formatRoadLabel } from "@/src/lib/types/investment-map";
+import { formatMapInvestment, formatRoadLabel } from "@/src/lib/types/investment-map";
 
 import {
   STROKE,
@@ -30,6 +30,7 @@ import type { LeafletMapProps } from "./leafletMapProps";
 
 export function MapLayer({
   data,
+  locale,
   summaries,
   activeSector,
   selectedDepartmentSlug,
@@ -73,11 +74,11 @@ export function MapLayer({
   }, [regions, selectedRegionCode]);
   const departmentLayerRef = useRef<L.GeoJSON | null>(null);
   const municipalityLayerRef = useRef<L.GeoJSON | null>(null);
-  const departmentStyleRef = useRef(styleDepartment);
+  const departmentState = useRef({ summaries, activeSector, selectedDepartmentSlug });
   const municipalityStyleRef = useRef(styleMunicipality);
 
   useEffect(() => {
-    departmentStyleRef.current = styleDepartment;
+    departmentState.current = { summaries, activeSector, selectedDepartmentSlug };
   }, [summaries, activeSector, selectedDepartmentSlug]);
 
   useEffect(() => {
@@ -118,12 +119,18 @@ export function MapLayer({
         onEachFeature={(feature, layer) => {
           const properties = feature.properties as DepartmentProperties;
           const pathLayer = layer as L.Path;
-          layer.bindTooltip(properties.name, { sticky: true, direction: "top", opacity: 0.92 });
+          layer.bindTooltip(() => {
+            const entry = departmentState.current.summaries.get(properties.slug);
+            const name = escapeHtml(properties.name);
+            if (!entry) return name;
+            const activity = locale === "en" ? "projects / opportunities" : "proyectos / oportunidades";
+            return `<strong>${name}</strong><br>${entry.projects_count} / ${entry.opportunities_count} ${activity}<br>${escapeHtml(formatMapInvestment(entry.total_investment, locale))}`;
+          }, { sticky: true, direction: "top", opacity: 1 });
           layer.on({
             click: () => onSelectDepartment(properties),
             mouseover: () => {
               onHoverDepartment(properties);
-              if (properties.slug !== selectedDepartmentSlug) {
+              if (properties.slug !== departmentState.current.selectedDepartmentSlug) {
                 pathLayer.setStyle({
                   color: STROKE,
                   weight: 2.8,
@@ -137,12 +144,8 @@ export function MapLayer({
             mouseout: () => {
               onHoverDepartment(null);
               pathLayer.setStyle(
-                departmentStyleRef.current(
-                  properties,
-                  summaries,
-                  activeSector,
-                  selectedDepartmentSlug,
-                ),
+                styleDepartment(properties, departmentState.current.summaries,
+                  departmentState.current.activeSector, departmentState.current.selectedDepartmentSlug),
               );
             },
           });
