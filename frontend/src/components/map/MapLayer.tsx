@@ -9,7 +9,8 @@ import type {
   RoadCorridorProperties,
   TerritorialRegionProperties,
 } from "@/src/lib/types/investment-map";
-import { formatMapInvestment, formatRoadLabel } from "@/src/lib/types/investment-map";
+import { formatUsdPortfolioTotal } from "@/src/lib/formatUsdShort";
+import { formatRoadLabel } from "@/src/lib/types/investment-map";
 
 import {
   STROKE,
@@ -124,7 +125,7 @@ export function MapLayer({
             const name = escapeHtml(properties.name);
             if (!entry) return name;
             const activity = locale === "en" ? "projects / opportunities" : "proyectos / oportunidades";
-            return `<strong>${name}</strong><br>${entry.projects_count} / ${entry.opportunities_count} ${activity}<br>${escapeHtml(formatMapInvestment(entry.total_investment, locale))}`;
+            return `<strong>${name}</strong><br>${entry.projects_count} / ${entry.opportunities_count} ${activity}<br>${escapeHtml(formatUsdPortfolioTotal(locale ?? "es", Number(entry.total_investment)))}`;
           }, { sticky: true, direction: "top", opacity: 1 });
           layer.on({
             click: () => onSelectDepartment(properties),

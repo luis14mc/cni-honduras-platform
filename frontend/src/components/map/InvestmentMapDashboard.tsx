@@ -6,12 +6,14 @@ import { sectorPalette } from "@/src/lib/sectorVisuals";
 import { createMapFilterHandlers } from "./mapFilterHandlers";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { Anchor, ArrowUp, Circle, Diamond, Plane, Route, Search, Star, SlidersHorizontal, X } from "lucide-react";
+import { Anchor, ArrowUp, Plane, Route, Search, SlidersHorizontal, X } from "lucide-react";
 import type { InfrastructureLayer, TerritorialRegionLevel } from "@/src/lib/types/investment-map";
-import { InvestmentMapPanel } from "@/src/components/map/InvestmentMapPanel";
+import { MapWorkspaceResults } from "./MapWorkspaceResults";
 
 import { MapDepartmentCard, MapProposalDialog, type MapMode } from "./MapDepartmentCard";
 import "./map-workspace.css";
+import { MapLayerBar, MapWorkspaceHeader } from "./MapWorkspaceHeader";
+import { MapProposalFilters } from "./MapProposalFilters";
 import { MapFiltersBar } from "./MapFiltersBar";
 import { useInvestmentMapDashboard } from "./useInvestmentMapDashboard";
 
@@ -43,30 +45,23 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
     return () => observer.disconnect();
   }, []);
 
+  const map = useInvestmentMapDashboard(props);
   const {
     stage, setStage, minInvestment, setMinInvestment, maxInvestment, setMaxInvestment,
     copy,
     activeSector,
-    selectedDepartment,
-    selectedMunicipality,
-    selectedProject,
+    selectedDepartment, selectedMunicipality, selectedProject,
     kindFilter,
     setKindFilter, enabledKinds, toggleKind, sectorLayers, toggleSector, kindCounts, sectorCounts,
-    hoveredProjectId,
-    setHoveredProjectId,
-    setHoveredDepartment,
-    hoveredMunicipality,
-    setHoveredMunicipality,
+    hoveredProjectId, setHoveredDepartment, hoveredMunicipality, setHoveredMunicipality,
     activeInfrastructureLayers,
     infrastructureCache,
     infrastructureStatus,
     selectedInfrastructure,
-    setSelectedInfrastructure,
     roadsActive,
     roads,
     roadsStatus,
     selectedRoad,
-    setSelectedRoad,
     regionLayer,
     regionMode,
     search,
@@ -86,9 +81,6 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
     handleSelectInfrastructure,
     handleClearDepartment,
     handleSelectRegionLayer,
-    handleClearMunicipality,
-    handleClearProject,
-    handleClearCluster,
     handleSelectMunicipality,
     handleSectorChange,
     handleResetFilters,
@@ -97,13 +89,9 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
     summaryLoading,
     municipalitiesLoading,
     municipalitiesForMap,
-    municipalitiesError,
-    municipalitiesEmpty,
     activeRegions,
     activeRegionStatus,
     selectedRegion,
-    projectsLoading,
-    activeCluster,
     listedProjects,
     markerProjects,
     listPlace,
@@ -120,105 +108,32 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
     summary,
     sectors,
     sectorError,
-    projects,
     locale,
-  } = useInvestmentMapDashboard(props);
+  } = map;
   const filters = createMapFilterHandlers({
     kindFilter, regionLayer, setStage, setKindFilter, selectDepartment: handleSelectDepartment,
     clearDepartment: handleClearDepartment, selectRegionLayer: handleSelectRegionLayer,
     resetFilters: handleResetFilters,
   });
 
-  const detailedFilters = (
-          <MapFiltersBar
-            locale={locale} stage={stage} stages={copy.stage}
-            minInvestment={minInvestment} maxInvestment={maxInvestment}
-            departments={geo.data?.features.map(({ properties }) => properties) ?? []}
-            department={selectedDepartment}
-            regions={regionMode ? activeRegions?.features ?? [] : null} region={selectedRegion}
-            onDepartment={filters.handleDepartmentFilter}
-            onRegion={handleSelectRegion} onStage={filters.handleStageFilter}
-            onMinInvestment={setMinInvestment} onMaxInvestment={setMaxInvestment}
-          />
-  );
   const hasSelection = Boolean(selectedProject || selectedInfrastructure || selectedRoad);
-  const panel = (
-      <InvestmentMapPanel
-            locale={locale}
-            copy={copy}
-            department={selectedDepartment}
-            municipality={selectedMunicipality}
-            project={selectedProject}
-            infrastructure={selectedInfrastructure}
-            summary={selectedSummary}
-            projects={listedProjects}
-            projectsLoading={projectsLoading}
-            projectsError={projects.status === "error"}
-            municipalitiesLoading={municipalitiesLoading}
-            municipalitiesError={municipalitiesError}
-            municipalitiesEmpty={municipalitiesEmpty}
-            onClearDepartment={handleClearDepartment}
-            onClearMunicipality={handleClearMunicipality}
-            onClearProject={handleClearProject}
-            onClearInfrastructure={() => setSelectedInfrastructure(null)}
-            road={selectedRoad}
-            onClearRoad={() => setSelectedRoad(null)}
-            onSelectProject={handleSelectProject}
-            regionMode={regionMode}
-            region={selectedRegion}
-            onClearRegion={() => handleSelectRegion(null)}
-            kindFilter={kindFilter}
-            onKindFilterChange={filters.handleKindFilter}
-            onHoverProject={setHoveredProjectId}
-            listPlace={listPlace}
-            clusterActive={Boolean(activeCluster)}
-            onClearCluster={handleClearCluster}
-            />
-  );
+  const panel = <MapWorkspaceResults map={map} onKindFilterChange={filters.handleKindFilter} />;
+  function handleModeChange(value: MapMode) {
+    setMode(value);
+    if (value === "infrastructure" && !activeInfrastructureLayers.size && !roadsActive) {
+      handleToggleInfrastructure("port");
+      handleToggleInfrastructure("airport");
+      handleToggleRoads();
+    }
+  }
+
   const sectorVisual = sectors.find(({ slug }) => slug === activeSector);
   return (
     <section className="cni-map-workspace text-white">
-      <header className="cni-map-header">
-        <div>
-          <h1 className="font-headline text-2xl font-extrabold tracking-tight sm:text-3xl">{copy.title}</h1>
-          <p className="mt-1 max-w-xl text-xs text-slate-300 sm:text-sm">{copy.description}</p>
-        </div>
-        <div role="group" aria-label={locale === "es" ? "Modo del mapa" : "Map mode"} className="cni-map-modes">
-          {([
-            ["statistics", locale === "es" ? "Estadísticas por departamento" : "Department statistics"],
-            ["projects", locale === "es" ? "Proyectos y oportunidades" : "Projects and opportunities"],
-            ["infrastructure", locale === "es" ? "Infraestructura estratégica" : "Strategic infrastructure"],
-          ] as const).map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={mode === value} onClick={() => {
-              setMode(value);
-              if (value === "infrastructure" && !activeInfrastructureLayers.size && !roadsActive) {
-                handleToggleInfrastructure("port");
-                handleToggleInfrastructure("airport");
-                handleToggleRoads();
-              }
-            }}>{label}</button>
-          ))}
-        </div>
-      </header>
-      {mode === "projects" && (
-        <div className="cni-map-layerbar" aria-label={locale === "es" ? "Capas y sectores" : "Layers and sectors"} role="group">
-          {([
-            ["project", locale === "es" ? "Proyectos" : "Projects", Circle],
-            ["opportunity", locale === "es" ? "Oportunidades" : "Opportunities", Diamond],
-            ["case", locale === "es" ? "Casos de éxito" : "Success stories", Star],
-          ] as const).map(([kind, label, Icon]) => (
-            <button type="button" key={kind} aria-pressed={enabledKinds.includes(kind)} onClick={() => toggleKind(kind)}>
-              <Icon aria-hidden size={13} />{label} · {kindCounts[kind]}
-            </button>
-          ))}
-          {sectors.map((sector) => (
-            <button type="button" key={sector.slug} aria-pressed={activeSector === sector.slug || sectorLayers.includes(sector.slug)} onClick={() => toggleSector(sector.slug)}>
-              <span aria-hidden className="cni-map-layer-dot" style={{ backgroundColor: sectorPalette(sector).accent }} />
-              {sector.name} · {sectorCounts.get(sector.slug) ?? 0}
-            </button>
-          ))}
-        </div>
-      )}
+      <MapWorkspaceHeader locale={locale} copy={copy} mode={mode} onModeChange={handleModeChange} />
+      {mode === "projects" && <MapLayerBar locale={locale} sectors={sectors} activeSector={activeSector}
+        sectorLayers={sectorLayers} enabledKinds={enabledKinds} kindCounts={kindCounts}
+        sectorCounts={sectorCounts} toggleKind={toggleKind} toggleSector={toggleSector} />}
       <div className="cni-map-stage">
         <details className="cni-map-controls">
           <summary><SlidersHorizontal aria-hidden size={16} />{locale === "es" ? "Filtros" : "Filters"}</summary>
@@ -245,7 +160,13 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
               {searchOpen ? <div id="investment-map-results" role="listbox" aria-label={copy.searchResults} className="absolute z-[700] mt-2 max-h-72 w-full overflow-auto rounded-xl border border-[#334E88]/20 bg-white p-1 text-[#001a33] shadow-2xl">{searchResults.length ? (["department", "municipality", "project"] as const).map((type) => { const groupedResults = searchResults.map((result, index) => ({ result, index })).filter(({ result }) => result.type === type); if (!groupedResults.length) return null; return <div key={type} role="group" aria-label={copy.searchGroups[type]}><p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-[#334E88]" aria-hidden="true">{copy.searchGroups[type]}</p>{groupedResults.map(({ result, index }) => <div key={result.id} id={result.id} role="option" aria-selected={index === activeSearchIndex} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(result)} className={`min-h-11 cursor-pointer rounded-lg px-3 py-2 font-semibold ${index === activeSearchIndex ? "bg-[#E8F1FA]" : "hover:bg-[#E8F1FA]"}`}>{result.label}</div>)}</div>; }) : <p className="p-3 text-sm" role="status">{copy.searchNoResults}</p>}</div> : null}
             </div>
           </div>
-          {!proposalsOpen && detailedFilters}
+          <MapFiltersBar locale={locale} stage={stage} stages={copy.stage}
+            minInvestment={minInvestment} maxInvestment={maxInvestment}
+            departments={geo.data?.features.map(({ properties }) => properties) ?? []}
+            department={selectedDepartment} regions={regionMode ? activeRegions?.features ?? [] : null}
+            region={selectedRegion} onDepartment={filters.handleDepartmentFilter}
+            onRegion={handleSelectRegion} onStage={filters.handleStageFilter}
+            onMinInvestment={setMinInvestment} onMaxInvestment={setMaxInvestment} />
           <div className="mt-4" role="group" aria-labelledby="investment-map-view-label">
             <p id="investment-map-view-label" className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-[#8DC046]">{copy.mapViewLabel}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -335,8 +256,7 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
             <summary><span aria-live="polite">{copy.listTitle} · {listedProjects.length}</span></summary>
             {!hasSelection && panel}
           </details>
-          {hasSelection && <div className="cni-map-selection">
-{panel}</div>}
+          {hasSelection && <div className="cni-map-selection">{panel}</div>}
           <details className="cni-map-legend"><summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-[#8DC046]">{copy.legend}</summary><ul className="mt-3 grid grid-cols-2 gap-2 text-xs">{!regionMode ? <><LegendItem shape="square" label={copy.legendDepartment} /><LegendItem shape="outline" label={copy.legendMunicipality} /></> : null}<LegendItem shape="dot" label={copy.legendProject} /><LegendItem shape="opportunity" label={copy.legendOpportunity} /><LegendItem shape="cluster" label={copy.legendCluster} /><LegendItem shape="selected" label={copy.legendSelectedProject} />{INFRASTRUCTURE_LAYER_OPTIONS.filter(({ layer }) => activeInfrastructureLayers.has(layer)).map(({ layer, Icon }) => <li key={layer} className="flex items-center gap-2"><Icon size={15} aria-hidden="true" />{infrastructureLabels[layer]}</li>)}{roadsActive ? <><LegendItem shape="road-primary" label={copy.legendPrimaryRoad} /><LegendItem shape="road-secondary" label={copy.legendSecondaryRoad} /></> : null}</ul><p className="mt-3 text-[11px] italic text-[#d5e3ff]/70">{copy.approximateMunicipalityNote}</p>{regionLegendItems.length ? <div className="mt-3 border-t border-white/10 pt-3"><p className="text-[10px] font-bold uppercase tracking-wider text-[#d5e3ff]/75">{copy.regionLevels[regionLayer]}</p><ul className="mt-2 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">{regionLegendItems.map((item) => <li key={item.key} className="flex items-center gap-2"><span aria-hidden="true" className="h-3.5 w-4 shrink-0 rounded-sm border border-white/70" style={{ backgroundColor: item.color }} />{item.label}</li>)}</ul>{regionLayer === "polo" ? <p className="mt-2 text-[11px] italic text-[#d5e3ff]/70">{copy.approximateBoundary}</p> : null}</div> : null}</details>
           <div className="cni-map-actions">
             <a href={locale === "es" ? "/asesoria" : "/en/advisory"}>{locale === "es" ? "Asesoría" : "Advisory"}</a>
@@ -345,19 +265,17 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
         </div>
       </div>
       <MapProposalDialog open={proposalsOpen} onClose={() => setProposalsOpen(false)} locale={locale}
-        department={selectedDepartment?.name ?? listPlace} projects={listedProjects} filters={proposalsOpen && (
-          <>
-            <label className="mt-4 block text-sm font-semibold">
-              {copy.filterLabel}
-              <select value={activeSector} onChange={(event) => handleSectorChange(event.target.value)}
-                className="ml-3 rounded-lg border border-white/20 bg-[#171d38] px-3 py-2">
-                <option value="all">{copy.allSectors}</option>
-                {sectors.map((sector) => <option key={sector.slug} value={sector.slug}>{sector.name}</option>)}
-              </select>
-            </label>
-            {detailedFilters}
-          </>
-        )} onSelect={(item) => {
+        department={selectedDepartment?.name ?? listPlace} projects={listedProjects} filters={
+          <MapProposalFilters locale={locale} stages={copy.stage} sectors={sectors}
+            departments={geo.data?.features.map(({ properties }) => properties) ?? []}
+            department={selectedDepartment} sector={activeSector} sectorLayers={sectorLayers} stage={stage}
+            minInvestment={minInvestment} maxInvestment={maxInvestment}
+            onDepartment={filters.handleDepartmentFilter} onSector={handleSectorChange}
+            onStage={filters.handleStageFilter} onAmount={(min, max) => {
+              setMinInvestment(min);
+              setMaxInvestment(max);
+            }} />
+        } onSelect={(item) => {
           setProposalsOpen(false);
           handleSelectProject(item);
         }} />

@@ -2,12 +2,13 @@
 
 import { ArrowUpRight, X } from "lucide-react";
 import Image from "next/image";
+import { formatUsdPortfolioTotal, formatUsdShort } from "@/src/lib/formatUsdShort";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "@/src/i18n/config";
 import { SectorIcon } from "@/src/components/cni/SectorIcon";
 import { sectorPalette } from "@/src/lib/sectorVisuals";
 import {
-  formatMapInvestment, formatMapJobs, type DepartmentProperties, type InfrastructureFeature,
+  formatMapJobs, type DepartmentProperties, type InfrastructureFeature,
   type MapDepartmentSummary, type MapInvestmentProject,
 } from "@/src/lib/types/investment-map";
 
@@ -30,7 +31,7 @@ export function MapDepartmentCard({ locale, mode, department, summary, onClose, 
   ] : [
     [es ? "Proyectos" : "Projects", summary?.projects_count],
     [es ? "Oportunidades" : "Opportunities", summary?.opportunities_count],
-    [es ? "Inversión total" : "Total investment", formatMapInvestment(summary?.total_investment, locale)],
+    [es ? "Inversión total" : "Total investment", formatUsdPortfolioTotal(locale, Number(summary?.total_investment))],
     ...(mode === "projects" ? [[es ? "Empleos estimados" : "Estimated jobs", formatMapJobs(summary?.estimated_jobs, locale)]] : []),
   ];
   return (
@@ -63,12 +64,16 @@ export function MapProposalDialog({ open, onClose, locale, department, projects,
   projects: MapInvestmentProject[]; filters: ReactNode; onSelect: (item: MapInvestmentProject) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [page, setPage] = useState(1);
   const [order, setOrder] = useState("amount");
   const es = locale === "es";
   useEffect(() => {
     const element = dialog.current;
-    if (open && !element?.open) element?.showModal();
+    if (open && element && !element.open) {
+      element.showModal();
+      heading.current?.focus();
+    }
     if (!open && element?.open) element.close();
   }, [open]);
   const sorted = [...projects].sort((a, b) => order === "name"
@@ -80,11 +85,11 @@ export function MapProposalDialog({ open, onClose, locale, department, projects,
     <dialog ref={dialog} onClose={onClose} className="cni-map-dialog" aria-labelledby="map-proposals-title">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 id="map-proposals-title" className="font-headline text-2xl font-bold">{department}</h2>
+          <h2 tabIndex={-1} ref={heading} id="map-proposals-title" className="font-headline text-2xl font-bold">{department}</h2>
           <p className="mt-1 text-sm text-slate-300" aria-live="polite">{projects.length} {es ? "propuestas" : "proposals"}</p>
         </div>
         <div className="flex items-center gap-3">
-          <select aria-label={es ? "Orden" : "Sort"} className="rounded-lg border border-white/20 bg-[#171d38] px-3 py-2" value={order}
+          <select aria-label={es ? "Orden" : "Sort"} className="rounded-md bg-transparent px-2 py-1 text-sm text-slate-200 [&>option]:bg-[#171d38]" value={order}
             onChange={(event) => { setOrder(event.target.value); setPage(1); }}>
             <option value="amount">{es ? "Inversión" : "Investment"}</option>
             <option value="name">{es ? "Nombre" : "Name"}</option>
@@ -104,7 +109,7 @@ export function MapProposalDialog({ open, onClose, locale, department, projects,
             <div className="flex items-center justify-between gap-2 p-3">
               <div>
                 <h3 className="line-clamp-2 text-sm font-bold">{project.title}</h3>
-                <p className="mt-1 text-xs text-slate-300">{formatMapInvestment(project.investment_amount, locale)}</p>
+                <p className="mt-1 text-xs text-slate-300">{formatUsdShort(locale, Number(project.investment_amount), project.amountText ?? undefined)}</p>
               </div>
               <button type="button" className="cni-map-icon shrink-0" onClick={() => onSelect(project)} aria-label={project.title}><ArrowUpRight size={16} /></button>
             </div>

@@ -8,6 +8,17 @@ import type {
   TerritorialRegionFeature,
 } from "@/src/lib/types/investment-map";
 
+function fitHonduras(map: L.Map, bounds: L.LatLngBounds, animate = false) {
+  const compact = map.getSize().x <= 600;
+  map.options.zoomSnap = compact ? 0.125 : 0.25;
+  map.setMinZoom(4);
+  const padding = L.point(compact ? 6 : 28, compact ? 20 : 48);
+  const maxZoom = 7.75;
+  const fitZoom = Math.min(maxZoom, map.getBoundsZoom(bounds, false, padding.multiplyBy(2)));
+  map.fitBounds(bounds, { padding, maxZoom, animate });
+  map.setMinZoom(Math.max(4, fitZoom - 0.5));
+}
+
 export function ViewportController({
   data,
   selectedDepartmentSlug,
@@ -48,8 +59,7 @@ export function ViewportController({
     if (initialFit.current || data.features.length === 0) return;
     const bounds = L.geoJSON(data as unknown as GeoJSON.GeoJsonObject).getBounds();
     if (!bounds.isValid()) return;
-    map.fitBounds(bounds, { padding: [28, 48], maxZoom: 7.75, animate: false });
-    map.setMinZoom(Math.max(5, map.getZoom() - 0.5));
+    fitHonduras(map, bounds);
     map.setMaxBounds(bounds.pad(0.42));
     initialFit.current = true;
   }, [data, map]);
@@ -89,7 +99,7 @@ export function ViewportController({
     if (previousDepartment.current) {
       const bounds = L.geoJSON(data as unknown as GeoJSON.GeoJsonObject).getBounds();
       if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [12, 12], maxZoom: 8, animate: true });
+        fitHonduras(map, bounds, !matchMedia("(prefers-reduced-motion: reduce)").matches);
       }
       previousDepartment.current = null;
     }
@@ -103,12 +113,8 @@ export function ViewportController({
     if (!target) return;
     const bounds = L.geoJSON(target as unknown as GeoJSON.GeoJsonObject).getBounds();
     if (bounds.isValid()) {
-      map.fitBounds(
-        bounds,
-        selectedRegion
-          ? { padding: [28, 28], maxZoom: 9, animate: true }
-          : { padding: [12, 12], maxZoom: 8, animate: true },
-      );
+      if (selectedRegion) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 9, animate: true });
+      else fitHonduras(map, bounds, !matchMedia("(prefers-reduced-motion: reduce)").matches);
     }
   }, [data, map, selectedRegion]);
 

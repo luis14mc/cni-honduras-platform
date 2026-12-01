@@ -3,7 +3,22 @@ import { Marker, Pane, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LeafletMapProps } from "./leafletMapProps";
-import { formatMapInvestment } from "@/src/lib/types/investment-map";
+import { formatUsdPortfolioTotal } from "@/src/lib/formatUsdShort";
+import { departmentCountLabel } from "./departmentCountLabel";
+
+class DepartmentIcon extends L.DivIcon {
+  constructor(options: L.DivIconOptions, private readonly label: string) {
+    super(options);
+  }
+
+  override createIcon(oldIcon?: HTMLElement) {
+    const icon = super.createIcon(oldIcon);
+    icon.setAttribute("aria-label", this.label);
+    icon.title = this.label;
+    return icon;
+  }
+}
+
 
 export function MapDepartmentMarkers({ data, summaries, mode, locale, selectedDepartmentSlug, onSelectDepartment }: LeafletMapProps) {
   const map = useMap();
@@ -20,13 +35,15 @@ export function MapDepartmentMarkers({ data, summaries, mode, locale, selectedDe
       if (lat == null || lng == null || !summary) return null;
       const { projects_count: projects, opportunities_count: opportunities } = summary;
       if (mode === "projects" && !projects && !opportunities) return null;
-      const size = mode === "statistics" ? 12 : 36;
-      return <Marker key={properties.slug} position={[lat, lng]} title={properties.name}
-        icon={L.divIcon({
+      const size = mode === "statistics" ? 12 : 32;
+      const language = locale ?? "es";
+      const label = departmentCountLabel(properties.name, projects, opportunities, language);
+      return <Marker key={properties.slug} position={[lat, lng]} title={label}
+        icon={new DepartmentIcon({
           className: mode === "statistics" ? "cni-map-centroid" : "cni-map-count",
           iconSize:[size,size], iconAnchor:[size/2,size/2],
-          html: mode === "statistics" ? "" : `<b>${projects}</b><span>${opportunities}</span>`,
-        })}
+          html: mode === "statistics" ? "" : `<span aria-hidden="true">${projects + opportunities}</span>`,
+        }, label)}
         eventHandlers={{click:()=>onSelectDepartment(properties),keydown:({originalEvent})=>{
           if (originalEvent.key === "Enter" || originalEvent.key === " ") {
             originalEvent.preventDefault();
@@ -34,9 +51,8 @@ export function MapDepartmentMarkers({ data, summaries, mode, locale, selectedDe
           }
         }}}>
         <Tooltip direction="top">
-          <strong>{properties.name}</strong><br />
-          {projects} {locale === "es" ? "proyectos" : "projects"} · {opportunities} {locale === "es" ? "oportunidades" : "opportunities"}<br />
-          {formatMapInvestment(summary.total_investment, locale)}
+          <strong>{label}</strong><br />
+          {formatUsdPortfolioTotal(language, Number(summary.total_investment))}
         </Tooltip>
       </Marker>;
     })}

@@ -1,4 +1,7 @@
-.cni-map-workspace { background: #11162d; }
+.cni-map-workspace {
+  background: #11162d;
+  padding-top: max(0px, calc(var(--cni-navbar-height, var(--cni-header-height)) - var(--cni-header-height)));
+}
 .cni-map-header {
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
   gap:.75rem 2rem; padding:1rem clamp(1rem, 3vw, 2.25rem); border-bottom:1px solid #3d4661;
@@ -66,8 +69,16 @@
 }
 @media (prefers-reduced-motion: reduce) { .cni-map-linkline path { animation:none; } }
 
-.cni-map-count { display:grid; place-content:center; text-align:center; line-height:1; background:#141c35; color:white; border:1px solid #c1d1e5; border-radius:50%; font-size:10px; }
-.cni-map-count span { margin-top:2px; padding-top:2px; border-top:1px solid #a9bed5; }
+.cni-map-workspace .leaflet-marker-icon.cni-map-count {
+  display: grid;
+  place-items: center;
+  background: #141c35;
+  color: #fff;
+  border: 1px solid #c1d1e5;
+  border-radius: 50%;
+  font: 800 13px/1 var(--font-montserrat, system-ui), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
 .cni-map-centroid { background:#d2f39f; border:2px solid #252a58; border-radius:50%; box-shadow:0 0 0 5px #d2f39f44; }
 .cni-map-project-pin {
   display: block;
@@ -114,3 +125,25 @@
 }
 .cni-map-layerbar button[aria-pressed="true"] { background: #303c5d; border-color: #a6d362; }
 .cni-map-layer-dot { width: .65rem; height: .65rem; border-radius: 50%; }
+
+.cni-map-proposal-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .65rem;
+  margin-top: 1rem;
+}
+.cni-map-proposal-filters label { min-width: 0; font-size: .875rem; font-weight: 600; }
+.cni-map-proposal-filters select {
+  width: 100%;
+  min-height: 2.5rem;
+  margin-top: .3rem;
+  padding: .35rem .5rem;
+  border: 1px solid #525e7b;
+  border-radius: .5rem;
+  background: #171d38;
+}
+.cni-map-dialog :focus-visible { outline: 2px solid #f7bf06; outline-offset: 2px; }
+.cni-map-dialog h2:focus { outline: none; }
+@media (max-width: 600px) {
+  .cni-map-proposal-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
