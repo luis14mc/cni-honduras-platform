@@ -14,6 +14,8 @@ import { MapDepartmentCard, MapProposalDialog, type MapMode } from "./MapDepartm
 import "./map-workspace.css";
 import { MapLayerBar, MapWorkspaceHeader } from "./MapWorkspaceHeader";
 import { MapProposalFilters } from "./MapProposalFilters";
+import { MapIntensityControl } from "./MapIntensityControl";
+import { MapResultsSheet } from "./MapResultsSheet";
 import { MapInfrastructureControls } from "./MapInfrastructureControls";
 import { MapFiltersBar } from "./MapFiltersBar";
 import { useInvestmentMapDashboard } from "./useInvestmentMapDashboard";
@@ -32,6 +34,7 @@ const INFRASTRUCTURE_LAYER_OPTIONS: { layer: InfrastructureLayer; Icon: typeof P
 
 export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMapDashboard>[0]) {
   const [mode, setMode] = useState<MapMode>("projects");
+  const [intensity, setIntensity] = useState(false);
   const [proposalsOpen, setProposalsOpen] = useState(false);
   const canvas = useRef<HTMLDivElement>(null);
   const [canvasRequested, setCanvasRequested] = useState(false);
@@ -56,12 +59,9 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
     setKindFilter, enabledKinds, toggleKind, sectorLayers, toggleSector, kindCounts, sectorCounts,
     hoveredProjectId, setHoveredDepartment, hoveredMunicipality, setHoveredMunicipality,
     activeInfrastructureLayers,
-    infrastructureCache,
-    infrastructureStatus,
+    infrastructureCache, infrastructureStatus,
     selectedInfrastructure,
-    roadsActive,
-    roads,
-    roadsStatus,
+    roadsActive, roads, roadsStatus,
     selectedRoad,
     regionLayer,
     regionMode,
@@ -206,7 +206,7 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
                 municipalities={municipalitiesForMap}
                 selectedMunicipalitySlug={selectedMunicipality?.slug ?? null}
                 markerProjects={mode === "projects" ? markerProjects : []}
-                mode={mode}
+                mode={mode} intensity={!regionMode && intensity}
                 locale={locale}
                 selectedProjectId={selectedProject?.id ?? null}
                 selectedProjectPosition={projectFocusPosition}
@@ -251,14 +251,13 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
           </div>
           {selectedDepartment && !selectedProject && !selectedInfrastructure && !selectedRoad && (
             <MapDepartmentCard locale={locale} mode={mode} department={selectedDepartment} summary={selectedSummary}
+              roads={roadsActive ? roads : null} geometry={geo.data?.features.find(({ properties }) => properties.slug === selectedDepartment.slug)?.geometry}
               onClose={handleClearDepartment} onProposals={() => setProposalsOpen(true)}
               infrastructure={Array.from(activeInfrastructureLayers).flatMap((layer) => infrastructureCache[layer]?.features.filter((feature) => feature.properties.department?.slug === selectedDepartment.slug) ?? [])}
             />
           )}
-          <details className="cni-map-results">
-            <summary><span aria-live="polite">{copy.listTitle} · {listedProjects.length}</span></summary>
-            {!hasSelection && panel}
-          </details>
+          <MapResultsSheet locale={locale} label={`${copy.listTitle} · ${listedProjects.length}`}>{!hasSelection && panel}</MapResultsSheet>
+          {!regionMode && <MapIntensityControl locale={locale} enabled={intensity} onToggle={() => setIntensity(!intensity)} />}
           {hasSelection && <div className="cni-map-selection">{panel}</div>}
           <details name="cni-map-overlay" className="cni-map-legend"><summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-cni-gold">{copy.legend}</summary><ul className="mt-3 grid grid-cols-2 gap-2 text-xs">{!regionMode ? <><LegendItem shape="square" label={copy.legendDepartment} /><LegendItem shape="outline" label={copy.legendMunicipality} /></> : null}<LegendItem shape="dot" label={copy.legendProject} /><LegendItem shape="opportunity" label={copy.legendOpportunity} /><LegendItem shape="cluster" label={copy.legendCluster} /><LegendItem shape="selected" label={copy.legendSelectedProject} />{INFRASTRUCTURE_LAYER_OPTIONS.filter(({ layer }) => activeInfrastructureLayers.has(layer)).map(({ layer, Icon }) => <li key={layer} className="flex items-center gap-2"><Icon size={15} aria-hidden="true" />{infrastructureLabels[layer]}</li>)}{roadsActive ? <><LegendItem shape="road-primary" label={copy.legendPrimaryRoad} /><LegendItem shape="road-secondary" label={copy.legendSecondaryRoad} /></> : null}</ul><p className="mt-3 text-[11px] italic text-[#d5e3ff]/70">{copy.approximateMunicipalityNote}</p>{regionLegendItems.length ? <div className="mt-3 border-t border-white/10 pt-3"><p className="text-[10px] font-bold uppercase tracking-wider text-[#d5e3ff]/75">{copy.regionLevels[regionLayer]}</p><ul className="mt-2 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">{regionLegendItems.map((item) => <li key={item.key} className="flex items-center gap-2"><span aria-hidden="true" className="h-3.5 w-4 shrink-0 rounded-sm border border-white/70" style={{ backgroundColor: item.color }} />{item.label}</li>)}</ul>{regionLayer === "polo" ? <p className="mt-2 text-[11px] italic text-[#d5e3ff]/70">{copy.approximateBoundary}</p> : null}</div> : null}</details>
           <div className="cni-map-actions">
@@ -294,6 +293,6 @@ export function InvestmentMapDashboard(props: Parameters<typeof useInvestmentMap
 function MapLoading({ copy }: { copy: string }) { return <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#171d38]"><div className="rounded-xl bg-[#001a33]/90 px-5 py-4 text-sm font-bold text-white shadow-xl" role="status">{copy}</div></div>; }
 function MapMessage({ children, alert = false }: { children: string; alert?: boolean }) { return <div role={alert ? "alert" : undefined} className="absolute inset-0 z-10 flex items-center justify-center bg-[#171d38] p-6 text-center text-sm font-semibold text-white">{children}</div>; }
 function LegendItem({ shape, label }: { shape: "square" | "outline" | "dot" | "opportunity" | "cluster" | "selected" | "road-primary" | "road-secondary"; label: string }) {
-  const style = shape === "road-primary" ? "h-1 w-6 rounded-full bg-[#F7BF06] ring-2 ring-[#001a33]" : shape === "road-secondary" ? "h-0.5 w-6 rounded-full bg-white ring-1 ring-[#334E88]/60" : shape === "square" ? "h-4 w-5 rounded-sm border border-[#7BA3D4] bg-[#C5DCF0]" : shape === "outline" ? "h-4 w-5 rounded-sm border-2 border-[#7BA3D4]" : shape === "selected" ? "h-4 w-4 rounded-full border-2 border-white bg-cni-gold" : shape === "opportunity" ? "h-4 w-4 rounded-full border-2 border-white bg-[#F7BF06]" : shape === "cluster" ? "grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-[#334E88] text-[9px] font-bold text-white" : "h-4 w-4 rounded-full border-2 border-white bg-cni-gold";
+  const style = shape === "road-primary" ? "h-1 w-6 rounded-full bg-[#F7BF06] ring-2 ring-[#001a33]" : shape === "road-secondary" ? "h-0.5 w-6 rounded-full bg-white ring-1 ring-[#334E88]/60" : shape === "square" ? "h-4 w-5 rounded-sm border border-[#252A58]/40 bg-white" : shape === "outline" ? "h-4 w-5 rounded-sm border border-[#252A58]/30 bg-white" : shape === "selected" ? "h-4 w-4 rounded-full border-2 border-white bg-cni-gold" : shape === "opportunity" ? "h-4 w-4 rounded-full border-2 border-white bg-[#F7BF06]" : shape === "cluster" ? "grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-[#334E88] text-[9px] font-bold text-white" : "h-4 w-4 rounded-full border-2 border-white bg-cni-gold";
   return <li className="flex items-center gap-2"><span aria-hidden="true" className={style}>{shape === "cluster" ? "12" : null}</span>{label}</li>;
 }

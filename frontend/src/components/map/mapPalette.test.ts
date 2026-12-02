@@ -21,8 +21,17 @@ it("keeps CSS variables out of Leaflet color options, including aliased colors",
 
 it("keeps Leaflet's resolved green in sync with the palette token", () => {
   const css = readFileSync(resolve(map, "../../app/globals.css"), "utf8");
-  const source = readFileSync(resolve(map, "mapLeafletVisuals.ts"), "utf8");
+  const source = readFileSync(resolve(map, "mapInvestmentIntensity.ts"), "utf8");
   const token = css.match(/--cni-tertiary-gold:\s*(#[\da-f]{6})\s*;/i)?.[1];
   expect(token).toBeDefined();
   expect(source).toMatch(new RegExp(`CNI_GREEN\\s*=\\s*"${token}"`, "i"));
+});
+
+it("keeps CSS variables out of SVG presentation attributes throughout the map", () => {
+  const paths = readdirSync(map, { recursive: true, encoding: "utf8" });
+  for (const path of paths.filter((name) => name.endsWith(".tsx"))) {
+    expect(readFileSync(resolve(map, path), "utf8"), path).not.toMatch(
+      /\b(?:fill|stroke|color|fillColor)\s*[:=]\s*\{?\s*["'`]\s*var\s*\(/i,
+    );
+  }
 });

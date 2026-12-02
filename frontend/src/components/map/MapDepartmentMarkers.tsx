@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { STROKE } from "./mapLeafletVisuals";
 import { Marker, Pane, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -37,12 +38,14 @@ export function MapDepartmentMarkers({ data, summaries, mode, locale, selectedDe
       if (mode === "projects" && !projects && !opportunities) return null;
       const size = mode === "statistics" ? 12 : 32;
       const language = locale ?? "es";
-      const label = departmentCountLabel(properties.name, projects, opportunities, language);
+      const breakdown = departmentCountLabel(properties.name, projects, opportunities, language);
+      const total = projects + opportunities;
+      const label = mode === "statistics" ? breakdown : `${total} · ${breakdown}`;
       return <Marker key={properties.slug} position={[lat, lng]} title={label}
         icon={new DepartmentIcon({
           className: mode === "statistics" ? "cni-map-centroid" : "cni-map-count",
           iconSize:[size,size], iconAnchor:[size/2,size/2],
-          html: mode === "statistics" ? "" : `<span aria-hidden="true">${projects + opportunities}</span>`,
+          html: mode === "statistics" ? "" : `<span aria-hidden="true">${total}</span>`,
         }, label)}
         eventHandlers={{click:()=>onSelectDepartment(properties),keydown:({originalEvent})=>{
           if (originalEvent.key === "Enter" || originalEvent.key === " ") {
@@ -76,7 +79,7 @@ export function MapDepartmentConnector({ data, summaries, selectedDepartmentSlug
       const fallback = L.geoJSON(feature as unknown as GeoJSON.GeoJsonObject).getBounds().getCenter();
       const pos = map.latLngToContainerPoint(center?.center_lat != null && center.center_lng != null
         ? [center.center_lat, center.center_lng] : fallback);
-      setBox([pos.x,pos.y,target.left-area.left,target.top-area.top+30]);
+      setBox([pos.x,pos.y,target.left-area.left,target.top-area.top+target.height/2]);
     };
     map.on("move zoom resize", update);
     const observer = new ResizeObserver(update);
@@ -90,8 +93,8 @@ export function MapDepartmentConnector({ data, summaries, selectedDepartmentSlug
   return createPortal(
     <svg className="cni-map-linkline" aria-hidden="true">
       <path d={`M${x} ${y} C${middle} ${y},${middle} ${toY},${toX} ${toY}`}
-        fill="none" stroke="var(--cni-tertiary-gold)" strokeWidth="2" strokeDasharray="3 7" />
-      <circle cx={x} cy={y} r="4" fill="var(--cni-tertiary-gold)" />
+        fill="none" stroke={STROKE} strokeWidth="2" strokeDasharray="3 7" />
+      <circle cx={x} cy={y} r="4" fill={STROKE} />
     </svg>, map.getContainer().closest(".cni-map-viewport")!,
   );
 }

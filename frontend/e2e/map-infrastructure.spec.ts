@@ -34,6 +34,7 @@ test("strategic infrastructure follows its toggles on all three map modes", asyn
   });
 
   await page.goto("/portafolio/mapa");
+  await page.locator(".leaflet-container").waitFor();
   const mode = (name: string) => page.getByRole("group", { name: "Modo del mapa" }).getByRole("button", { name });
   const projects = mode("Proyectos y oportunidades");
   const statistics = mode("Estadísticas por departamento");

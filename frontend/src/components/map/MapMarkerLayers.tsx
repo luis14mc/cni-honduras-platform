@@ -1,6 +1,6 @@
 import L from "leaflet";
 import { useState } from "react";
-import { sectorPalette } from "@/src/lib/sectorVisuals";
+import { sectorLogo, sectorPalette } from "@/src/lib/sectorVisuals";
 import type { MapInvestmentProject } from "@/src/lib/types/investment-map";
 import { Marker, Pane, Tooltip, useMapEvents } from "react-leaflet";
 
@@ -68,11 +68,24 @@ export function MapMarkerLayers({
           const border = highlighted ? MARKER_SELECTED : MARKER_STROKE;
           const amount = Number(project.investment_amount ?? 0);
           const size = highlighted || amount >= 100_000_000 ? 24 : amount >= 10_000_000 ? 20 : 16;
+          const pin = document.createElement("span");
+          pin.className = `cni-map-project-pin cni-map-pin-${kind}`;
+          pin.style.setProperty("--pin-color", color);
+          pin.style.setProperty("--pin-border", border);
+          const logo = project.sector && sectorLogo(project.sector);
+          if (logo && /^(?:https?:\/\/|\/(?!\/))/i.test(logo)) {
+            const image = document.createElement("img");
+            image.className = "cni-map-pin-logo";
+            image.src = logo;
+            image.alt = "";
+            image.addEventListener("error", () => image.remove(), { once: true });
+            pin.append(image);
+          }
           const icon = L.divIcon({
             className: "",
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2],
-            html: `<span class="cni-map-project-pin cni-map-pin-${kind}" style="--pin-color:${color};--pin-border:${border}"></span>`,
+            html: pin,
           });
           return (
             <Marker
