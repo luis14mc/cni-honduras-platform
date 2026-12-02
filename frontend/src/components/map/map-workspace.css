@@ -8,12 +8,22 @@
 }
 .cni-map-modes { display:flex; gap:.2rem; padding:.2rem; background:#202844; border:1px solid #49516b; border-radius:.85rem; }
 .cni-map-modes button { flex:1; min-height:2.45rem; padding:.35rem .8rem; border-radius:.65rem; font-size:.78rem; font-weight:700; }
-.cni-map-modes button[aria-pressed="true"] { color:#11162d; background:#a6d362; }
+.cni-map-modes button[aria-pressed="true"] { color:#11162d; background:var(--cni-tertiary-gold); }
 .cni-map-stage,.cni-map-viewport { position:relative; isolation:isolate; }
-.cni-map-viewport { min-height:640px; height:calc(100dvh - 217px); }
+.cni-map-stage {
+  --map-height: max(640px, calc(100dvh - 217px));
+  --filter-legend-space: 5.75rem;
+}
+.cni-map-viewport { height: var(--map-height); }
 .cni-map-canvas { position:absolute; inset:0; overflow:hidden; background:#171d38; }
 .cni-map-controls,.cni-map-results,.cni-map-selection,.cni-map-department,.cni-map-legend { position:absolute; z-index:10; }
-.cni-map-controls { top:1rem; left:1rem; width:max-content; max-width:calc(100% - 2rem); z-index:20; }
+.cni-map-controls {
+  inset: 1rem auto auto 1rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  z-index: 20;
+}
+.cni-map-controls[open] { width: min(34rem, calc(100% - 2rem)); }
 .cni-map-results { top:1rem; right:1rem; width:min(23rem, calc(100% - 2rem)); }
 .cni-map-results:not([open]) { width:max-content; }
 .cni-map-controls > summary,.cni-map-results > summary,.cni-map-legend > summary,.cni-map-actions > *, .cni-map-icon {
@@ -22,7 +32,10 @@
 }
 .cni-map-controls-content {
   padding:1rem; margin-top:.4rem; background:#171f3b; border:1px solid #525e7b; border-radius:.8rem;
-  width:min(34rem, calc(100vw - 2rem)); max-height:calc(70dvh - 3rem); overflow:auto;
+  width: 100%;
+  max-height: calc(var(--map-height) - var(--filter-legend-space) - 4.05rem);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .cni-map-department,.cni-map-selection {
   right:1rem; top:4.3rem; width:min(22rem,calc(100% - 2rem));
@@ -33,7 +46,7 @@
 .cni-map-stat::before { content:""; order:1; flex:1; border-bottom:1px dotted #a7b0c6; }
 .cni-map-stat dt { color:#d0d8e9; }
 .cni-map-stat dd { order:2; font-weight:750; }
-.cni-map-primary { min-height:2.75rem; padding:0 .8rem; border-radius:.6rem; background:#a6d362; color:#11162d; font-weight:800; }
+.cni-map-primary { min-height:2.75rem; padding:0 .8rem; border-radius:.6rem; background:var(--cni-tertiary-gold); color:#11162d; font-weight:800; }
 .cni-map-actions { position:absolute; z-index:8; right:1rem; bottom:1rem; display:flex; gap:.4rem; }
 .cni-map-legend { left:1rem; bottom:1rem; max-width:min(20rem,calc(100% - 2rem)); padding:.2rem; border-radius:.75rem; background:#202844; }
 .cni-map-legend[open] { padding:.65rem; }
@@ -54,10 +67,7 @@
   .cni-map-header { padding:.65rem .75rem; gap:.6rem; }
   .cni-map-modes { width:100%; }
   .cni-map-modes button { font-size:.67rem; line-height:1.15; padding:.35rem .25rem; }
-  .cni-map-viewport { height:70dvh; min-height:0; }
-  .cni-map-controls { top:.6rem; left:.6rem; }
-  .cni-map-controls[open] { position:absolute; inset:auto .5rem .5rem; width:auto; max-width:none; }
-  .cni-map-controls-content { width:100%; max-height:55dvh; }
+  .cni-map-stage { --map-height: 70dvh; --filter-legend-space: 7.25rem; }
   .cni-map-results { top:auto; bottom:.55rem; left:.55rem; right:.55rem; width:auto; }
   .cni-map-results:not([open]) { width:auto; }
   .cni-map-results > summary { width:100%; }
@@ -79,7 +89,7 @@
   font: 800 13px/1 var(--font-montserrat, system-ui), sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.cni-map-centroid { background:#d2f39f; border:2px solid #252a58; border-radius:50%; box-shadow:0 0 0 5px #d2f39f44; }
+.cni-map-centroid { background:var(--cni-tertiary-gold); border:2px solid #252a58; border-radius:50%; box-shadow:0 0 0 5px color-mix(in srgb, var(--cni-tertiary-gold) 45%, transparent); }
 .cni-map-project-pin {
   display: block;
   width: 100%;
@@ -123,7 +133,7 @@
   color: #e4e9f5;
   font-size: .73rem;
 }
-.cni-map-layerbar button[aria-pressed="true"] { background: #303c5d; border-color: #a6d362; }
+.cni-map-layerbar button[aria-pressed="true"] { background: #303c5d; border-color: var(--cni-tertiary-gold); }
 .cni-map-layer-dot { width: .65rem; height: .65rem; border-radius: 50%; }
 
 .cni-map-proposal-filters {

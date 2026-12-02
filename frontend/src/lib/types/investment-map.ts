@@ -309,7 +309,10 @@ export function formatRoadLabel(properties: Pick<RoadCorridorProperties, "ref" |
 
 export const MAP_ITEM_KINDS = ["project", "opportunity", "case"] as const;
 
+export const MAP_INFRASTRUCTURE_LAYERS = ["airport", "port", "roads"] as const;
+
 export type MapQueryState = {
+  infra?: string | null;
   kinds?: string | null;
   sectors?: string | null;
   sector: string | null;
@@ -387,6 +390,7 @@ export function parseMapQueryState(input: Record<string, string | string[] | und
   const minInvestment = read("minInvestment", MAP_INVESTMENT_AMOUNT);
   const maxInvestment = read("maxInvestment", MAP_INVESTMENT_AMOUNT);
   const story = read("case");
+  const infra = read("infra", /^(?:airport|port|roads)(?:,(?:airport|port|roads)){0,2}$/);
   const kinds = read("kinds", /^(?:none|(?:project|opportunity|case)(?:,(?:project|opportunity|case)){0,2})$/);
   const sectors = read("sectors", /^[a-z0-9-]{1,100}(?:,[a-z0-9-]{1,100}){0,39}$/);
   return {
@@ -399,6 +403,7 @@ export function parseMapQueryState(input: Record<string, string | string[] | und
     region,
     ...(kind ? { kind } : {}),
     ...(kinds ? { kinds } : {}),
+    ...(infra ? { infra } : {}),
     ...(sectors ? { sectors } : {}),
     ...(stage ? { stage } : {}),
     ...(minInvestment ? { minInvestment } : {}),

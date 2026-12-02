@@ -87,8 +87,8 @@ export function InvestmentMapPanel({
     return (
       <aside className="rounded-[1.5rem] border border-white/10 bg-[#24436B] p-5 text-white shadow-xl sm:p-6" aria-live="polite" aria-label={`${copy.selectedRoad}: ${details.name}`}>
         <div className="flex items-start justify-between gap-3">
-          <div><p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-[#8DC046]">{copy.selectedRoad}</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight">{details.name}</h2>{details.is_strategic ? <p className="mt-2 inline-flex rounded-full bg-[#F7BF06]/15 px-3 py-1 text-xs font-bold text-[#F7BF06]">{copy.strategicCorridor}</p> : null}</div>
-          <button type="button" onClick={onClearRoad} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-[#8DC046] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.clearRoad}</button>
+          <div><p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-cni-gold">{copy.selectedRoad}</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight">{details.name}</h2>{details.is_strategic ? <p className="mt-2 inline-flex rounded-full bg-[#F7BF06]/15 px-3 py-1 text-xs font-bold text-[#F7BF06]">{copy.strategicCorridor}</p> : null}</div>
+          <button type="button" onClick={onClearRoad} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-cni-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.clearRoad}</button>
         </div>
         <dl className="mt-7 space-y-3 text-sm">
           <DetailRow label={copy.roadRef} value={details.ref || "—"} />
@@ -97,7 +97,7 @@ export function InvestmentMapPanel({
           <DetailRow label={copy.source} value={details.source_name || "—"} />
         </dl>
         {details.description ? <p className="mt-5 text-sm leading-6 text-[#d5e3ff]">{details.description}</p> : null}
-        {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-lg border border-[#8DC046]/50 px-4 py-2 text-sm font-bold text-[#d8ef9f] transition hover:bg-[#35A963]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.viewSource}</a> : null}
+        {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-lg border border-cni-gold/50 px-4 py-2 text-sm font-bold text-white transition hover:bg-cni-gold/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.viewSource}</a> : null}
       </aside>
     );
   }
@@ -111,8 +111,8 @@ export function InvestmentMapPanel({
     return (
       <aside className="rounded-[1.5rem] border border-white/10 bg-[#24436B] p-5 text-white shadow-xl sm:p-6" aria-live="polite" aria-label={`${copy.selectedInfrastructure}: ${localized.name}`}>
         <div className="flex items-start justify-between gap-3">
-          <div><p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-[#8DC046]">{copy.selectedInfrastructure}</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight">{localized.name}</h2></div>
-          <button type="button" onClick={onClearInfrastructure} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-[#8DC046] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.clearInfrastructure}</button>
+          <div><p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-cni-gold">{copy.selectedInfrastructure}</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight">{localized.name}</h2></div>
+          <button type="button" onClick={onClearInfrastructure} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-cni-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.clearInfrastructure}</button>
         </div>
         <dl className="mt-7 space-y-3 text-sm">
           <DetailRow label={copy.infrastructureType} value={isPort ? copy.ports : copy.airports} />
@@ -126,7 +126,7 @@ export function InvestmentMapPanel({
         </dl>
         {localized.description ? <p className="mt-5 text-sm leading-6 text-[#d5e3ff]"><span className="sr-only">{copy.infrastructureDescription}: </span>{localized.description}</p> : null}
         {details.details?.coords_verified === false ? <p className="mt-3 text-xs italic text-[#d5e3ff]/75">{copy.approximateLocation}</p> : null}
-        {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-lg border border-[#8DC046]/50 px-4 py-2 text-sm font-bold text-[#d8ef9f] transition hover:bg-[#35A963]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.viewSource}</a> : null}
+        {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-lg border border-cni-gold/50 px-4 py-2 text-sm font-bold text-white transition hover:bg-cni-gold/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">{copy.viewSource}</a> : null}
       </aside>
     );
   }
@@ -151,10 +151,10 @@ export function InvestmentMapPanel({
         <div className="mb-4 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-[#8DC046]">{copy.selectedRegion}</p>
+              <p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-cni-gold">{copy.selectedRegion}</p>
               <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold tracking-tight"><span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-sm border border-white/70" style={{ backgroundColor: region.properties.color }} />{region.properties.name}</h2>
             </div>
-            <button type="button" onClick={onClearRegion} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-[#8DC046] hover:text-[#d8ef9f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">
+            <button type="button" onClick={onClearRegion} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-cni-gold hover:text-cni-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">
               {copy.clearRegion}
             </button>
           </div>
@@ -163,21 +163,21 @@ export function InvestmentMapPanel({
         <div className="mb-4 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-[#8DC046]">{copy.selectedDepartment}</p>
+              <p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-cni-gold">{copy.selectedDepartment}</p>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight">{department.name}</h2>
               {municipality ? (
-                <div className="mt-3 flex items-start justify-between gap-3 rounded-xl border border-[#8DC046]/30 bg-[#35A963]/10 p-3">
+                <div className="mt-3 flex items-start justify-between gap-3 rounded-xl border border-cni-gold/30 bg-cni-gold/10 p-3">
                   <div>
-                    <p className="font-headline text-[10px] font-bold uppercase tracking-[0.18em] text-[#8DC046]">{copy.selectedMunicipality}</p>
+                    <p className="font-headline text-[10px] font-bold uppercase tracking-[0.18em] text-cni-gold">{copy.selectedMunicipality}</p>
                     <p className="mt-1 text-lg font-bold">{municipality.name}</p>
                   </div>
-                  <button type="button" onClick={onClearMunicipality} className="rounded-lg border border-white/20 px-2.5 py-1.5 text-[11px] font-bold transition hover:border-[#8DC046] hover:text-[#d8ef9f]">
+                  <button type="button" onClick={onClearMunicipality} className="rounded-lg border border-white/20 px-2.5 py-1.5 text-[11px] font-bold transition hover:border-cni-gold hover:text-cni-gold">
                     {copy.clearMunicipality}
                   </button>
                 </div>
               ) : null}
             </div>
-            <button type="button" onClick={onClearDepartment} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-[#8DC046] hover:text-[#d8ef9f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">
+            <button type="button" onClick={onClearDepartment} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold transition hover:border-cni-gold hover:text-cni-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06]">
               {copy.clear}
             </button>
           </div>
@@ -192,7 +192,7 @@ export function InvestmentMapPanel({
 
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="shrink-0">
-          <p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-[#8DC046]">{copy.panelEyebrow}</p>
+          <p className="font-headline text-[10px] font-bold uppercase tracking-[0.2em] text-cni-gold">{copy.panelEyebrow}</p>
           <h2 className="mt-2 text-xl font-extrabold tracking-tight">{copy.listTitle}</h2>
           <p className="mt-1 text-sm font-semibold text-[#d5e3ff]/80">{copy.listCountLabel(projects.length, listPlace)}</p>
           {clusterActive ? (
@@ -213,7 +213,7 @@ export function InvestmentMapPanel({
                 role="tab"
                 aria-selected={kindFilter === value}
                 onClick={() => onKindFilterChange(value)}
-                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06] ${kindFilter === value ? "border-[#F7BF06] bg-[#F7BF06] text-[#001a33]" : "border-white/20 bg-[#001a33]/40 text-white hover:border-[#8DC046]"}`}
+                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7BF06] ${kindFilter === value ? "border-cni-gold bg-cni-gold text-[#001a33]" : "border-white/20 bg-[#001a33]/40 text-white hover:border-cni-gold"}`}
               >
                 {label}
               </button>

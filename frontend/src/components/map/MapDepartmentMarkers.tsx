@@ -90,8 +90,8 @@ export function MapDepartmentConnector({ data, summaries, selectedDepartmentSlug
   return createPortal(
     <svg className="cni-map-linkline" aria-hidden="true">
       <path d={`M${x} ${y} C${middle} ${y},${middle} ${toY},${toX} ${toY}`}
-        fill="none" stroke="#d2f39f" strokeWidth="2" strokeDasharray="3 7" />
-      <circle cx={x} cy={y} r="4" fill="#d2f39f" />
+        fill="none" stroke="var(--cni-tertiary-gold)" strokeWidth="2" strokeDasharray="3 7" />
+      <circle cx={x} cy={y} r="4" fill="var(--cni-tertiary-gold)" />
     </svg>, map.getContainer().closest(".cni-map-viewport")!,
   );
 }
