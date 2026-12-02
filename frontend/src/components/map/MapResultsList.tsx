@@ -9,7 +9,7 @@ import type { InvestmentMapCopy } from "@/src/i18n/copy/investmentMap";
 import type { MapInvestmentProject } from "@/src/lib/types/investment-map";
 import { formatMapInvestment } from "@/src/lib/types/investment-map";
 
-const PROJECT_COLOR = "#32B372";
+const PROJECT_COLOR = "var(--cni-tertiary-gold)";
 const OPPORTUNITY_COLOR = "#F7BF06";
 
 export function MapResultsList({

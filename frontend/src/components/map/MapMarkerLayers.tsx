@@ -13,6 +13,7 @@ import {
   MARKER_STROKE,
   PROJECTS_PANE_Z,
   INFRASTRUCTURE_MARKERS,
+  INFRASTRUCTURE_PANE_Z,
   clusterDivIcon,
 } from "./mapLeafletVisuals";
 import type { LeafletMapProps } from "./leafletMapProps";
@@ -107,13 +108,14 @@ export function MapMarkerLayers({
         );
       })}
       </Pane>
+      <Pane name="cni-infrastructure" style={{ zIndex: INFRASTRUCTURE_PANE_Z }}>
       {infrastructure.map((feature) => {
         const position = toLeafletPointPosition(feature.geometry.coordinates);
         if (!position) return null;
         const selected = feature.properties.id === selectedInfrastructureId;
         const marker = INFRASTRUCTURE_MARKERS[feature.properties.infrastructure_type] ?? INFRASTRUCTURE_MARKERS.airport;
         const icon = L.divIcon({
-          className: "",
+          className: "cni-infrastructure-marker",
           iconSize: [selected ? 34 : 30, selected ? 34 : 30],
           iconAnchor: [selected ? 17 : 15, selected ? 17 : 15],
           html: `<span style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:${marker.background};color:${marker.color};border:${selected ? "3" : "2"}px solid white;box-shadow:0 2px 8px rgba(0,26,51,.35)" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${marker.svg}</svg></span>`,
@@ -137,5 +139,6 @@ export function MapMarkerLayers({
           </Marker>
         );
       })}
+      </Pane>
   </>;
 }

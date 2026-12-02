@@ -48,16 +48,22 @@ export function useInvestmentMapSelection({
   const [clusterFocus, setClusterFocus] = useState<[number, number] | null>(null);
   const [hoveredDepartment, setHoveredDepartment] = useState<DepartmentProperties | null>(null);
   const [hoveredMunicipality, setHoveredMunicipality] = useState<MunicipalityProperties | null>(null);
-  const [activeInfrastructureLayers, setActiveInfrastructureLayers] = useState<Set<InfrastructureLayer>>(new Set());
+  const [activeInfrastructureLayers, setActiveInfrastructureLayers] = useState(() => {
+    const layers = initialQueryState.infra?.split(",") ?? [];
+    return new Set<InfrastructureLayer>(["airport", "port"].filter((layer): layer is InfrastructureLayer => layers.includes(layer)));
+  });
   const [infrastructureCache, setInfrastructureCache] = useState<InfrastructureCache>({});
   const [infrastructureLoader] = useState(() =>
     createLazyLayerLoader((layer: InfrastructureLayer) => getInfrastructureGeoJson(layer, locale)),
   );
-  const [infrastructureStatus, setInfrastructureStatus] = useState<Record<InfrastructureLayer, "idle" | "loading" | "ready" | "error">>({ port: "idle", airport: "idle" });
+  const [infrastructureStatus, setInfrastructureStatus] = useState<Record<InfrastructureLayer, "idle" | "loading" | "ready" | "error">>({
+    port: activeInfrastructureLayers.has("port") ? "loading" : "idle",
+    airport: activeInfrastructureLayers.has("airport") ? "loading" : "idle",
+  });
   const [selectedInfrastructure, setSelectedInfrastructure] = useState<InfrastructureFeature | null>(null);
-  const [roadsActive, setRoadsActive] = useState(false);
+  const [roadsActive, setRoadsActive] = useState(() => initialQueryState.infra?.split(",").includes("roads") ?? false);
   const [roads, setRoads] = useState<RoadCorridorFeatureCollection | null>(null);
-  const [roadsStatus, setRoadsStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [roadsStatus, setRoadsStatus] = useState<"idle" | "loading" | "ready" | "error">(roadsActive ? "loading" : "idle");
   const [roadsLoader] = useState(() => createLazyLayerLoader<"roads", RoadCorridorFeatureCollection>(() => getRoadCorridorsGeoJson(locale)));
   const [selectedRoad, setSelectedRoad] = useState<RoadCorridorFeature | null>(null);
   const [regionLayer, setRegionLayer] = useState<RegionLayerChoice>(initialQueryState.regionLevel ?? "none");
@@ -82,18 +88,9 @@ export function useInvestmentMapSelection({
     setSelectedRoad(null);
   }, [setSelectedDepartment, setSelectedMunicipality, setSelectedProject]);
 
-  const handleToggleInfrastructure = useCallback((layer: InfrastructureLayer) => {
-    setActiveInfrastructureLayers((current) => {
-      const next = toggleInfrastructureLayer(current, layer);
-      if (!next.has(layer)) {
-        setSelectedInfrastructure((selected) => selected?.properties.infrastructure_type === layer ? null : selected);
-      }
-      return next;
-    });
-
+  const ensureInfrastructure = useCallback((layer: InfrastructureLayer) => {
     const request = infrastructureLoader.load(layer);
     if (!request) return;
-    setInfrastructureStatus((current) => ({ ...current, [layer]: "loading" }));
     request
       .then((data) => {
         setInfrastructureCache((current) => updateInfrastructureCache(current, layer, data));
@@ -102,14 +99,9 @@ export function useInvestmentMapSelection({
       .catch(() => setInfrastructureStatus((current) => ({ ...current, [layer]: "error" })));
   }, [infrastructureLoader]);
 
-  const handleToggleRoads = useCallback(() => {
-    setRoadsActive((active) => {
-      if (active) setSelectedRoad(null);
-      return !active;
-    });
+  const ensureRoads = useCallback(() => {
     const request = roadsLoader.load("roads");
     if (!request) return;
-    setRoadsStatus("loading");
     request
       .then((data) => {
         setRoads(data);
@@ -117,6 +109,32 @@ export function useInvestmentMapSelection({
       })
       .catch(() => setRoadsStatus("error"));
   }, [roadsLoader]);
+
+  useEffect(() => {
+    const layers = initialQueryState.infra?.split(",") ?? [];
+    if (layers.includes("airport")) ensureInfrastructure("airport");
+    if (layers.includes("port")) ensureInfrastructure("port");
+    if (layers.includes("roads")) ensureRoads();
+  }, [initialQueryState.infra, ensureInfrastructure, ensureRoads]);
+
+  function handleToggleInfrastructure(layer: InfrastructureLayer) {
+    if (activeInfrastructureLayers.has(layer)) {
+      setSelectedInfrastructure((selected) => selected?.properties.infrastructure_type === layer ? null : selected);
+    } else {
+      if (infrastructureStatus[layer] !== "ready") setInfrastructureStatus((current) => ({ ...current, [layer]: "loading" }));
+      ensureInfrastructure(layer);
+    }
+    setActiveInfrastructureLayers((current) => toggleInfrastructureLayer(current, layer));
+  }
+
+  function handleToggleRoads() {
+    if (roadsActive) setSelectedRoad(null);
+    else {
+      if (roadsStatus !== "ready") setRoadsStatus("loading");
+      ensureRoads();
+    }
+    setRoadsActive((active) => !active);
+  }
 
   const handleSelectRoad = useCallback((feature: RoadCorridorFeature) => {
     setSelectedRoad(feature);
