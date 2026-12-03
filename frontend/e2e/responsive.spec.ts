@@ -124,3 +124,23 @@ test("does not display Material Symbol names when the font is blocked", async ({
   expect(await symbols.count()).toBeGreaterThan(0);
   for (const symbol of await symbols.all()) await expect(symbol).toBeHidden();
 });
+test("highlights the most specific navigation group on desktop and mobile", async ({ page }) => {
+  const cases = [
+    ["/portafolio/casos", "Vivir en Honduras"],
+    ["/portafolio", "Crecer en Honduras"],
+    ["/portafolio/mapa", "Mapa de Inversión"],
+    ["/en/portfolio/success-stories", "Live in Honduras"],
+    ["/en/portfolio", "Grow in Honduras"],
+    ["/en/portfolio/map", "Investment Map"],
+  ] as const;
+
+  for (const [route, active] of cases) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(route);
+    await expect(page.getByRole("menubar").locator('[aria-current="location"]')).toHaveText(active);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('button[aria-controls="mobile-nav-panel"]').click();
+    await expect(page.locator('#mobile-nav-panel [aria-current="location"]')).toHaveText(active);
+  }
+});
