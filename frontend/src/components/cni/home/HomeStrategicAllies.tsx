@@ -1,95 +1,74 @@
 import Image from "next/image";
-import { cn } from "@/src/lib/utils";
+import type { CSSProperties } from "react";
 import { type as t } from "@/src/lib/typography";
+import { cn } from "@/src/lib/utils";
 import {
   strategicAlliesLevel1,
   strategicAlliesLevel2,
   strategicAllyLogoSize,
+  type StrategicAllyLogo,
 } from "@/src/data/strategicAllies";
 import type { HomePageModel } from "./useHomePage";
 
-export function HomeStrategicAllies({
-  locale
-}: Pick<HomePageModel, "locale">) {
+function AllyLogo({ ally, duplicate }: { ally: StrategicAllyLogo; duplicate: boolean }) {
+  const [ratio, imageWidth, left, top] = ally.crop;
+  const style = ally.whiteSrc ? undefined : {
+    "--ally-ratio": ratio,
+    "--ally-image-width": imageWidth + "%",
+    "--ally-image-left": left + "%",
+    "--ally-image-top": top + "%",
+  } as CSSProperties;
+
   return (
-    <section className="py-28 md:py-32 overflow-hidden border-y relative al-allies-carousel border-transparent">
-        <div className="al-allies-mesh absolute inset-0 pointer-events-none" aria-hidden />
-        <div className="al-allies-vignette pointer-events-none absolute inset-0" aria-hidden />
+    <li className="al-allies-item">
+      <div className="al-allies-logo" data-white-asset={Boolean(ally.whiteSrc)} style={style}>
+        <Image
+          src={ally.whiteSrc ?? ally.src}
+          alt={duplicate ? "" : ally.name}
+          width={strategicAllyLogoSize.width}
+          height={strategicAllyLogoSize.height}
+          sizes="256px"
+        />
+      </div>
+    </li>
+  );
+}
 
-        <div className="relative z-10 al-allies-inner">
-          <div className="text-center mb-16 md:mb-20 flex flex-col items-center px-8">
-            <h2 className={cn(t.h2Upper, "text-white")}>
-              {locale === "es" ? "Nuestros Aliados Estratégicos" : "Our Strategic Allies"}
-            </h2>
-            <div className="h-1.5 w-24 bg-cni-gold mt-6" />
-          </div>
+function AlliesRow({ allies, reverse = false, label }: {
+  allies: readonly StrategicAllyLogo[];
+  reverse?: boolean;
+  label: string;
+}) {
+  return (
+    <div className="al-allies-track" data-level={reverse ? 2 : 1} tabIndex={0} role="group" aria-label={label}>
+      {[false, true].map((duplicate) => (
+        <ul
+          key={duplicate ? "repeat" : "original"}
+          role="list"
+          aria-hidden={duplicate || undefined}
+          className={cn("al-allies-group", reverse ? "animate-marquee-reverse" : "animate-marquee")}
+        >
+          {allies.map((ally) => <AllyLogo key={ally.src} ally={ally} duplicate={duplicate} />)}
+        </ul>
+      ))}
+    </div>
+  );
+}
 
-        <div className="space-y-12 md:space-y-14">
-          {/* Row 1 — aliados nivel 1 (230×130 px uniformes) */}
-          <div className="al-allies-track flex overflow-hidden">
-            <div className="flex shrink-0 animate-marquee items-center gap-12 md:gap-16 pr-12 md:pr-16">
-              {strategicAlliesLevel1.map((ally) => (
-                <div key={ally.src} className="shrink-0 select-none al-allies-logo al-allies-logo--level1">
-                  <Image
-                    src={ally.src}
-                    alt={ally.name}
-                    width={strategicAllyLogoSize.width}
-                    height={strategicAllyLogoSize.height}
-                    className="al-allies-logo-img h-[130px] w-[230px] object-contain md:h-[156px] md:w-[276px]"
-                    sizes="276px"
-                  />
-                </div>
-              ))}
-            </div>
-            <div aria-hidden="true" className="flex shrink-0 animate-marquee items-center gap-12 md:gap-16 pr-12 md:pr-16">
-              {strategicAlliesLevel1.map((ally) => (
-                <div key={`rep-${ally.src}`} className="shrink-0 select-none al-allies-logo al-allies-logo--level1">
-                  <Image
-                    src={ally.src}
-                    alt=""
-                    width={strategicAllyLogoSize.width}
-                    height={strategicAllyLogoSize.height}
-                    className="al-allies-logo-img h-[130px] w-[230px] object-contain md:h-[156px] md:w-[276px]"
-                    sizes="276px"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Row 2 — aliados nivel 2 (230×130 px uniformes) */}
-          <div className="al-allies-track flex overflow-hidden">
-            <div className="flex shrink-0 animate-marquee-reverse items-center gap-12 md:gap-16 pr-12 md:pr-16">
-              {strategicAlliesLevel2.map((ally) => (
-                <div key={ally.src} className="shrink-0 select-none al-allies-logo al-allies-logo--level1">
-                  <Image
-                    src={ally.src}
-                    alt={ally.name}
-                    width={strategicAllyLogoSize.width}
-                    height={strategicAllyLogoSize.height}
-                    className="al-allies-logo-img h-[130px] w-[230px] object-contain md:h-[156px] md:w-[276px]"
-                    sizes="276px"
-                  />
-                </div>
-              ))}
-            </div>
-            <div aria-hidden="true" className="flex shrink-0 animate-marquee-reverse items-center gap-12 md:gap-16 pr-12 md:pr-16">
-              {strategicAlliesLevel2.map((ally) => (
-                <div key={`rep-${ally.src}`} className="shrink-0 select-none al-allies-logo al-allies-logo--level1">
-                  <Image
-                    src={ally.src}
-                    alt=""
-                    width={strategicAllyLogoSize.width}
-                    height={strategicAllyLogoSize.height}
-                    className="al-allies-logo-img h-[130px] w-[230px] object-contain md:h-[156px] md:w-[276px]"
-                    sizes="276px"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        </div>
-      </section>
+export function HomeStrategicAllies({ locale }: Pick<HomePageModel, "locale">) {
+  const es = locale === "es";
+  return (
+    <section aria-labelledby="home-strategic-allies" className="al-allies-section overflow-hidden py-28 md:py-32">
+      <header className="mb-16 flex flex-col items-center px-4 text-center md:mb-20">
+        <h2 id="home-strategic-allies" className={cn(t.h2Upper, "text-white")}>
+          {es ? "Nuestros Aliados Estratégicos" : "Our Strategic Allies"}
+        </h2>
+        <div className="al-allies-heading-rule mt-6 h-1.5 w-24" aria-hidden="true" />
+      </header>
+      <div className="space-y-12 md:space-y-14">
+        <AlliesRow allies={strategicAlliesLevel1} label={es ? "Aliados de nivel 1" : "Level 1 allies"} />
+        <AlliesRow allies={strategicAlliesLevel2} reverse label={es ? "Aliados de nivel 2" : "Level 2 allies"} />
+      </div>
+    </section>
   );
 }

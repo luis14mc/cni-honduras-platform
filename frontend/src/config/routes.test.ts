@@ -3,7 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveInternalPath } from "@/src/config/routeRewrites";
 import {
+  getFooterNavLinks,
   getMirrorPath,
+  getPathById,
   resolveHref,
   siteNavigation,
   type SiteNavNode,
@@ -99,6 +101,37 @@ describe("URL pública -> página interna (middleware)", () => {
 });
 
 describe("menú principal", () => {
+  it("ordena el menú y los submenús sin duplicar los enlaces a las portadas", () => {
+    expect(siteNavigation.map(({ id }) => id)).toEqual(["invertir", "vivir", "crecer", "mapa", "cni", "recursos"]);
+    for (const [id, children] of [
+      ["invertir", ["invertir-por-que-honduras", "invertir-sectores", "invertir-pdi"]],
+      ["vivir", ["vivir-inicio", "vivir-casos"]],
+      ["crecer", ["crecer-inicio", "crecer-portafolio"]],
+    ] as const) {
+      const node = siteNavigation.find((item) => item.id === id);
+      expect(node?.hideDropdownOverview).toBe(true);
+      expect(node?.children?.map((item) => item.id)).toEqual(children);
+    }
+    expect(siteNavigation[0].children?.at(-1)).toMatchObject({
+      id: "invertir-pdi", external: true, label: { es: "PDI", en: "PDI" },
+      path: { es: "https://pdihonduras.gob.hn", en: "https://pdihonduras.gob.hn" },
+    });
+  });
+
+  it.each([
+    ["vivir-inicio", "/vivir", "/en/live"],
+    ["vivir-casos", "/portafolio/casos", "/en/portfolio/success-stories"],
+    ["crecer-inicio", "/crecer", "/en/grow"],
+    ["crecer-portafolio", "/portafolio", "/en/portfolio"],
+  ])("conserva la URL y el enlace de pie de página para %s", (id, es, en) => {
+    expect(getPathById(id, "es")).toBe(es);
+    expect(getPathById(id, "en")).toBe(en);
+    expect(getMirrorPath(es, "en")).toBe(en);
+    expect(getMirrorPath(en, "es")).toBe(es);
+    expect(getFooterNavLinks("es").some(({ href }) => href === es)).toBe(true);
+    expect(getFooterNavLinks("en").some(({ href }) => href === en)).toBe(true);
+  });
+
   it("incluye el mapa y el portafolio unificado", () => {
     const all = leaves(siteNavigation);
     const map = all.find((n) => n.id === "mapa");

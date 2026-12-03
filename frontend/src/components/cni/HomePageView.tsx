@@ -8,7 +8,7 @@ import { HomeActionEntries } from "./home/HomeActionEntries";
 import { HomeMigrationServices } from "./home/HomeMigrationServices";
 import { HomeProjectSubmission } from "./home/HomeProjectSubmission";
 import { HomeWhyHonduras } from "./home/HomeWhyHonduras";
-import { HomeEconomicDashboard } from "./home/HomeEconomicDashboard";
+import { HomeInvestmentClimate } from "./home/HomeInvestmentClimate";
 import { HomeFigures } from "./home/HomeFigures";
 import { HomeStrategicSectors } from "./home/HomeStrategicSectors";
 import { HomePartnershipBenefits } from "./home/HomePartnershipBenefits";
@@ -23,26 +23,9 @@ export function HomePageView(props: HomePageProps) {
     hc,
     locale,
     postExtra,
-    whyHondurasIndex,
-    totalWhyHondurasSlides,
-    moveWhyHonduras,
-    iedHoveredBar,
-    setIedHoveredBar,
-    IED_DATA,
-    pibHoveredIdx,
-    setPibHoveredIdx,
-    PIB_DATA,
-    climaHoveredBar,
-    setClimaHoveredBar,
-    CLIMA_DATA,
     shell,
-    activeChart,
-    chartLoading,
-    handleSwitchChart,
-    dCopy,
     sectorsStatus,
     sectorsData,
-    partnerBenefits,
     featuredStoriesStatus,
     testimonialsCopy,
     countryLabel,
@@ -85,10 +68,9 @@ export function HomePageView(props: HomePageProps) {
       />
 
       {/* 5. Why Honduras Slider */}
-      <HomeWhyHonduras locale={locale} hc={hc} L={L} whyHondurasIndex={whyHondurasIndex} totalWhyHondurasSlides={totalWhyHondurasSlides} moveWhyHonduras={moveWhyHonduras} />
+      <HomeWhyHonduras copy={hc.porque} href={L("/invertir/por-que-honduras")} />
 
-      {/* 6. Economic Indicators Slider (Dashboard) */}
-      <HomeEconomicDashboard locale={locale} L={L} shell={shell} iedHoveredBar={iedHoveredBar} setIedHoveredBar={setIedHoveredBar} pibHoveredIdx={pibHoveredIdx} setPibHoveredIdx={setPibHoveredIdx} climaHoveredBar={climaHoveredBar} setClimaHoveredBar={setClimaHoveredBar} activeChart={activeChart} chartLoading={chartLoading} handleSwitchChart={handleSwitchChart} IED_DATA={IED_DATA} PIB_DATA={PIB_DATA} CLIMA_DATA={CLIMA_DATA} dCopy={dCopy} />
+      <HomeInvestmentClimate copy={hc.investmentClimate} />
 
       {/* 7. Honduras in Figures */}
       <HomeFigures locale={locale} />
@@ -97,7 +79,7 @@ export function HomePageView(props: HomePageProps) {
       <HomeStrategicSectors locale={locale} sectorsStatus={sectorsStatus} L={L} sectorsData={sectorsData} />
 
       {/* 8.5. Socio Estratégico */}
-      <HomePartnershipBenefits locale={locale} L={L} partnerBenefits={partnerBenefits} />
+      <HomePartnershipBenefits copy={hc.partnership} href={L("/cni")} />
 
       {/* 9. Two-Level Partners Carousel */}
       <HomeStrategicAllies locale={locale} />

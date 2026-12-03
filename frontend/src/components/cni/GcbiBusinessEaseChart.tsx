@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Locale } from "@/src/i18n/config";
-import { ledgerChartPalette } from "@/src/lib/themes/architectural-ledger";
+import { gcbiChart as chart } from "@/src/lib/themes/architectural-ledger";
 import { CompactEconomicChart } from "./CompactEconomicChart";
 
 type Props = {
@@ -16,7 +16,6 @@ const Y_TICKS = [70, 60, 50, 40, 30, 20, 10, 0];
 
 export function GcbiBusinessEaseChart({ locale }: Props) {
   const [hovered, setHovered] = useState<HoveredBar>(null);
-  const chart = ledgerChartPalette(locale).clima;
 
   return (
     <div className="w-full rounded-xl border border-white/10 bg-white/[0.04] p-4 md:p-6">

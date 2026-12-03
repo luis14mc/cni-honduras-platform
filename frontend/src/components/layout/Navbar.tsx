@@ -220,6 +220,24 @@ function MobileNavBranch({
   );
 }
 
+function activeNavGroup(nodes: SiteNavNode[], pathname: string, locale: Locale): string | undefined {
+  let activeId: string | undefined;
+  let longestMatch = 0;
+
+  function visit(node: SiteNavNode, groupId: string) {
+    if (node.external) return;
+    const href = getNavHref(node, locale);
+    if (href.length > longestMatch && pathIsActive(pathname, href)) {
+      longestMatch = href.length;
+      activeId = groupId;
+    }
+    node.children?.forEach((child) => visit(child, groupId));
+  }
+
+  nodes.forEach((node) => visit(node, node.id));
+  return activeId;
+}
+
 export default function Navbar({ sectors }: { sectors?: readonly { slug: string; name: string }[] }) {
   const navNodes = sectors ? navigationWithSectors(sectors) : siteNavigation;
   const pathname = usePathname();
@@ -227,6 +245,7 @@ export default function Navbar({ sectors }: { sectors?: readonly { slug: string;
   const t = layoutCopy[locale].nav;
   const homeHref = homePaths[locale];
   const topBarNodes = getTopBarNavNodes(locale);
+  const activeGroup = activeNavGroup(navNodes, pathname, locale);
 
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [flyoutOpenId, setFlyoutOpenId] = useState<string | null>(null);
@@ -359,12 +378,12 @@ export default function Navbar({ sectors }: { sectors?: readonly { slug: string;
               const isOpen = openDropdownId === node.id;
               const href = getNavHref(node, locale);
               const label = getNavLabel(node, locale);
-              const isActive = pathIsActive(pathname, href);
+              const isActive = activeGroup === node.id;
 
               if (!hasChildren) {
                 return (
                   <li key={node.id} role="none">
-                    <Link role="menuitem" href={href} className={mainNavLinkClass(isActive)}>
+                    <Link role="menuitem" href={href} aria-current={isActive ? "location" : undefined} className={mainNavLinkClass(isActive)}>
                       {label}
                     </Link>
                   </li>
@@ -382,6 +401,7 @@ export default function Navbar({ sectors }: { sectors?: readonly { slug: string;
                       type="button"
                       role="menuitem"
                       aria-expanded={isOpen}
+                      aria-current={isActive ? "location" : undefined}
                       aria-haspopup="true"
                       className={mainNavLinkClass(isActive, isOpen)}
                       onClick={() => {
@@ -450,7 +470,10 @@ export default function Navbar({ sectors }: { sectors?: readonly { slug: string;
               <div key={node.id} className="border-t border-slate-100 py-2">
                 {node.children?.length ? (
                   <>
-                    <p className="flex min-h-12 items-center text-xs font-semibold uppercase tracking-widest text-[#64748B]">
+                    <p aria-current={activeGroup === node.id ? "location" : undefined} className={cn(
+                      "flex min-h-12 items-center text-xs font-semibold uppercase tracking-widest",
+                      activeGroup === node.id ? "text-[#252A58] underline decoration-[#32B372] underline-offset-4" : "text-[#64748B]",
+                    )}>
                       {getNavLabel(node, locale)}
                     </p>
                     {!node.hideDropdownOverview ? (
@@ -474,7 +497,11 @@ export default function Navbar({ sectors }: { sectors?: readonly { slug: string;
                 ) : (
                   <Link
                     href={getNavHref(node, locale)}
-                    className="flex min-h-12 items-center text-sm font-semibold text-[#334E88] hover:text-[#32B372]"
+                    aria-current={activeGroup === node.id ? "location" : undefined}
+                    className={cn(
+                      "flex min-h-12 items-center text-sm font-semibold hover:text-[#32B372]",
+                      activeGroup === node.id ? "text-[#252A58] underline decoration-[#32B372] underline-offset-4" : "text-[#334E88]",
+                    )}
                     onClick={closeMobile}
                   >
                     {getNavLabel(node, locale)}
