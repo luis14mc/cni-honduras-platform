@@ -55,7 +55,7 @@ export type HomeCopy = {
     submit: string;
     fullForm: string;
   };
-  porque: { eyebrow: string; title: string; description: string; cards: ReadonlyArray<{ title: string; text: string }> };
+  porque: { title: string; cta: string; cards: ReadonlyArray<{ title: string; text: string }> };
   graficos: {
     title: string;
     ied: { label: string; value: string; desc: string };
@@ -245,22 +245,32 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       fullForm: "Formulario completo en Asesoría",
     },
     porque: {
-      eyebrow: "Ventaja competitiva",
-      title: "¿Por qué Honduras?",
-      description:
-        "Razones principales por las que capitales regionales y globales eligen el país como hub de manufactura, servicios y energía.",
+      title: "Razones para invertir en Honduras",
+      cta: "Conoce más",
       cards: [
         {
-          title: "Ubicación Estratégica",
-          text: "Corazón de las Américas con acceso a ambos océanos y conectividad global privilegiada para el comercio transatlántico y pacífico.",
+          title: "Plataforma estratégica para acceder a mercados internacionales",
+          text: "En el corazón de Centroamérica, con salida al Caribe y al Pacífico. Conecta con Norteamérica, Centroamérica, Europa y Asia, con acceso preferencial a **41 mercados** que suman más de **1,249 millones** de habitantes.",
         },
         {
-          title: "Marco Legal Robusto",
-          text: "Leyes modernas de protección a la inversión y regímenes especiales que garantizan seguridad jurídica y estabilidad fiscal a largo plazo.",
+          title: "Conectividad logística y portuaria para producir y exportar",
+          text: "**7 corredores viales, 6 puertos marítimos principales, 4 aeropuertos internacionales y 1 nacional**, que conectan los centros productivos con mercados regionales e internacionales.",
         },
         {
-          title: "Talento Humano",
-          text: "Fuerza laboral joven, altamente capacitada en manufactura avanzada, bilingüe y con una fuerte ética de trabajo competitiva regional.",
+          title: "Puerto Cortés: activo estratégico para el comercio regional",
+          text: "Principal puerto de Honduras: grúas Súper Post Panamax, **14 m** de profundidad, certificación de megapuerto y Aduana integrada con EE. UU. En **2025** fue el principal puerto de arribo de buques en Centroamérica.",
+        },
+        {
+          title: "Estabilidad macroeconómica y resiliencia externa",
+          text: "En 2025 el PIB real creció **3.8%**, las reservas internacionales alcanzaron **US$10,219.1 millones** y las remesas **US$12,212.0 millones** (**30.8% del PIB**), con inflación dentro del rango del Banco Central.",
+        },
+        {
+          title: "Talento joven, competitivo y con dominio del inglés",
+          text: "Más de **10 millones** de habitantes y crecimiento poblacional de **1.5%** anual. Entre los principales países de América Latina en el **EF English Proficiency Index 2025**.",
+        },
+        {
+          title: "Incentivos, facilitación y sectores con alto potencial",
+          text: "Zonas Libres, Régimen de Importación Temporal, BPOs y fomento sectorial como turismo. Oportunidades en agroalimentos, manufactura, turismo, energía, infraestructura y logística.",
         },
       ],
     },
@@ -544,22 +554,32 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       fullForm: "Full form on Advisory",
     },
     porque: {
-      eyebrow: "Competitive edge",
-      title: "Why Honduras?",
-      description:
-        "Key reasons regional and global capital choose the country as a hub for manufacturing, services, and energy.",
+      title: "Reasons to invest in Honduras",
+      cta: "Learn more",
       cards: [
         {
-          title: "Strategic Location",
-          text: "Heart of the Americas with access to both oceans and privileged global connectivity for transatlantic and Pacific trade.",
+          title: "Strategic platform to reach international markets",
+          text: "In the heart of Central America, with access to the Caribbean and the Pacific. Connected to North America, Central America, Europe and Asia, with preferential access to **41 markets** totaling over **1.249 billion** people.",
         },
         {
-          title: "Robust Legal Framework",
-          text: "Modern investment protection laws and special regimes that guarantee legal certainty and long-term fiscal stability.",
+          title: "Logistics and port connectivity to produce and export",
+          text: "**7 road corridors, 6 main seaports, 4 international airports and 1 national airport**, linking production hubs with regional and international markets.",
         },
         {
-          title: "Human Talent",
-          text: "Young workforce, highly trained in advanced manufacturing, bilingual, and with a strong regional competitive work ethic.",
+          title: "Puerto Cortés: a strategic asset for regional trade",
+          text: "Honduras' main port: Super Post Panamax cranes, **14 m** depth, megaport certification and customs integrated with the U.S. In **2025** it was Central America's leading port for vessel arrivals.",
+        },
+        {
+          title: "Macroeconomic stability and external resilience",
+          text: "In 2025 real GDP grew **3.8%**, international reserves reached **US$10,219.1 million** and remittances **US$12,212.0 million** (**30.8% of GDP**), with inflation within the Central Bank's target range.",
+        },
+        {
+          title: "Young, competitive, English-speaking talent",
+          text: "Over **10 million** people and **1.5%** annual population growth. Among Latin America's leading countries in the **EF English Proficiency Index 2025**.",
+        },
+        {
+          title: "Incentives, facilitation and high-potential sectors",
+          text: "Free Zones, Temporary Import Regime, BPOs and sector incentives such as tourism. Opportunities in agrifood, manufacturing, tourism, energy, infrastructure and logistics.",
         },
       ],
     },

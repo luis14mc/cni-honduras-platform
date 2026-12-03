@@ -144,3 +144,36 @@ test("highlights the most specific navigation group on desktop and mobile", asyn
     await expect(page.locator('#mobile-nav-panel [aria-current="location"]')).toHaveText(active);
   }
 });
+
+for (const { route, heading, cta, href, highlights } of [
+  {
+    route: "/", heading: "Razones para invertir en Honduras", cta: "Conoce más",
+    href: "/invertir/por-que-honduras", highlights: ["41 mercados", "1,249 millones"],
+  },
+  {
+    route: "/en", heading: "Reasons to invest in Honduras", cta: "Learn more",
+    href: "/en/invest/why-honduras", highlights: ["41 markets", "1.249 billion"],
+  },
+]) {
+  test(`Home investment reasons at three widths (${route})`, async ({ page }) => {
+    await page.goto(route);
+    const section = page.getByRole("region", { name: heading });
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText(heading);
+    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(6);
+    await expect(section.locator("li").first().locator("strong")).toHaveText(highlights);
+    await expect(section.getByRole("link", { name: cta })).toHaveAttribute("href", href);
+
+    const grid = section.locator("ol");
+    for (const [width, columns] of [[360, 1], [768, 2], [1280, 3]]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await grid.evaluate((element) => ({
+        columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+        cardHeights: Array.from(element.children, (card) => card.getBoundingClientRect().height),
+        overflow: element.scrollWidth - element.clientWidth,
+      }));
+      expect(layout.columns).toBe(columns);
+      expect(Math.max(...layout.cardHeights) - Math.min(...layout.cardHeights)).toBeLessThan(1);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+    }
+  });
+}

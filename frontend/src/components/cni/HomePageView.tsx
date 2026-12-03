@@ -23,9 +23,6 @@ export function HomePageView(props: HomePageProps) {
     hc,
     locale,
     postExtra,
-    whyHondurasIndex,
-    totalWhyHondurasSlides,
-    moveWhyHonduras,
     iedHoveredBar,
     setIedHoveredBar,
     IED_DATA,
@@ -85,7 +82,7 @@ export function HomePageView(props: HomePageProps) {
       />
 
       {/* 5. Why Honduras Slider */}
-      <HomeWhyHonduras locale={locale} hc={hc} L={L} whyHondurasIndex={whyHondurasIndex} totalWhyHondurasSlides={totalWhyHondurasSlides} moveWhyHonduras={moveWhyHonduras} />
+      <HomeWhyHonduras copy={hc.porque} href={L("/invertir/por-que-honduras")} />
 
       {/* 6. Economic Indicators Slider (Dashboard) */}
       <HomeEconomicDashboard locale={locale} L={L} shell={shell} iedHoveredBar={iedHoveredBar} setIedHoveredBar={setIedHoveredBar} pibHoveredIdx={pibHoveredIdx} setPibHoveredIdx={setPibHoveredIdx} climaHoveredBar={climaHoveredBar} setClimaHoveredBar={setClimaHoveredBar} activeChart={activeChart} chartLoading={chartLoading} handleSwitchChart={handleSwitchChart} IED_DATA={IED_DATA} PIB_DATA={PIB_DATA} CLIMA_DATA={CLIMA_DATA} dCopy={dCopy} />

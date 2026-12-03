@@ -39,17 +39,10 @@ export function useHomePage({
   const visibleNews = latestNews.slice(0, 3);
   const shell = ledgerHomeShell();
 
-  // 1. Slider interactivo "¿Por qué Honduras?"
-  const [whyHondurasIndex, setWhyHondurasIndex] = useState(0);
-  const totalWhyHondurasSlides = 3;
   // Estados para tooltips de los gráficos interactivos
   const [iedHoveredBar, setIedHoveredBar] = useState<{ year: string; type: "total" | "semestre" } | null>(null);
   const [pibHoveredIdx, setPibHoveredIdx] = useState<number | null>(null);
   const [climaHoveredBar, setClimaHoveredBar] = useState<{ year: string; countryIndex: number } | null>(null);
-
-  const moveWhyHonduras = (direction: number) => {
-    setWhyHondurasIndex((prev) => (prev + direction + totalWhyHondurasSlides) % totalWhyHondurasSlides);
-  };
 
   // 2. Dashboard interactivo de Indicadores Económicos (Simulación AJAX)
   const [activeChart, setActiveChart] = useState<"ied" | "pib" | "clima">("ied");
@@ -108,9 +101,6 @@ export function useHomePage({
     hc,
     locale,
     postExtra,
-    whyHondurasIndex,
-    totalWhyHondurasSlides,
-    moveWhyHonduras,
     iedHoveredBar,
     setIedHoveredBar,
     IED_DATA,
