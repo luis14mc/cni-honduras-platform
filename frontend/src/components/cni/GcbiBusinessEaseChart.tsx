@@ -16,7 +16,7 @@ const Y_TICKS = [70, 60, 50, 40, 30, 20, 10, 0];
 
 export function GcbiBusinessEaseChart({ locale }: Props) {
   const [hovered, setHovered] = useState<HoveredBar>(null);
-  const chart = ledgerChartPalette(locale).clima;
+  const chart = ledgerChartPalette().clima;
 
   return (
     <div className="w-full rounded-xl border border-white/10 bg-white/[0.04] p-4 md:p-6">

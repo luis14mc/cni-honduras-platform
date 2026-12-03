@@ -1,11 +1,10 @@
 import { homeSectionCopy } from "@/src/i18n/copy/homeSections";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { Locale } from "@/src/i18n/config";
 import { homeCopy } from "@/src/i18n/copy/home";
 import { getSectorHref, withLocale } from "@/src/i18n/path";
 import type { NewsArticle, InstitutionalLink } from "@/src/types/cms";
 import type { Sector, SuccessStory } from "@/src/types/investment";
-import { ledgerChartPalette } from "@/src/lib/themes/architectural-ledger";
 import { ledgerHomeShell } from "@/src/lib/themes/ledger-home";
 import { mapSuccessStoryToCard, successStoryDetailHref } from "@/src/lib/cmsSuccessStories";
 import { orderedSectors, sectorPalette, sectorPhoto } from "@/src/lib/sectorVisuals";
@@ -39,33 +38,6 @@ export function useHomePage({
   const visibleNews = latestNews.slice(0, 3);
   const shell = ledgerHomeShell();
 
-  // Estados para tooltips de los gráficos interactivos
-  const [iedHoveredBar, setIedHoveredBar] = useState<{ year: string; type: "total" | "semestre" } | null>(null);
-  const [pibHoveredIdx, setPibHoveredIdx] = useState<number | null>(null);
-  const [climaHoveredBar, setClimaHoveredBar] = useState<{ year: string; countryIndex: number } | null>(null);
-
-  // 2. Dashboard interactivo de Indicadores Económicos (Simulación AJAX)
-  const [activeChart, setActiveChart] = useState<"ied" | "pib" | "clima">("ied");
-  const [chartLoading, setChartLoading] = useState(false);
-
-  const handleSwitchChart = (type: "ied" | "pib" | "clima") => {
-    if (type === activeChart) return;
-    setChartLoading(true);
-    setTimeout(() => {
-      setActiveChart(type);
-      setChartLoading(false);
-    }, 400);
-  };
-
-  // Datos para los gráficos dinámicos interactivos reales (JSON de la solicitud)
-  const ledgerCharts = useMemo(() => ledgerChartPalette(locale), [locale]);
-
-  const IED_DATA = ledgerCharts.ied;
-
-  const PIB_DATA = ledgerCharts.pib;
-
-  const CLIMA_DATA = ledgerCharts.clima;
-
   const sectorsData = useMemo(() => {
     if (sectorsStatus !== "ok" || apiSectors.length === 0) return [];
 
@@ -80,7 +52,7 @@ export function useHomePage({
     }));
   }, [apiSectors, locale, sectorsStatus]);
 
-  const { partnerBenefits, testimonialsCopy, dCopy, actionCards, postExtra } = homeSectionCopy(locale);
+  const { partnerBenefits, testimonialsCopy, actionCards, postExtra } = homeSectionCopy(locale);
 
   const countryLabel = (country: string) =>
     locale === "es" ? `Origen: ${country}` : `Origin: ${country}`;
@@ -101,20 +73,7 @@ export function useHomePage({
     hc,
     locale,
     postExtra,
-    iedHoveredBar,
-    setIedHoveredBar,
-    IED_DATA,
-    pibHoveredIdx,
-    setPibHoveredIdx,
-    PIB_DATA,
-    climaHoveredBar,
-    setClimaHoveredBar,
-    CLIMA_DATA,
     shell,
-    activeChart,
-    chartLoading,
-    handleSwitchChart,
-    dCopy,
     sectorsStatus,
     sectorsData,
     partnerBenefits,

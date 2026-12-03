@@ -131,16 +131,21 @@ export type HomeCopy = {
     advisoryDesc: string;
     ctaProject: string;
   };
-  graficosDashboard?: {
+  investmentClimate: {
     eyebrow: string;
     title: string;
-    downloadBtn: string;
-    sources: string;
-    ied: { label: string; title: string; desc: string; value: string; insight: string; source: string };
-    pib: { label: string; title: string; desc: string; value: string; insight: string; source: string };
-    clima: { label: string; title: string; desc: string; value: string; insight: string; source: string };
+    indicators: ReadonlyArray<{
+      id: "business" | "fdi" | "english";
+      title: string;
+      value: string;
+      description: string;
+      source: string;
+    }>;
   };
 };
+
+// BCH, corte jun-2026. Actualizar con el informe del III trimestre.
+const ACCUMULATED_FDI_USD_MILLIONS = 675.7;
 
 const CIFRAS_VALUES = [
   { value: "$1.24B", deltaEs: "+8.4%", deltaEn: "+8.4%" },
@@ -430,35 +435,32 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       advisoryDesc: "Conoce las oportunidades y proyectos de inversión para expandir tus operaciones en Honduras",
       ctaProject: "Postular Mi Proyecto",
     },
-    graficosDashboard: {
-      eyebrow: "Dashboard Inteligente",
-      title: "Comparativa Regional",
-      downloadBtn: "Descargar Reporte Completo",
-      sources: "Fuentes: Banco Central de Honduras, GCBI Index 2025, Proyecciones FMI.",
-      ied: {
-        label: "Reporte 2020-2025",
-        title: "Inversión Extranjera Directa (Millones de Dólares)",
-        desc: "La IED al cierre del 2024 fue de USD 993.9 millones y al cierre del I semestre 2025 fue de USD 500.4 millones siendo este semestre el mayor receptor de inversión extranjera en los últimos años.",
-        value: "$500.4M",
-        insight: "El primer semestre del 2025 reporta un comportamiento sumamente dinámico en atracción de capitales.",
-        source: "Fuente: Sección de Balanza de Pagos, Departamento de Sector Externo, BCH",
-      },
-      pib: {
-        label: "Proyección 2024-2029",
-        title: "Crecimiento proyectado del PIB",
-        desc: "En 2023 Honduras fue la tercer económia que reportó mayor crecimiento en Centramérica y la cuarta en la región. Las proyecciones indican que el crecimiento se mantendrá para este 2024 y 2025 encabezando la lista de los países de la región solo por debajo de Costa Rica.",
-        value: "3.85%",
-        insight: "Las proyecciones indican que el dinamismo económico de Honduras se mantendrá estable en los próximos años.",
-        source: "Elaboración propia con datos del Informe Proyecciones 2024-2025, Banco Central de Honduras; CEPAL, Balance Preiminar de las Económias de ALC 2023 (dic. 2023).",
-      },
-      clima: {
-        label: "GCBI Index 2025",
-        title: "Facilidad para hacer negocios",
-        desc: "Honduras es el país más confiable para hacer negocios en Centroamérica según el índice de Complejidad Corporativa (GCBI) 2025, publicado en 12.º informe e anual de TMF Group",
-        value: "60 Pts",
-        insight: "La reducción de la complejidad corporativa y simplificación de trámites impulsa la confianza país.",
-        source: "Elaboración propia con datos de TMF group, 2025.",
-      },
+    investmentClimate: {
+      eyebrow: "Indicadores clave",
+      title: "Clima de Inversión",
+      indicators: [
+        {
+          id: "business",
+          title: "Facilidad para hacer negocios",
+          value: "#1 en Centroamérica",
+          description: "País más confiable para hacer negocios en Centroamérica según el Índice de Complejidad Corporativa (GCBI) 2025.",
+          source: "TMF Group, 2025",
+        },
+        {
+          id: "fdi",
+          title: "IED acumulada a la fecha",
+          value: `USD ${ACCUMULATED_FDI_USD_MILLIONS} millones`,
+          description: "Acumulado al I semestre 2026 · +67.4% interanual",
+          source: "Banco Central de Honduras (BCH), Balanza de Pagos",
+        },
+        {
+          id: "english",
+          title: "Dominio del inglés",
+          value: "#2 en Centroamérica",
+          description: "Más de 830 centros educativos bilingües con una matrícula promedio anual de 14 mil estudiantes.",
+          source: "EF English Proficiency Index 2025",
+        },
+      ],
     },
   },
   en: {
@@ -739,35 +741,32 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       advisoryDesc: "Learn about opportunities and investment projects to expand your operations in Honduras",
       ctaProject: "Submit My Project",
     },
-    graficosDashboard: {
-      eyebrow: "Smart Dashboard",
-      title: "Regional Comparison",
-      downloadBtn: "Download Full Report",
-      sources: "Sources: Central Bank of Honduras, GCBI Index 2025, IMF Projections.",
-      ied: {
-        label: "Report 2020-2025",
-        title: "Foreign Direct Investment (USD Millions)",
-        desc: "FDI at the end of 2024 was USD 993.9 million and at the end of the first half of 2025 it was USD 500.4 million, making this semester the largest recipient of foreign investment in recent years.",
-        value: "$500.4M",
-        insight: "The first half of 2025 reports a highly dynamic behavior in capital attraction.",
-        source: "Source: Balance of Payments Section, External Sector Department, BCH",
-      },
-      pib: {
-        label: "Projection 2024-2029",
-        title: "Projected GDP Growth",
-        desc: "In 2023 Honduras was the third economy with the highest growth in Central America and the fourth in the region. Projections indicate that growth will remain steady for 2024 and 2025, leading the region's countries, only behind Costa Rica.",
-        value: "3.85%",
-        insight: "Projections indicate that Honduras's economic dynamism will remain stable in the coming years.",
-        source: "Own elaboration with data from the Projections Report 2024-2025, Central Bank of Honduras; ECLAC, Preliminary Overview of the Economies of LAC 2023 (Dec. 2023).",
-      },
-      clima: {
-        label: "GCBI Index 2025",
-        title: "Ease of doing business",
-        desc: "Honduras is the most reliable country for doing business in Central America according to the Global Complexity Business Index (GCBI) 2025, published in the 12th annual report of TMF Group",
-        value: "60 Pts",
-        insight: "Reducing corporate complexity and simplifying procedures drives country confidence.",
-        source: "Own elaboration with data from TMF Group, 2025.",
-      },
+    investmentClimate: {
+      eyebrow: "Key indicators",
+      title: "Investment Climate",
+      indicators: [
+        {
+          id: "business",
+          title: "Ease of doing business",
+          value: "#1 in Central America",
+          description: "Most reliable country to do business in Central America according to the 2025 Global Business Complexity Index (GCBI).",
+          source: "TMF Group, 2025",
+        },
+        {
+          id: "fdi",
+          title: "Cumulative foreign direct investment",
+          value: `USD ${ACCUMULATED_FDI_USD_MILLIONS} million`,
+          description: "Cumulative to H1 2026 · +67.4% year-over-year",
+          source: "Central Bank of Honduras (BCH), Balance of Payments",
+        },
+        {
+          id: "english",
+          title: "English proficiency",
+          value: "#2 in Central America",
+          description: "Over 830 bilingual schools with an average annual enrollment of 14,000 students.",
+          source: "EF English Proficiency Index 2025",
+        },
+      ],
     },
   },
 };

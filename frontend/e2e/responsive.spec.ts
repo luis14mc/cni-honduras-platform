@@ -59,62 +59,44 @@ test.describe("responsive critical", () => {
   });
 });
 
-test.describe("mobile economic charts", () => {
-  test.use({ hasTouch: true });
-
-  for (const locale of ["es", "en"]) {
-    test(`all ${locale} dashboard axes render at 11 px and keep marks inside at 360 px`, async ({ page }) => {
-      await page.setViewportSize({ width: 360, height: 844 });
-      await page.goto(locale === "es" ? "/" : "/en");
-      const dashboard = page.locator("[data-economic-dashboard]");
-      const tabs = dashboard.locator("nav button");
-      for (const tab of await tabs.all()) {
-        await tab.tap();
-        await expect(tab).toHaveAttribute("aria-pressed", "true");
-        expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-        const chart = dashboard.locator("[data-compact-chart]");
-        await expect(chart.locator("svg")).toBeVisible();
-        const metrics = await chart.evaluate((container) => {
-          const frame = container.getBoundingClientRect();
-          const text = Array.from(container.querySelectorAll<SVGTextElement>("svg text"));
-          const marks = Array.from(container.querySelectorAll("svg text, svg rect, svg circle, svg polyline"));
-          return {
-            labels: text.length,
-            minimum: Math.min(...text.map((label) => {
-              const matrix = label.getScreenCTM()!;
-              return parseFloat(getComputedStyle(label).fontSize) * Math.hypot(matrix.a, matrix.b);
-            })),
-            clipped: marks.some((mark) => {
-              const bounds = mark.getBoundingClientRect();
-              return bounds.left < frame.left - 1 || bounds.right > frame.right + 1
-                || bounds.top < frame.top - 1 || bounds.bottom > frame.bottom + 1;
-            }),
-          };
-        });
-        expect(metrics.labels).toBeGreaterThan(0);
-        expect(metrics.minimum).toBeGreaterThanOrEqual(11);
-        expect(metrics.clipped).toBe(false);
-        await chart.getByRole("button").first().tap();
-        await expect(chart.getByRole("status")).not.toBeEmpty();
-        await dashboard.getByRole("heading", { level: 2 }).tap();
-        await expect(chart.getByRole("status")).toBeEmpty();
-      }
-    });
-  }
-
-  test("shows the full plot beneath each indicator in a 390 × 844 viewport", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    const dashboard = page.locator("[data-economic-dashboard]");
-    const nav = dashboard.locator("nav");
-    await nav.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-    for (const tab of await nav.getByRole("button").all()) {
-      await tab.tap();
-      await expect(tab).toHaveAttribute("aria-pressed", "true");
-      await expect(dashboard.locator("[data-compact-chart] svg")).toBeInViewport({ ratio: 1 });
+for (const { route, title, values, period } of [
+  {
+    route: "/", title: "Clima de Inversión",
+    values: ["#1 en Centroamérica", "USD 675.7 millones", "#2 en Centroamérica"],
+    period: "Acumulado al I semestre 2026 · +67.4% interanual",
+  },
+  {
+    route: "/en", title: "Investment Climate",
+    values: ["#1 in Central America", "USD 675.7 million", "#2 in Central America"],
+    period: "Cumulative to H1 2026 · +67.4% year-over-year",
+  },
+]) {
+  test(`Home investment climate at three widths (${route})`, async ({ page }) => {
+    await page.goto(route);
+    const section = page.getByRole("region", { name: title });
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText(title);
+    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(3);
+    const cards = section.getByRole("article");
+    for (const [index, value] of values.entries()) {
+      await expect(cards.nth(index).getByText(value, { exact: true })).toBeVisible();
+    }
+    await expect(cards.nth(1).getByText(period)).toBeVisible();
+    await expect(section.getByRole("button")).toHaveCount(0);
+    await expect(section.getByRole("link")).toHaveCount(0);
+    for (const [width, columns] of [[360, 1], [768, 1], [1280, 3]]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await cards.first().evaluate((card) => {
+        const grid = card.parentElement!;
+        return {
+          columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+          overflow: grid.scrollWidth - grid.clientWidth,
+        };
+      });
+      expect(layout.columns).toBe(columns);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
     }
   });
-});
+}
 
 test("does not display Material Symbol names when the font is blocked", async ({ page }) => {
   await page.route(/fonts\.gstatic\.com\/s\/materialsymbolsoutlined\//, (route) => route.abort());
