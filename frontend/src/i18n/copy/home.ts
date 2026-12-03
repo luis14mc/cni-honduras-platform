@@ -55,7 +55,7 @@ export type HomeCopy = {
     submit: string;
     fullForm: string;
   };
-  porque: { title: string; cta: string; cards: ReadonlyArray<{ title: string; text: string }> };
+  porque: { title: string; cta: string; cards: ReadonlyArray<{ title: string; value: string; label: string; text: string }> };
   graficos: {
     title: string;
     ied: { label: string; value: string; desc: string };
@@ -132,7 +132,6 @@ export type HomeCopy = {
     titleAccent: string;
     titleEnd: string;
     cta: string;
-    logoAlt: string;
     pillars: readonly [string, string, string, string, string, string, string];
   };
   investmentClimate: {
@@ -267,26 +266,38 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       cards: [
         {
           title: "Plataforma estratégica para acceder a mercados internacionales",
+          value: "41",
+          label: "mercados con acceso preferencial",
           text: "En el corazón de Centroamérica, con salida al Caribe y al Pacífico. Conecta con Norteamérica, Centroamérica, Europa y Asia, con acceso preferencial a **41 mercados** que suman más de **1,249 millones** de habitantes.",
         },
         {
           title: "Conectividad logística y portuaria para producir y exportar",
+          value: "6",
+          label: "puertos marítimos principales",
           text: "**7 corredores viales, 6 puertos marítimos principales, 4 aeropuertos internacionales y 1 nacional**, que conectan los centros productivos con mercados regionales e internacionales.",
         },
         {
           title: "Puerto Cortés: activo estratégico para el comercio regional",
+          value: "14 m",
+          label: "de profundidad en Puerto Cortés",
           text: "Principal puerto de Honduras: grúas Súper Post Panamax, **14 m** de profundidad, certificación de megapuerto y Aduana integrada con EE. UU. En **2025** fue el principal puerto de arribo de buques en Centroamérica.",
         },
         {
           title: "Estabilidad macroeconómica y resiliencia externa",
+          value: "3.8%",
+          label: "crecimiento del PIB real en 2025",
           text: "En 2025 el PIB real creció **3.8%**, las reservas internacionales alcanzaron **US$10,219.1 millones** y las remesas **US$12,212.0 millones** (**30.8% del PIB**), con inflación dentro del rango del Banco Central.",
         },
         {
           title: "Talento joven, competitivo y con dominio del inglés",
+          value: "+10 M",
+          label: "habitantes, talento joven y bilingüe",
           text: "Más de **10 millones** de habitantes y crecimiento poblacional de **1.5%** anual. Entre los principales países de América Latina en el **EF English Proficiency Index 2025**.",
         },
         {
           title: "Incentivos, facilitación y sectores con alto potencial",
+          value: "Zonas Libres",
+          label: "y regímenes de incentivo a la inversión",
           text: "Zonas Libres, Régimen de Importación Temporal, BPOs y fomento sectorial como turismo. Oportunidades en agroalimentos, manufactura, turismo, energía, infraestructura y logística.",
         },
       ],
@@ -432,15 +443,14 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       titleAccent: "invertir y crecer",
       titleEnd: "en Honduras",
       cta: "Conocer la CNI",
-      logoAlt: "Logo del Consejo Nacional de Inversiones",
       pillars: [
-        "Posicionamiento país",
         "Punto de contacto único",
         "Incidencia en el clima de inversión",
         "Acompañamiento integral",
         "Conexiones estratégicas",
         "Promoción de oferta exportable",
         "Respaldo gubernamental",
+        "Posicionamiento país",
       ],
     },
     investmentClimate: {
@@ -569,26 +579,38 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       cards: [
         {
           title: "Strategic platform to reach international markets",
+          value: "41",
+          label: "markets with preferential access",
           text: "In the heart of Central America, with access to the Caribbean and the Pacific. Connected to North America, Central America, Europe and Asia, with preferential access to **41 markets** totaling over **1.249 billion** people.",
         },
         {
           title: "Logistics and port connectivity to produce and export",
+          value: "6",
+          label: "main seaports",
           text: "**7 road corridors, 6 main seaports, 4 international airports and 1 national airport**, linking production hubs with regional and international markets.",
         },
         {
           title: "Puerto Cortés: a strategic asset for regional trade",
+          value: "14 m",
+          label: "depth at Puerto Cortés",
           text: "Honduras' main port: Super Post Panamax cranes, **14 m** depth, megaport certification and customs integrated with the U.S. In **2025** it was Central America's leading port for vessel arrivals.",
         },
         {
           title: "Macroeconomic stability and external resilience",
+          value: "3.8%",
+          label: "real GDP growth in 2025",
           text: "In 2025 real GDP grew **3.8%**, international reserves reached **US$10,219.1 million** and remittances **US$12,212.0 million** (**30.8% of GDP**), with inflation within the Central Bank's target range.",
         },
         {
           title: "Young, competitive, English-speaking talent",
+          value: "+10 M",
+          label: "people, young bilingual talent",
           text: "Over **10 million** people and **1.5%** annual population growth. Among Latin America's leading countries in the **EF English Proficiency Index 2025**.",
         },
         {
           title: "Incentives, facilitation and high-potential sectors",
+          value: "Free Zones",
+          label: "and investment incentive regimes",
           text: "Free Zones, Temporary Import Regime, BPOs and sector incentives such as tourism. Opportunities in agrifood, manufacturing, tourism, energy, infrastructure and logistics.",
         },
       ],
@@ -734,15 +756,14 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       titleAccent: "invest and grow",
       titleEnd: "in Honduras",
       cta: "About CNI",
-      logoAlt: "National Investment Council logo",
       pillars: [
-        "Country positioning",
         "Single point of contact",
         "Investment climate advocacy",
         "Comprehensive aftercare",
         "Strategic connections",
         "Export offer promotion",
         "Government backing",
+        "Country positioning",
       ],
     },
     investmentClimate: {
