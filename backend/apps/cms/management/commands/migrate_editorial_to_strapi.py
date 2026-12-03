@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.html import strip_tags
 
 from apps.cms.models import Document, News, Page, SiteBanner
-from apps.investment.models import InvestmentOpportunity, SuccessStory
+from apps.investment.models import SuccessStory
 from apps.media_library.models import MediaAsset
 
 
@@ -168,14 +168,6 @@ def source_payload(row, locale, upload):
             featured_image=media("featured_image") or upload(row.image), person_photo=media("person_photo"),
             content=[{"type": "paragraph", "children": [{"type": "text", "text": item}]} for item in paragraphs(text("content"))],
         )
-    elif isinstance(row, InvestmentOpportunity):
-        metrics = row.metrics.filter(is_public=True).order_by("order", "id")[:4]
-        data.update(
-            code=row.code, sector=row.sector.slug if row.sector else None, summary=text("summary"),
-            contact_cta=text("value_proposition"), featured_image=media("cover_image"),
-            public_metrics=[{"label": localized(metric, "label", locale), "value": localized(metric, "value", locale)}
-                            for metric in metrics if localized(metric, "label", locale) and localized(metric, "value", locale)],
-        )
     else:
         data.update(
             legacy_key=f"django-banner-{row.pk}", placement=row.placement, body=text("body"),
@@ -209,9 +201,10 @@ class Command(BaseCommand):
         failures = []
         missing_publications = []
         published_at = timezone.now()
+        # Investment opportunities are managed exclusively in Django.
         collections = (
             ("news", News), ("documents", Document), ("success-stories", SuccessStory),
-            ("investment-opportunities", InvestmentOpportunity), ("banners", SiteBanner), ("pages", Page),
+            ("banners", SiteBanner), ("pages", Page),
         )
         for collection, model in collections:
             source = model.all_objects.order_by("pk")

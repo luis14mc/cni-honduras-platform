@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.cms.management.commands.migrate_editorial_to_strapi import dynamic_paragraphs
 from apps.cms.models import SiteBanner
+from apps.investment.models import InvestmentOpportunity
 
 
 class EditorialMigrationTests(TestCase):
@@ -28,6 +29,34 @@ class EditorialMigrationTests(TestCase):
             title_es="Aviso",
             title_en="Notice",
         )
+
+    @patch("apps.cms.management.commands.migrate_editorial_to_strapi.StrapiClient")
+    def test_opportunities_are_never_reconciled_with_strapi(self, client_class):
+        self.banner.publish()
+        opportunity = InvestmentOpportunity.objects.create(
+            slug="oportunidad-django",
+            title_es="Oportunidad en Django",
+        )
+        opportunity.publish()
+
+        def find(collection, *args, **kwargs):
+            if collection == "investment-opportunities":
+                raise ValueError("GET investment-opportunities returned HTTP 404")
+            return {"documentId": "banner1"}
+
+        client = client_class.return_value
+        client.find.side_effect = find
+        for options in ({}, {"apply": True}, {"verify_published": True}):
+            with self.subTest(options=options):
+                client.reset_mock()
+                output = StringIO()
+
+                call_command("migrate_editorial_to_strapi", stdout=output, **options)
+
+                self.assertTrue(client.find.called)
+                self.assertEqual({call.args[0] for call in client.find.call_args_list}, {"banners"})
+                client.request.assert_not_called()
+                self.assertEqual(json.loads(output.getvalue())["errors"], [])
 
     @patch("apps.cms.management.commands.migrate_editorial_to_strapi.StrapiClient")
     def test_audit_does_not_write_and_distinguishes_missing_locales(self, client_class):
