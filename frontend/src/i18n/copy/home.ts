@@ -146,9 +146,9 @@ const CIFRAS_VALUES = [
   { value: "$1.24B", deltaEs: "+8.4%", deltaEn: "+8.4%" },
   { value: "3.8%", deltaEs: "Estable", deltaEn: "Stable" },
   { value: "142", deltaEs: "Total", deltaEn: "Total" },
-  { value: "~60%", deltaEs: "Limpia", deltaEn: "Clean" },
+  { value: "56.48%", deltaEs: "Limpia", deltaEn: "Clean" },
   { value: "$5.0B", deltaEs: "+5.1%", deltaEn: "+5.1%" },
-  { value: "4M+", deltaEs: "Activa", deltaEn: "Active" },
+  { value: "4.08M", deltaEs: "Activa", deltaEn: "Active" },
 ] as const;
 
 export const homeCopy: Record<Locale, HomeCopy> = {
@@ -303,9 +303,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       description: "Una instantánea del entorno macro y logístico que respalda decisiones de inversión.",
       stats: [
         { value: "112,777 km²", label: "Extensión Territorial", hint: "Ubicación estratégica en el corazón de América." },
-        { value: "58.6%", label: "Energía Renovable", hint: "Matriz diversificada con 10 fuentes energéticas." },
-        { value: "9.89M", label: "Habitantes", hint: "Fuerza laboral joven con promedio de 31 años." },
-        { value: "11 TLCs", label: "Tratados Comerciales", hint: "Acceso preferencial a más de 45 naciones." },
+        { value: "56.48%", label: "Energía Renovable", hint: "3,577.04 MW de capacidad instalada total (2025)." },
+        { value: "10.19M", label: "Habitantes", hint: "Población estimada 2026; 33.6% entre 19 y 35 años." },
+        { value: "11 TLCs", label: "Tratados Comerciales", hint: "Acceso preferencial a 41 mercados." },
       ],
       cards: [
         {
@@ -317,7 +317,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         {
           label: "Crecimiento PIB",
           delta: CIFRAS_VALUES[1].deltaEs,
-          hint: "Tasa promedio de expansión.",
+          hint: "Crecimiento real del PIB en 2025.",
           backText: "El desempeño macroeconómico es resiliente, impulsado por el consumo, las remesas y la recuperación de exportaciones agroindustriales.",
         },
         {
@@ -329,7 +329,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         {
           label: "Matriz renovable",
           delta: CIFRAS_VALUES[3].deltaEs,
-          hint: "Participación de fuentes limpias.",
+          hint: "Capacidad instalada renovable, 2025.",
           backText: "El país avanza en su transición energética, aprovechando su vasta red de recursos solares, eólicos e hidroeléctricos.",
         },
         {
@@ -341,12 +341,12 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         {
           label: "Fuerza laboral joven",
           delta: CIFRAS_VALUES[5].deltaEs,
-          hint: "Población económicamente activa.",
+          hint: "Fuerza de trabajo (53.59% de la PET).",
           backText: "La juventud hondureña provee un bono demográfico clave, cada vez más orientada hacia carreras STEM y bilingüismo.",
         },
       ],
       extra: [
-        { value: "~10.5 M", label: "Habitantes y mercado interno en crecimiento" },
+        { value: "10.19 M", label: "Habitantes y mercado interno en crecimiento" },
         { value: "CAFTA-DR", label: "Acceso preferencial a EE. UU. y la región" },
         { value: "2 costas", label: "Atlántico y Pacífico para logística y exportación" },
         { value: "LPPI + ZOLI", label: "Marco legal e incentivos para inversión y zonas libres" },
@@ -612,9 +612,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       description: "A snapshot of the macro and logistics environment that supports investment decisions.",
       stats: [
         { value: "112,777 km²", label: "Territorial extension", hint: "Strategic location at the heart of the Americas." },
-        { value: "58.6%", label: "Renewable energy", hint: "Diversified matrix with 10 energy sources." },
-        { value: "9.89M", label: "Population", hint: "Young workforce with an average age of 31." },
-        { value: "11 FTAs", label: "Trade treaties", hint: "Preferential access to 45+ nations." },
+        { value: "56.48%", label: "Renewable energy", hint: "3,577.04 MW total installed capacity (2025)." },
+        { value: "10.19M", label: "Population", hint: "2026 estimate; 33.6% aged 19–35." },
+        { value: "11 FTAs", label: "Trade treaties", hint: "Preferential access to 41 markets." },
       ],
       cards: [
         {
@@ -626,7 +626,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         {
           label: "GDP growth",
           delta: CIFRAS_VALUES[1].deltaEn,
-          hint: "Average gross domestic product expansion rate.",
+          hint: "Real GDP growth in 2025.",
           backText: "Macroeconomic performance is resilient, driven by consumption, remittances, and the recovery of agribusiness exports.",
         },
         {
@@ -638,7 +638,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         {
           label: "Renewable matrix",
           delta: CIFRAS_VALUES[3].deltaEn,
-          hint: "Share of renewable sources in the power mix.",
+          hint: "Renewable installed capacity, 2025.",
           backText: "The country is advancing its energy transition, leveraging its vast network of solar, wind, and hydroelectric resources.",
         },
         {
@@ -650,12 +650,12 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         {
           label: "Young workforce",
           delta: CIFRAS_VALUES[5].deltaEn,
-          hint: "Economically active population.",
+          hint: "Labor force (53.59% of working-age population).",
           backText: "Honduran youth provide a key demographic dividend, increasingly oriented toward STEM careers and bilingualism.",
         },
       ],
       extra: [
-        { value: "~10.5 M", label: "Population and a growing domestic market" },
+        { value: "10.19 M", label: "Population and a growing domestic market" },
         { value: "CAFTA-DR", label: "Preferential access to the U.S. and the region" },
         { value: "Two coasts", label: "Atlantic and Pacific for logistics and exports" },
         { value: "LPPI + ZOLI", label: "Legal framework and incentives for investment & free zones" },
