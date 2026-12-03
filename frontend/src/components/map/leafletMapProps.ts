@@ -18,6 +18,7 @@ import { InfrastructureTooltipCopy, RegionTooltipCopy } from "./mapLeafletVisual
 export type LeafletMapProps = {
   data: DepartmentFeatureCollection;
   mode?: MapMode;
+  intensity?: boolean;
   locale?: "es" | "en";
   summaries: Map<string, MapDepartmentSummary>;
   activeSector: string;

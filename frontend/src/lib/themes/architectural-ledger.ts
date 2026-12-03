@@ -113,46 +113,16 @@ export const ledgerChartStops = {
   },
 } as const;
 
-export function ledgerChartPalette(locale: "es" | "en") {
-  const c = ledgerChartStops;
-  const d = c.onDark;
-  return {
-    ied: {
-      labels: ["2020", "2021", "2022", "2023", "2024", "2025"],
-      datasets: [
-        {
-          label: "Total",
-          data: [418.6, 738.7, 822.6, 1076, 993.9],
-          color: d.sea,
-          backgroundColor: "rgba(41, 171, 133, 0.92)",
-        },
-        {
-          label: locale === "es" ? "I Semestre" : "1st Semester",
-          data: [289.6, 366.8, 459.9, 492.5, 470.1, 500.4],
-          color: d.sky,
-          backgroundColor: "rgba(0, 173, 238, 0.88)",
-        },
-      ],
-    },
-    pib: {
-      labels: ["2024", "2025", "2026", "2027", "2028", "2029"],
-      datasets: [
-        { label: "Honduras", data: [3.6, 3.5, 3.7, 3.8, 3.85, 3.85], color: d.lime },
-        { label: "Costa Rica", data: [4.0, 3.5, 3.5, 3.5, 3.49, 3.45], color: d.sea },
-        { label: "El Salvador", data: [3.0, 3.0, 2.8, 2.8, 2.8, 2.8], color: d.sky },
-        { label: "Guatemala", data: [3.41, 3.6, 3.7, 3.75, 3.75, 3.75], color: d.mist },
-      ],
-    },
-    clima: {
-      labels: ["2022", "2023", "2024"],
-      datasets: [
-        { label: "Panamá", data: [35, 27, 39], color: d.light, backgroundColor: "rgba(232, 245, 255, 0.88)" },
-        { label: "Guatemala", data: [36, 37, 44], color: d.mid, backgroundColor: "rgba(53, 169, 99, 0.88)" },
-        { label: "El Salvador", data: [44, 44, 50], color: d.mist, backgroundColor: "rgba(182, 194, 211, 0.92)" },
-        { label: "Costa Rica", data: [45, 45, 51], color: d.sea, backgroundColor: "rgba(41, 171, 133, 0.88)" },
-        { label: "Nicaragua", data: [18, 26, 53], color: d.sky, backgroundColor: "rgba(0, 173, 238, 0.88)" },
-        { label: "Honduras", data: [47, 47, 60], color: d.lime, backgroundColor: "rgba(141, 192, 70, 0.92)" },
-      ],
-    },
-  };
-}
+const d = ledgerChartStops.onDark;
+
+export const gcbiChart = {
+  labels: ["2024", "2025", "2026"],
+  datasets: [
+    { label: "Panamá", data: [39, 42, 42], color: d.light, backgroundColor: "rgba(232, 245, 255, 0.88)" },
+    { label: "Guatemala", data: [44, 45, 46], color: d.mid, backgroundColor: "rgba(53, 169, 99, 0.88)" },
+    { label: "El Salvador", data: [50, 46, 43], color: d.mist, backgroundColor: "rgba(182, 194, 211, 0.92)" },
+    { label: "Costa Rica", data: [51, 58, 63], color: d.sea, backgroundColor: "rgba(41, 171, 133, 0.88)" },
+    { label: "Nicaragua", data: [53, 50, 52], color: d.sky, backgroundColor: "rgba(0, 173, 238, 0.88)" },
+    { label: "Honduras", data: [60, 66, 65], color: d.lime, backgroundColor: "rgba(141, 192, 70, 0.92)" },
+  ],
+};

@@ -101,8 +101,8 @@ const SECTORES_INDEX: Record<Locale, SectoresIndexCopy> = {
       { value: "$993.9M", label: "IED recibida (2024)", hint: "Balanza de pagos · BCH" },
       { value: "78.6%", label: "Movimiento portuario", hint: "Puerto Cortés · ENP" },
       { value: "11", label: "Tratados de Libre Comercio", hint: "Acceso a 45+ naciones" },
-      { value: "58.6%", label: "Matriz energética limpia", hint: "Solar, eólica e hidro" },
-      { value: "+9.89M", label: "Habitantes · bono demográfico", hint: "Edad promedio 31 años" },
+      { value: "56.48%", label: "Matriz energética limpia", hint: "Solar, eólica e hidro" },
+      { value: "+10.19M", label: "Habitantes · bono demográfico", hint: "33.6% entre 19 y 35 años" },
     ],
     ctaTitle: "¿Listo para activar su tesis de inversión en Honduras?",
     ctaBody:
@@ -156,8 +156,8 @@ const SECTORES_INDEX: Record<Locale, SectoresIndexCopy> = {
       { value: "$993.9M", label: "FDI received (2024)", hint: "Balance of payments · BCH" },
       { value: "78.6%", label: "Port throughput", hint: "Puerto Cortés · ENP" },
       { value: "11", label: "Free Trade Agreements", hint: "Access to 45+ nations" },
-      { value: "58.6%", label: "Clean energy matrix", hint: "Solar, wind and hydro" },
-      { value: "+9.89M", label: "Inhabitants · demographic dividend", hint: "Average age 31 years" },
+      { value: "56.48%", label: "Clean energy matrix", hint: "Solar, wind and hydro" },
+      { value: "+10.19M", label: "Inhabitants · demographic dividend", hint: "33.6% aged 19–35" },
     ],
     ctaTitle: "Ready to activate your investment thesis in Honduras?",
     ctaBody:

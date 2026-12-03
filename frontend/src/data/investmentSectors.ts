@@ -95,7 +95,7 @@ const esSectores: ReadonlyArray<SectorCopy> = [
   {
     slug: "energia",
     name: SECTOR_DISPLAY_NAMES.es.energia,
-    short: "Matriz 60% limpia. Proyectos solares, eólicos e hidroeléctricos.",
+    short: "Matriz 56.48% limpia. Proyectos solares, eólicos e hidroeléctricos.",
     fullText:
       "Transición acelerada hacia energías 100% renovables, con apertura en producción solar, eólica e hidrógeno verde, y demanda eléctrica creciente al 3.5–4% anual.",
     highlights: ["Solar y eólico", "Hidroeléctricas", "Hidrógeno verde", "Hub regional de red"],
@@ -158,7 +158,7 @@ const enSectores: ReadonlyArray<SectorCopy> = [
   {
     slug: "energia",
     name: SECTOR_DISPLAY_NAMES.en.energia,
-    short: "~60% clean matrix. Solar, wind, and hydro projects.",
+    short: "56.48% clean matrix. Solar, wind, and hydro projects.",
     fullText:
       "Accelerated transition toward 100% renewable generation, with openings in solar, wind, and green hydrogen, and power demand growing ~3.5–4% annually.",
     highlights: ["Solar & wind", "Hydro", "Green hydrogen", "Regional grid hub"],

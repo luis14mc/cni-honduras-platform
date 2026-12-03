@@ -23,7 +23,7 @@ export function InterestLinkIcon({ id, className }: Props) {
       width={128}
       height={128}
       className={className ?? "h-20 w-20 object-contain sm:h-24 sm:w-24 lg:h-28 lg:w-28"}
-      sizes="(max-width: 640px) 80px, (max-width: 1024px) 96px, 112px"
+      sizes="(min-width: 1280px) 192px, (min-width: 1024px) 176px, (min-width: 640px) 128px, 112px"
     />
   );
 }

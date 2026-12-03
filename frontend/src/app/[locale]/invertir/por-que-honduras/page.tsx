@@ -247,14 +247,14 @@ export default async function PorQueHondurasPage({ params }: { params: Promise<{
 
         <div className={cn(layout.container, "relative z-10 max-w-5xl")}>
           <header className="text-center md:text-left">
-            <p className={t.eyebrowOnDark}>GCBI Index 2025 · TMF Group</p>
+            <p className={t.eyebrowOnDark}>GCBI 2026 · TMF Group</p>
             <h2 className={cn("mt-3", t.h2OnDark)}>{c.businessEaseTitle}</h2>
-            <p className={cn("mt-4 text-white/75", t.bodySm)}>{c.businessEaseDescription}</p>
           </header>
 
           <div className="mt-6">
             <GcbiBusinessEaseChart locale={locale} />
           </div>
+          <p className={cn("mt-4 text-white/75", t.bodySm)}>{c.businessEaseDescription}</p>
 
           <p className={cn("mt-4 text-center md:text-left", t.captionOnDark)}>
             {c.businessEaseSource}

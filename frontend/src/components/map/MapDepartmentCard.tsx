@@ -3,18 +3,19 @@
 import { ArrowUpRight, X } from "lucide-react";
 import Image from "next/image";
 import { formatUsdPortfolioTotal, formatUsdShort } from "@/src/lib/formatUsdShort";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "@/src/i18n/config";
 import { SectorIcon } from "@/src/components/cni/SectorIcon";
+import { departmentArea, departmentCorridors } from "./mapDepartmentIndicators";
 import { sectorPalette } from "@/src/lib/sectorVisuals";
 import {
-  formatMapJobs, type DepartmentProperties, type InfrastructureFeature,
+  formatMapJobs, type DepartmentProperties, type GeoJSONGeometry, type InfrastructureFeature, type RoadCorridorFeatureCollection,
   type MapDepartmentSummary, type MapInvestmentProject,
 } from "@/src/lib/types/investment-map";
 
 export type MapMode = "statistics" | "projects" | "infrastructure";
 
-export function MapDepartmentCard({ locale, mode, department, summary, onClose, onProposals, infrastructure }: {
+export function MapDepartmentCard({ locale, mode, department, summary, onClose, onProposals, infrastructure, geometry, roads }: {
   locale: Locale;
   mode: MapMode;
   department: DepartmentProperties;
@@ -22,13 +23,22 @@ export function MapDepartmentCard({ locale, mode, department, summary, onClose, 
   onClose: () => void;
   onProposals: () => void;
   infrastructure: InfrastructureFeature[];
+  geometry?: GeoJSONGeometry | null;
+  roads: RoadCorridorFeatureCollection | null;
 }) {
   const es = locale === "es";
   const number = new Intl.NumberFormat(locale);
+  const area = useMemo(() => mode === "statistics" ? departmentArea(geometry) : null, [mode, geometry]);
+  const corridors = useMemo(
+    () => mode === "infrastructure" ? departmentCorridors(roads, geometry) : null,
+    [mode, roads, geometry],
+  );
   const rows = mode === "infrastructure" ? [
     [es ? "Puertos" : "Ports", infrastructure.filter((f) => f.properties.infrastructure_type === "port").length],
     [es ? "Aeropuertos" : "Airports", infrastructure.filter((f) => f.properties.infrastructure_type === "airport").length],
+    [es ? "Corredores" : "Corridors", corridors],
   ] : [
+    ...(area !== null ? [[es ? "Área aproximada" : "Approximate area", `${number.format(Math.round(area))} km²`]] : []),
     [es ? "Proyectos" : "Projects", summary?.projects_count],
     [es ? "Oportunidades" : "Opportunities", summary?.opportunities_count],
     [es ? "Inversión total" : "Total investment", formatUsdPortfolioTotal(locale, Number(summary?.total_investment))],

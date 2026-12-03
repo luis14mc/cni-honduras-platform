@@ -14,6 +14,30 @@
         "id": "invertir-sectores",
         "label": { "es": "Sectores de Inversión", "en": "Investment Sectors" },
         "path": { "es": "/invertir/sectores", "en": "/en/invest/sectors" }
+      },
+      {
+        "id": "invertir-pdi",
+        "label": { "es": "PDI", "en": "PDI" },
+        "path": { "es": "https://pdihonduras.gob.hn", "en": "https://pdihonduras.gob.hn" },
+        "external": true
+      }
+    ]
+  },
+  {
+    "id": "vivir",
+    "label": { "es": "Vivir en Honduras", "en": "Live in Honduras" },
+    "path": { "es": "/vivir", "en": "/en/live" },
+    "hideDropdownOverview": true,
+    "children": [
+      {
+        "id": "vivir-inicio",
+        "label": { "es": "Vivir en Honduras", "en": "Living in Honduras" },
+        "path": { "es": "/vivir", "en": "/en/live" }
+      },
+      {
+        "id": "vivir-casos",
+        "label": { "es": "Casos de Éxito", "en": "Success Stories" },
+        "path": { "es": "/portafolio/casos", "en": "/en/portfolio/success-stories" }
       }
     ]
   },
@@ -21,22 +45,17 @@
     "id": "crecer",
     "label": { "es": "Crecer en Honduras", "en": "Grow in Honduras" },
     "path": { "es": "/crecer", "en": "/en/grow" },
+    "hideDropdownOverview": true,
     "children": [
-{
-      "id": "crecer-portafolio",
-      "label": { "es": "Portafolio de Inversiones", "en": "Investment Portfolio" },
-      "path": { "es": "/portafolio", "en": "/en/portfolio" }
-    },
       {
-        "id": "crecer-casos",
-        "label": { "es": "Casos de Éxito", "en": "Success Stories" },
-        "path": { "es": "/portafolio/casos", "en": "/en/portfolio/success-stories" }
+        "id": "crecer-inicio",
+        "label": { "es": "Crecer en Honduras", "en": "Grow in Honduras" },
+        "path": { "es": "/crecer", "en": "/en/grow" }
       },
       {
-        "id": "crecer-pdi",
-        "label": { "es": "Portal Digital de Inversiones", "en": "Digital Investment Portal" },
-        "path": { "es": "https://pdihonduras.gob.hn", "en": "https://pdihonduras.gob.hn" },
-        "external": true
+        "id": "crecer-portafolio",
+        "label": { "es": "Portafolio de Inversiones", "en": "Investment Portfolio" },
+        "path": { "es": "/portafolio", "en": "/en/portfolio" }
       }
     ]
   },
@@ -44,11 +63,6 @@
     "id": "mapa",
     "label": { "es": "Mapa de Inversión", "en": "Investment Map" },
     "path": { "es": "/portafolio/mapa", "en": "/en/portfolio/map" }
-  },
-  {
-    "id": "vivir",
-    "label": { "es": "Vivir en Honduras", "en": "Live in Honduras" },
-    "path": { "es": "/vivir", "en": "/en/live" }
   },
   {
     "id": "cni",

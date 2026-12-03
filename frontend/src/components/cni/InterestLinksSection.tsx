@@ -76,7 +76,7 @@ export function InterestLinksSection({ locale, links = [], status = "ok" }: Prop
                     className="al-interest-link group flex items-center gap-5 rounded-xl px-1 py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29AB85] sm:gap-6 lg:flex-col lg:items-center lg:gap-5 lg:px-0 lg:py-2 lg:text-center"
                     style={{ "--interest-accent": item.accent } as CSSProperties}
                   >
-                    <span className="relative flex h-24 w-24 shrink-0 items-center justify-center transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28 lg:h-36 lg:w-36 xl:h-40 xl:w-40">
+                    <span className="relative flex h-28 w-28 max-w-full shrink-0 items-center justify-center transition-transform duration-300 group-hover:scale-105 sm:h-32 sm:w-32 lg:h-44 lg:w-44 xl:h-48 xl:w-48">
                       <InterestLinkIcon id={item.id} className="h-full w-full object-contain" />
                     </span>
 
