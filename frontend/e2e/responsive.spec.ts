@@ -132,14 +132,14 @@ test("highlights the most specific navigation group on desktop and mobile", asyn
   }
 });
 
-for (const { route, heading, cta, href, highlights } of [
+for (const { route, heading, cta, href, lastValue, highlights } of [
   {
     route: "/", heading: "Razones para invertir en Honduras", cta: "Conoce más",
-    href: "/invertir/por-que-honduras", highlights: ["41 mercados", "1,249 millones"],
+    href: "/invertir/por-que-honduras", lastValue: "Zonas Libres", highlights: ["41 mercados", "1,249 millones"],
   },
   {
     route: "/en", heading: "Reasons to invest in Honduras", cta: "Learn more",
-    href: "/en/invest/why-honduras", highlights: ["41 markets", "1.249 billion"],
+    href: "/en/invest/why-honduras", lastValue: "Free Zones", highlights: ["41 markets", "1.249 billion"],
   },
 ]) {
   test(`Home investment reasons at three widths (${route})`, async ({ page }) => {
@@ -147,65 +147,59 @@ for (const { route, heading, cta, href, highlights } of [
     const section = page.getByRole("region", { name: heading });
     await expect(section.getByRole("heading", { level: 2 })).toHaveText(heading);
     await expect(section.getByRole("heading", { level: 3 })).toHaveCount(6);
-    await expect(section.locator("li").first().locator("strong")).toHaveText(highlights);
+    await expect(section.locator("li p:first-of-type")).toHaveText(["41", "6", "14 m", "3.8%", "+10 M", lastValue]);
+    await expect(section.locator("li strong")).toHaveCount(0);
     await expect(section.getByRole("link", { name: cta })).toHaveAttribute("href", href);
 
     const grid = section.locator("ol");
-    for (const [width, columns] of [[360, 1], [768, 2], [1280, 3]]) {
+    for (const [width, columns] of [[360, 1], [768, 2], [1440, 3]]) {
       await page.setViewportSize({ width, height: 900 });
       const layout = await grid.evaluate((element) => ({
         columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
         cardHeights: Array.from(element.children, (card) => card.getBoundingClientRect().height),
+        titleLines: Array.from(element.querySelectorAll("h3"), title => title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight)),
+        labelLines: Array.from(element.querySelectorAll("li p:nth-of-type(2)"), label => label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight)),
         overflow: element.scrollWidth - element.clientWidth,
       }));
       expect(layout.columns).toBe(columns);
       expect(Math.max(...layout.cardHeights) - Math.min(...layout.cardHeights)).toBeLessThan(1);
+      expect(Math.max(...layout.titleLines)).toBeLessThanOrEqual(2.01);
+      expect(Math.max(...layout.labelLines)).toBeLessThanOrEqual(1.01);
       expect(layout.overflow).toBeLessThanOrEqual(1);
     }
+
+    await section.getByRole("link", { name: cta }).click();
+    const detail = page.getByRole("region", { name: heading });
+    await expect(detail.getByRole("heading", { level: 3 })).toHaveCount(6);
+    await expect(detail.locator("div > p").first().locator("strong")).toHaveText(highlights);
   });
 }
 
-test("strategic partnership keeps the seven pillars readable at each breakpoint", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("strategic partnership shows the seven official icons in order", async ({ page }) => {
   await page.goto("/");
   const section = page.getByRole("region", { name: "CNI tu socio estratégico para invertir y crecer en Honduras" });
-  const list = section.getByRole("list");
-  await expect(list.getByRole("listitem")).toHaveText([
-    "Posicionamiento país", "Punto de contacto único", "Incidencia en el clima de inversión",
-    "Acompañamiento integral", "Conexiones estratégicas", "Promoción de oferta exportable", "Respaldo gubernamental",
+  const items = section.getByRole("listitem");
+  await expect(items.locator("span:last-child")).toHaveText([
+    "Punto de contacto único", "Incidencia en el clima de inversión", "Acompañamiento integral",
+    "Conexiones estratégicas", "Promoción de oferta exportable", "Respaldo gubernamental", "Posicionamiento país",
   ]);
   await expect(section.getByRole("link", { name: "Conocer la CNI" })).toHaveAttribute("href", "/cni");
 
-  for (const [width, columns] of [[360, 1], [768, 2], [1024, 0], [1440, 0]]) {
+  for (const [width, size] of [[360, 48], [768, 48], [1440, 56]]) {
     await page.setViewportSize({ width, height: 900 });
-    const ring = section.locator(".cni-partnership-ring");
-    if (columns) {
-      await expect(ring).toBeHidden();
-      expect(await list.evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length)).toBe(columns);
-    } else {
-      await expect(ring).toBeVisible();
-      await expect(ring).toHaveAttribute("aria-hidden", "true");
-      await expect(ring.locator("circle")).toHaveCSS("animation-name", "none");
-    }
-    const labels = await list.locator(".cni-partnership-label").evaluateAll((nodes) => nodes.map((node) => {
-      const { left, right, top, bottom } = node.getBoundingClientRect();
-      return { left, right, top, bottom };
-    }));
-    for (const [index, label] of labels.entries()) {
-      expect(label.left).toBeGreaterThanOrEqual(0);
-      expect(label.right).toBeLessThanOrEqual(width);
-      expect(labels.slice(index + 1).some((other) =>
-        label.left < other.right && label.right > other.left && label.top < other.bottom && label.bottom > other.top,
-      )).toBe(false);
-    }
+    const first = items.first();
+    await expect(first.locator("img")).toHaveCSS("width", `${size}px`);
+    await expect(first.locator("img")).toHaveAttribute("alt", "");
+    await expect(items.locator("img")).toHaveCount(7);
+    const list = section.getByRole("list");
+    expect(await list.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   }
+  await items.first().focus();
+  await expect(items.first().locator("span:last-child")).toHaveCSS("color", "rgb(22, 116, 79)");
 
-  const firstPillar = list.getByRole("listitem").first();
-  await firstPillar.focus();
-  await expect(firstPillar.locator(".cni-partnership-icon")).toHaveCSS("background-color", "rgb(53, 169, 99)");
   await page.goto("/en");
   const english = page.getByRole("region", { name: "CNI your strategic partner to invest and grow in Honduras" });
-  await expect(english.getByRole("listitem").last()).toHaveText("Government backing");
+  await expect(english.getByRole("listitem").last()).toContainText("Country positioning");
   await expect(english.getByRole("link", { name: "About CNI" })).toHaveAttribute("href", "/en/cni");
 });
 
