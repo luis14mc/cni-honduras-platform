@@ -40,7 +40,7 @@ function AlliesRow({ allies, reverse = false, label }: {
   label: string;
 }) {
   return (
-    <div className="al-allies-track" tabIndex={0} role="group" aria-label={label}>
+    <div className="al-allies-track" data-level={reverse ? 2 : 1} tabIndex={0} role="group" aria-label={label}>
       {[false, true].map((duplicate) => (
         <ul
           key={duplicate ? "repeat" : "original"}

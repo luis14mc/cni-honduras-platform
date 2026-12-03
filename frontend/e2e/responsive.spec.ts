@@ -215,7 +215,7 @@ test("strategic allies use two tracks and an accessible reduced-motion grid", as
   await expect(rows).toHaveCount(2);
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const row of await rows.all()) {
+    for (const [level, row] of (await rows.all()).entries()) {
       const original = row.locator("ul").first();
       await expect(original).toHaveCSS("display", "grid");
       await expect(original.getByRole("img")).toHaveCount(15);
@@ -223,9 +223,18 @@ test("strategic allies use two tracks and an accessible reduced-motion grid", as
       const maxHeight = await original.locator(".al-allies-logo").evaluateAll((nodes) =>
         Math.max(...nodes.map((node) => node.getBoundingClientRect().height)),
       );
-      expect(maxHeight).toBeLessThanOrEqual(width === 360 ? 48 : 64);
+      const heightLimit = (width >= 1024 ? [64, 48] : [48, 36])[level];
+      expect(maxHeight).toBeLessThanOrEqual(heightLimit);
+      await expect(original.locator(".al-allies-logo").first()).toHaveCSS("opacity", level === 0 ? "0.9" : "0.75");
     }
   }
+
+  const gaps = await rows.locator("ul:not([aria-hidden])").evaluateAll((nodes) =>
+    nodes.map((node) => parseFloat(getComputedStyle(node).columnGap)),
+  );
+  expect(gaps[0]).toBeGreaterThan(gaps[1]);
+  await rows.last().locator(".al-allies-item").first().hover();
+  await expect(rows.last().locator(".al-allies-logo").first()).toHaveCSS("opacity", "1");
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(rows.first().locator("ul").first()).toHaveCSS("animation-name", "marquee");
