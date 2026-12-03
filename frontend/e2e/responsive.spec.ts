@@ -159,3 +159,78 @@ for (const { route, heading, cta, href, highlights } of [
     }
   });
 }
+
+test("strategic partnership keeps the seven pillars readable at each breakpoint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "CNI tu socio estratégico para invertir y crecer en Honduras" });
+  const list = section.getByRole("list");
+  await expect(list.getByRole("listitem")).toHaveText([
+    "Posicionamiento país", "Punto de contacto único", "Incidencia en el clima de inversión",
+    "Acompañamiento integral", "Conexiones estratégicas", "Promoción de oferta exportable", "Respaldo gubernamental",
+  ]);
+  await expect(section.getByRole("link", { name: "Conocer la CNI" })).toHaveAttribute("href", "/cni");
+
+  for (const [width, columns] of [[360, 1], [768, 2], [1024, 0], [1440, 0]]) {
+    await page.setViewportSize({ width, height: 900 });
+    const ring = section.locator(".cni-partnership-ring");
+    if (columns) {
+      await expect(ring).toBeHidden();
+      expect(await list.evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length)).toBe(columns);
+    } else {
+      await expect(ring).toBeVisible();
+      await expect(ring).toHaveAttribute("aria-hidden", "true");
+      await expect(ring.locator("circle")).toHaveCSS("animation-name", "none");
+    }
+    const labels = await list.locator(".cni-partnership-label").evaluateAll((nodes) => nodes.map((node) => {
+      const { left, right, top, bottom } = node.getBoundingClientRect();
+      return { left, right, top, bottom };
+    }));
+    for (const [index, label] of labels.entries()) {
+      expect(label.left).toBeGreaterThanOrEqual(0);
+      expect(label.right).toBeLessThanOrEqual(width);
+      expect(labels.slice(index + 1).some((other) =>
+        label.left < other.right && label.right > other.left && label.top < other.bottom && label.bottom > other.top,
+      )).toBe(false);
+    }
+  }
+
+  const firstPillar = list.getByRole("listitem").first();
+  await firstPillar.focus();
+  await expect(firstPillar.locator(".cni-partnership-icon")).toHaveCSS("background-color", "rgb(53, 169, 99)");
+  await page.goto("/en");
+  const english = page.getByRole("region", { name: "CNI your strategic partner to invest and grow in Honduras" });
+  await expect(english.getByRole("listitem").last()).toHaveText("Government backing");
+  await expect(english.getByRole("link", { name: "About CNI" })).toHaveAttribute("href", "/en/cni");
+});
+
+test("strategic allies use two tracks and an accessible reduced-motion grid", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Nuestros Aliados Estratégicos" });
+  await expect(section).toHaveCSS("background-color", "rgb(37, 42, 88)");
+  await expect(section).toHaveCSS("background-image", "none");
+  await expect(section.locator(".al-allies-heading-rule")).toHaveCSS("background-color", "rgb(53, 169, 99)");
+  const rows = section.locator(".al-allies-track");
+  await expect(rows).toHaveCount(2);
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const row of await rows.all()) {
+      const original = row.locator("ul").first();
+      await expect(original).toHaveCSS("display", "grid");
+      await expect(original.getByRole("img")).toHaveCount(15);
+      await expect(row.locator('ul[aria-hidden="true"]')).toBeHidden();
+      const maxHeight = await original.locator(".al-allies-logo").evaluateAll((nodes) =>
+        Math.max(...nodes.map((node) => node.getBoundingClientRect().height)),
+      );
+      expect(maxHeight).toBeLessThanOrEqual(width === 360 ? 48 : 64);
+    }
+  }
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(rows.first().locator("ul").first()).toHaveCSS("animation-name", "marquee");
+  await expect(rows.last().locator("ul").first()).toHaveCSS("animation-name", "marquee-reverse");
+  await rows.first().focus();
+  await expect(rows.first().locator("ul").first()).toHaveCSS("animation-play-state", "paused");
+  await expect(rows.first().locator('ul[aria-hidden="true"] img').first()).toHaveAttribute("alt", "");
+});

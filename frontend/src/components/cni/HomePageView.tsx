@@ -26,7 +26,6 @@ export function HomePageView(props: HomePageProps) {
     shell,
     sectorsStatus,
     sectorsData,
-    partnerBenefits,
     featuredStoriesStatus,
     testimonialsCopy,
     countryLabel,
@@ -80,7 +79,7 @@ export function HomePageView(props: HomePageProps) {
       <HomeStrategicSectors locale={locale} sectorsStatus={sectorsStatus} L={L} sectorsData={sectorsData} />
 
       {/* 8.5. Socio Estratégico */}
-      <HomePartnershipBenefits locale={locale} L={L} partnerBenefits={partnerBenefits} />
+      <HomePartnershipBenefits copy={hc.partnership} href={L("/cni")} />
 
       {/* 9. Two-Level Partners Carousel */}
       <HomeStrategicAllies locale={locale} />

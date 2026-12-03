@@ -131,6 +131,14 @@ export type HomeCopy = {
     advisoryDesc: string;
     ctaProject: string;
   };
+  partnership: {
+    titleStart: string;
+    titleAccent: string;
+    titleEnd: string;
+    cta: string;
+    logoAlt: string;
+    pillars: readonly [string, string, string, string, string, string, string];
+  };
   investmentClimate: {
     eyebrow: string;
     title: string;
@@ -434,6 +442,22 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       advisoryTitle: "Asesoría Técnica",
       advisoryDesc: "Conoce las oportunidades y proyectos de inversión para expandir tus operaciones en Honduras",
       ctaProject: "Postular Mi Proyecto",
+    },
+    partnership: {
+      titleStart: "CNI tu socio estratégico para",
+      titleAccent: "invertir y crecer",
+      titleEnd: "en Honduras",
+      cta: "Conocer la CNI",
+      logoAlt: "Logo del Consejo Nacional de Inversiones",
+      pillars: [
+        "Posicionamiento país",
+        "Punto de contacto único",
+        "Incidencia en el clima de inversión",
+        "Acompañamiento integral",
+        "Conexiones estratégicas",
+        "Promoción de oferta exportable",
+        "Respaldo gubernamental",
+      ],
     },
     investmentClimate: {
       eyebrow: "Indicadores clave",
@@ -740,6 +764,22 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       advisoryTitle: "Technical Advisory",
       advisoryDesc: "Learn about opportunities and investment projects to expand your operations in Honduras",
       ctaProject: "Submit My Project",
+    },
+    partnership: {
+      titleStart: "CNI your strategic partner to",
+      titleAccent: "invest and grow",
+      titleEnd: "in Honduras",
+      cta: "About CNI",
+      logoAlt: "National Investment Council logo",
+      pillars: [
+        "Country positioning",
+        "Single point of contact",
+        "Investment climate advocacy",
+        "Comprehensive aftercare",
+        "Strategic connections",
+        "Export offer promotion",
+        "Government backing",
+      ],
     },
     investmentClimate: {
       eyebrow: "Key indicators",

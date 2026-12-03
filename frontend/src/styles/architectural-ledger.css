@@ -230,105 +230,82 @@
   scroll-margin-top: var(--cni-header-height);
 }
 
-/* Carrusel de aliados — fondo oscuro suave + logos destacados */
-.theme-architectural-ledger .al-allies-carousel {
-  background: linear-gradient(165deg, #1a1f3d 0%, #222847 48%, #252a58 100%) !important;
-}
+/* Aliados estratégicos */
+.al-allies-section { background: var(--cni-primary); }
+.al-allies-heading-rule { background: var(--cni-tertiary-gold); }
 
-.theme-architectural-ledger .al-allies-vignette {
-  background:
-    radial-gradient(ellipse 90% 70% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.18) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, transparent 20%, transparent 80%, rgba(0, 0, 0, 0.12) 100%);
-}
-
-.theme-architectural-ledger .al-allies-mesh {
-  opacity: 0.45;
-  background-image:
-    radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.08) 1px, transparent 0),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 28px 28px, 56px 56px, 56px 56px;
-}
-
-.theme-architectural-ledger .al-allies-track {
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-}
-
-.theme-architectural-ledger .al-allies-logo {
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  transition: transform 0.3s ease;
-}
-
-.theme-architectural-ledger .al-allies-logo img {
-  filter: none;
-  opacity: 1;
-  transition: transform 0.3s ease;
-}
-
-.theme-architectural-ledger .al-allies-logo:hover {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  transform: scale(1.05);
-}
-
-.theme-architectural-ledger .al-allies-logo--level1 {
-  position: relative;
+.al-allies-track {
+  --ally-height: 48px;
+  --ally-width: 10rem;
   display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  padding: 0.875rem 1.125rem;
-  border-radius: 1rem;
-  background: linear-gradient(165deg, #ffffff 0%, #f4f7ff 100%);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow:
-    0 10px 32px rgba(0, 0, 0, 0.2),
-    0 1px 0 rgba(255, 255, 255, 0.95) inset;
 }
 
-.theme-architectural-ledger .al-allies-logo--level1::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0.55;
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.45) 1px, transparent 0),
-    linear-gradient(rgba(100, 116, 139, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(100, 116, 139, 0.1) 1px, transparent 1px),
-    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 16px 16px, 32px 32px, 32px 32px, 64px 64px, 64px 64px;
-  pointer-events: none;
-  z-index: 0;
+.al-allies-track:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+
+.al-allies-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin: 0;
+  padding: .5rem clamp(1.5rem, 4vw, 4rem) .5rem 0;
+  list-style: none;
 }
 
-.theme-architectural-ledger .al-allies-logo--level1 .al-allies-logo-img {
+.al-allies-track:is(:hover, :focus-within) .al-allies-group { animation-play-state: paused; }
+
+.al-allies-item {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 0;
+  height: var(--ally-height);
+  width: var(--ally-width);
+}
+
+.al-allies-logo {
   position: relative;
-  z-index: 1;
+  width: min(calc(var(--ally-height) * var(--ally-ratio, 2)), var(--ally-width), 100%);
+  aspect-ratio: var(--ally-ratio, 2);
+  max-height: var(--ally-height);
+  overflow: hidden;
+  opacity: .85;
+  transition: opacity 180ms ease;
 }
 
-.theme-architectural-ledger .al-allies-logo--level1:hover {
-  transform: none;
-  background: linear-gradient(165deg, #ffffff 0%, #f4f7ff 100%);
-  border-color: rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 10px 32px rgba(0, 0, 0, 0.2),
-    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+.al-allies-item:hover .al-allies-logo,
+.al-allies-track:focus-visible .al-allies-logo { opacity: 1; }
+
+.al-allies-logo img {
+  position: absolute;
+  top: var(--ally-image-top, 0);
+  left: var(--ally-image-left, 0);
+  width: var(--ally-image-width, 100%);
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
 }
 
-.theme-architectural-ledger .al-allies-logo--level1:hover img {
-  transform: none;
+.al-allies-logo[data-white-asset="true"] img { height: 100%; filter: none; }
+
+@media (min-width: 768px) {
+  .al-allies-track { --ally-height: 64px; --ally-width: 13rem; }
 }
 
-.theme-architectural-ledger .al-allies-logo:hover img {
-  filter: none;
-  transform: scale(1.02);
+@media (prefers-reduced-motion: reduce) {
+  .al-allies-track { display: block; overflow: visible; }
+  .al-allies-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    gap: 1.5rem;
+    padding: 0 1rem;
+    animation: none;
+  }
+  .al-allies-group[aria-hidden="true"] { display: none; }
+  .al-allies-item { width: 100%; }
+  .al-allies-logo { transition: none; }
 }
 
 /* Iconos flotantes (Honduras en cifras) — blanco */
@@ -745,30 +722,6 @@
 }
 
 .theme-architectural-ledger .al-sectores-stat:hover::before {
-  opacity: 1;
-}
-
-/* Socio estratégico — panel lateral */
-.theme-architectural-ledger .al-partner-panel-glow {
-  background:
-    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(41, 171, 133, 0.22) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(141, 192, 70, 0.12) 0%, transparent 50%);
-}
-
-.theme-architectural-ledger .al-partner-benefit::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 1.25rem;
-  bottom: 1.25rem;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: linear-gradient(180deg, #29ab85 0%, #0e7a7c 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.theme-architectural-ledger .al-partner-benefit:hover::before {
   opacity: 1;
 }
 

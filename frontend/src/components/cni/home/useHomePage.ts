@@ -52,7 +52,7 @@ export function useHomePage({
     }));
   }, [apiSectors, locale, sectorsStatus]);
 
-  const { partnerBenefits, testimonialsCopy, actionCards, postExtra } = homeSectionCopy(locale);
+  const { testimonialsCopy, actionCards, postExtra } = homeSectionCopy(locale);
 
   const countryLabel = (country: string) =>
     locale === "es" ? `Origen: ${country}` : `Origin: ${country}`;
@@ -76,7 +76,6 @@ export function useHomePage({
     shell,
     sectorsStatus,
     sectorsData,
-    partnerBenefits,
     featuredStoriesStatus,
     testimonialsCopy,
     countryLabel,
