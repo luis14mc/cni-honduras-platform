@@ -1,8 +1,8 @@
+import { CNI_GREEN, investmentBand } from "./mapInvestmentIntensity";
 import L,{ type PathOptions } from "leaflet";
 
 import type {
   DepartmentProperties,
-  MapDepartmentSummary,
   MunicipalityProperties,
   InfrastructureLayer,
   PoloType,
@@ -17,18 +17,14 @@ export const HONDURAS_BOUNDS: L.LatLngBoundsExpression = [
   [12.6, -90.4],
   [17, -82.4],
 ];
-export const STROKE = "#b6c5d7";
-export const MUNICIPALITY_STROKE = "#7BA3D4";
-export const FILL_BASE = "#526685";
-export const FILL_ACTIVE = "#627b99";
-// Resolved value of --cni-tertiary-gold for Leaflet SVG attributes.
-export const CNI_GREEN = "#35A963";
-export const HOVER_FILL = CNI_GREEN;
+export const STROKE = "#252A58";
+export const HONDURAS_BASE = "#FFFFFF";
+export const HONDURAS_HOVER = "#CDEAD8";
 const SELECTED_FILL = CNI_GREEN;
-export const SELECTED_STROKE = "#334E88";
+export const SELECTED_STROKE = STROKE;
 export const MARKER_SELECTED = "#F7BF06";
 export const MARKER_OPPORTUNITY = "#F7BF06";
-export const MARKER_STROKE = "#ffffff";
+export const MARKER_STROKE = STROKE;
 export const CLUSTER_FILL = "#334E88";
 // overlayPane (departments, municipalities) is 400 and markerPane is 600.
 export const REGIONS_PANE_Z = 450;
@@ -132,59 +128,16 @@ export function styleRegion(properties: TerritorialRegionProperties, selectedReg
 
 export function styleDepartment(
   properties: DepartmentProperties,
-  summaries: Map<string, MapDepartmentSummary>,
-  activeSector: string,
   selectedDepartmentSlug: string | null,
+  investment?: string | null,
 ): PathOptions {
-  const summary = summaries.get(properties.slug);
-  const hasActivity = Boolean(
-    summary && summary.projects_count + summary.opportunities_count > 0,
-  );
-  const matches =
-    activeSector === "all" ||
-    (summary?.sectors?.some((sector) => sector.slug === activeSector) ?? false);
   const selected = properties.slug === selectedDepartmentSlug;
-
-  if (selected) return { color:STROKE, weight:2, fillColor:SELECTED_FILL, fillOpacity:1 };
-  if (selectedDepartmentSlug) return { color:STROKE, weight:1, opacity:.55, fillColor:FILL_BASE, fillOpacity:.62 };
-
-  if (activeSector !== "all" && matches) {
-    return {
-      color: STROKE,
-      weight: 2.2,
-      opacity: 1,
-      fillColor: HOVER_FILL,
-      fillOpacity: 0.58,
-    };
-  }
-
-  if (activeSector !== "all" && !matches) {
-    return {
-      color: STROKE,
-      weight: 1,
-      opacity: 0.28,
-      fillColor: FILL_BASE,
-      fillOpacity: 0.35,
-    };
-  }
-
-  if (hasActivity) {
-    const activity = (summary?.projects_count ?? 0) + (summary?.opportunities_count ?? 0);
-    return {
-      color: STROKE,
-      weight: 1,
-      opacity: 1,
-      fillColor: FILL_ACTIVE,
-      fillOpacity: Math.min(0.78, 0.48 + activity * 0.03),
-    };
-  }
-
   return {
     color: STROKE,
-    weight: 1,
-    opacity: 0.95,
-    fillColor: FILL_BASE,
-    fillOpacity: 0.82,
+    weight: selected ? 2 : 1,
+    opacity: selected ? 1 : 0.35,
+    fillColor: selected ? SELECTED_FILL : investmentBand(investment).color,
+    fillOpacity: 1,
   };
 }
 
@@ -193,20 +146,11 @@ export function styleMunicipality(
   selectedMunicipalitySlug: string | null,
 ): PathOptions {
   const selected = properties.slug === selectedMunicipalitySlug;
-  if (selected) {
-    return {
-      color: SELECTED_STROKE,
-      weight: 2,
-      opacity: 1,
-      fillColor: SELECTED_FILL,
-      fillOpacity: 0.78,
-    };
-  }
   return {
-    color: MUNICIPALITY_STROKE,
-    weight: 0.9,
-    opacity: 0.95,
-    fillColor: FILL_BASE,
-    fillOpacity: 0.72,
+    color: STROKE,
+    weight: selected ? 1.5 : 0.75,
+    opacity: selected ? 1 : 0.25,
+    fillColor: selected ? SELECTED_FILL : HONDURAS_BASE,
+    fillOpacity: selected ? 1 : 0,
   };
 }

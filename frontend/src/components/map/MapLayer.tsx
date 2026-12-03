@@ -14,7 +14,7 @@ import { formatRoadLabel } from "@/src/lib/types/investment-map";
 
 import {
   STROKE,
-  HOVER_FILL,
+  HONDURAS_BASE, HONDURAS_HOVER,
   SELECTED_STROKE,
   REGIONS_PANE_Z,
   ROADS_PANE_Z,
@@ -33,7 +33,7 @@ export function MapLayer({
   data,
   locale,
   summaries,
-  activeSector,
+  intensity = false,
   selectedDepartmentSlug,
   municipalities,
   selectedMunicipalitySlug,
@@ -75,15 +75,15 @@ export function MapLayer({
   }, [regions, selectedRegionCode]);
   const departmentLayerRef = useRef<L.GeoJSON | null>(null);
   const municipalityLayerRef = useRef<L.GeoJSON | null>(null);
-  const departmentState = useRef({ summaries, activeSector, selectedDepartmentSlug });
-  const municipalityStyleRef = useRef(styleMunicipality);
+  const departmentState = useRef({ summaries, intensity, selectedDepartmentSlug });
+  const selectedMunicipalityRef = useRef(selectedMunicipalitySlug);
 
   useEffect(() => {
-    departmentState.current = { summaries, activeSector, selectedDepartmentSlug };
-  }, [summaries, activeSector, selectedDepartmentSlug]);
+    departmentState.current = { summaries, intensity, selectedDepartmentSlug };
+  }, [summaries, intensity, selectedDepartmentSlug]);
 
   useEffect(() => {
-    municipalityStyleRef.current = styleMunicipality;
+    selectedMunicipalityRef.current = selectedMunicipalitySlug;
   }, [selectedMunicipalitySlug]);
 
   useEffect(() => {
@@ -92,11 +92,11 @@ export function MapLayer({
       const properties = feature?.properties as DepartmentProperties | undefined;
       if (properties && "setStyle" in layer) {
         (layer as L.Path).setStyle(
-          styleDepartment(properties, summaries, activeSector, selectedDepartmentSlug),
+          styleDepartment(properties, selectedDepartmentSlug, intensity ? summaries.get(properties.slug)?.total_investment : undefined),
         );
       }
     });
-  }, [activeSector, selectedDepartmentSlug, summaries]);
+  }, [intensity, selectedDepartmentSlug, summaries]);
 
   useEffect(() => {
     municipalityLayerRef.current?.eachLayer((layer) => {
@@ -111,11 +111,12 @@ export function MapLayer({
   return <>
       {!regionMode ? (
       <GeoJSON
+        key="interactive-departments"
         ref={departmentLayerRef}
         data={data as unknown as GeoJSON.GeoJsonObject}
         style={(feature) => {
           const properties = feature?.properties as DepartmentProperties;
-          return styleDepartment(properties, summaries, activeSector, selectedDepartmentSlug);
+          return styleDepartment(properties, selectedDepartmentSlug, intensity ? summaries.get(properties.slug)?.total_investment : undefined);
         }}
         onEachFeature={(feature, layer) => {
           const properties = feature.properties as DepartmentProperties;
@@ -136,8 +137,8 @@ export function MapLayer({
                   color: STROKE,
                   weight: 2.8,
                   opacity: 1,
-                  fillColor: HOVER_FILL,
-                  fillOpacity: 0.45,
+                  fillColor: HONDURAS_HOVER,
+                  fillOpacity: 1,
                 });
               }
               pathLayer.bringToFront();
@@ -145,14 +146,17 @@ export function MapLayer({
             mouseout: () => {
               onHoverDepartment(null);
               pathLayer.setStyle(
-                styleDepartment(properties, departmentState.current.summaries,
-                  departmentState.current.activeSector, departmentState.current.selectedDepartmentSlug),
+                styleDepartment(properties, departmentState.current.selectedDepartmentSlug,
+                  departmentState.current.intensity ? departmentState.current.summaries.get(properties.slug)?.total_investment : undefined),
               );
             },
           });
         }}
       />
-      ) : null}
+      ) : (
+        <GeoJSON key="department-basemap" data={data as unknown as GeoJSON.GeoJsonObject} interactive={false}
+          style={{ color: STROKE, weight: 1, opacity: 0.35, fillColor: HONDURAS_BASE, fillOpacity: 1 }} />
+      )}
       {!regionMode && municipalities && municipalities.features.length > 0 ? (
         <GeoJSON
           key={selectedDepartmentSlug ?? "none"}
@@ -170,19 +174,20 @@ export function MapLayer({
               click: () => onSelectMunicipality(properties),
               mouseover: () => {
                 onHoverMunicipality(properties);
+                if (properties.slug === selectedMunicipalityRef.current) return;
                 pathLayer.setStyle({
                   color: SELECTED_STROKE,
                   weight: 1.6,
                   opacity: 1,
-                  fillColor: HOVER_FILL,
-                  fillOpacity: 0.45,
+                  fillColor: HONDURAS_HOVER,
+                  fillOpacity: 1,
                 });
                 pathLayer.bringToFront();
               },
               mouseout: () => {
                 onHoverMunicipality(null);
                 pathLayer.setStyle(
-                  municipalityStyleRef.current(properties, selectedMunicipalitySlug),
+                  styleMunicipality(properties, selectedMunicipalityRef.current),
                 );
               },
             });
@@ -226,7 +231,7 @@ export function MapLayer({
         <Pane name="cni-roads" style={{ zIndex: ROADS_PANE_Z }}>
           <AttributionControl position="bottomright" prefix={false} />
           <GeoJSON
-            data={{ ...roads, features: roads.features.filter((feature) => feature.properties.is_strategic || feature.properties.road_class === "secundaria") } as unknown as GeoJSON.GeoJsonObject}
+            data={roads as unknown as GeoJSON.GeoJsonObject}
             interactive={false}
             style={(feature) => styleRoadCasing(feature?.properties as RoadCorridorProperties)}
           />

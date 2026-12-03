@@ -28,7 +28,11 @@ test("shares combined map filters and opens the remaining project by keyboard", 
     const fixtures: Record<string, unknown> = {
       "/api/v1/investment/sectors/": [energia, turismo],
       "/api/v1/investment/map-items/": projects,
-      "/api/v1/investment/map-summary/": [],
+      "/api/v1/investment/map-summary/": [{
+        department: { ...cortes, center_lat: 15.5, center_lng: -88 },
+        projects_count: 2, opportunities_count: 0, total_investment: "200000000",
+        estimated_jobs: null, sectors: [turismo, energia],
+      }],
       "/api/v1/geo/departments/geojson/": {
         type: "FeatureCollection",
         features: [departmentFeature(cortes, -88.4, -87.6), departmentFeature(atlantida, -87.6, -86.5)],
@@ -40,6 +44,14 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   });
 
   await page.goto("/portafolio/mapa");
+  const intensity = page.getByRole("button", { name: "Intensidad de inversión" });
+  const departments = page.locator(".leaflet-overlay-pane path.leaflet-interactive");
+  await expect(departments.first()).toHaveAttribute("fill", "#FFFFFF");
+  await intensity.click();
+  await expect(departments.first()).toHaveAttribute("fill", "#73C393");
+  await expect(page.getByRole("list", { name: "Intensidad de inversión" })).toBeVisible();
+  await intensity.click();
+  await expect(departments.first()).toHaveAttribute("fill", "#FFFFFF");
   await page.getByText("Filtros", { exact: true }).click();
   const sectorSelect = page.getByLabel("Filtrar por sector");
   await expect(sectorSelect.locator("option").nth(1)).toHaveText("Turismo");
@@ -58,6 +70,7 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   });
 
   await page.reload();
+  await page.locator(".leaflet-container").waitFor();
   await page.getByText("Filtros", { exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Departamento", exact: true })).toHaveValue("cortes");
   await expect(page.getByRole("spinbutton", { name: "Inversión mínima (USD)", exact: true })).toHaveValue("1000000");
@@ -66,10 +79,14 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   const results = page.locator(".cni-map-results aside");
   await expect(results.getByRole("button", { name: /Proyecto turístico de Cortés/ })).toBeVisible();
   await expect(results.getByRole("button", { name: /Proyecto turístico de Atlántida|Proyecto energético de Cortés/ })).toHaveCount(0);
+  await results.getByRole("button", { name: /Proyecto turístico de Cortés/ }).click();
+  await expect(page.getByRole("link", { name: "Ver ficha completa" })).toBeVisible();
+  await page.locator(".cni-map-selection").getByRole("button", { name: /Volver/ }).click();
   await page.locator(".cni-map-results summary").click();
   await page.locator("#investment-map-canvas").scrollIntoViewIfNeeded();
   const marker = page.locator(".leaflet-marker-icon[title='Proyecto turístico de Cortés']");
   await expect(marker).toBeVisible();
+  await expect(marker.locator(".cni-map-pin-logo")).toHaveAttribute("src", "/icons/sectors/turismo.webp");
   await marker.focus();
   await expect(marker).toBeFocused();
   await page.keyboard.press("Enter");
@@ -79,4 +96,15 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   await page.getByRole("button", { name: /^Oportunidades ·/ }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get("kinds")).toBe("project,opportunity");
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sheet = page.locator(".cni-map-results");
+  const handle = sheet.locator("summary");
+  await handle.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(sheet).toHaveAttribute("open", "");
+  await page.keyboard.press("ArrowUp");
+  await expect(sheet).toHaveAttribute("data-expanded", "true");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(sheet).not.toHaveAttribute("open", "");
 });
