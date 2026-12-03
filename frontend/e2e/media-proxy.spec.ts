@@ -59,13 +59,14 @@ test("rejects private, malformed and missing keys and downloads SVG safely", asy
   });
 });
 
-test("exposes same-origin media in news, portfolio and resources", async ({ page }) => {
-  const pages = [
-    { name: "noticia", path: "/prensa/inversion-productiva-prueba", asset: "/media/noticia_123456789a.webp" },
-    { name: "portafolio", path: "/portafolio", asset: "/media/media/media_assets/2026/11/portafolio.webp" },
-    { name: "recursos", path: "/recursos/guias", asset: pdfPath },
-  ];
-  for (const { name, path, asset } of pages) {
+const mediaPages = [
+  { name: "noticia", path: "/prensa/inversion-productiva-prueba", asset: "/media/noticia_123456789a.webp" },
+  { name: "portafolio", path: "/portafolio", asset: "/media/media/media_assets/2026/11/portafolio.webp" },
+  { name: "recursos", path: "/recursos/guias", asset: pdfPath },
+];
+
+for (const { name, path, asset } of mediaPages) {
+  test(`exposes same-origin media in ${name}`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.ok()).toBe(true);
     const html = await response!.text();
@@ -80,5 +81,5 @@ test("exposes same-origin media in news, portfolio and resources", async ({ page
     const image = test.info().outputPath(`${name}.png`);
     await page.screenshot({ path: image, animations: "disabled" });
     await test.info().attach(name, { path: image, contentType: "image/png" });
-  }
-});
+  });
+}

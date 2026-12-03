@@ -60,6 +60,9 @@ createServer(async (request, response) => {
     investment_amount: "1200000", phase: "pre_feasibility",
   }]);
   if (pathname === "/api/v1/investment/sectors/") return json(response, [sector]);
+  if (pathname === "/api/v1/investment/map-summary/" || pathname === "/api/v1/investment/map-items/") {
+    return json(response, []);
+  }
   if (pathname === "/api/v1/geo/departments/geojson/") {
     return json(response, { type: "FeatureCollection", features: [{ type: "Feature", properties: department, geometry: null }] });
   }
