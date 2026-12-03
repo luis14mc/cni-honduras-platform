@@ -1,3 +1,4 @@
+import { homeCopy } from "@/src/i18n/copy/home";
 import { whyHondurasCopy as copy } from "@/src/i18n/copy/whyHonduras";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -19,6 +20,7 @@ export default async function PorQueHondurasPage({ params }: { params: Promise<{
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
   const c = copy[locale];
+  const reasons = homeCopy[locale].porque;
 
   return (
     <div className="-mt-28 flex flex-1 flex-col bg-[#f8f9ff]">
@@ -53,6 +55,22 @@ export default async function PorQueHondurasPage({ params }: { params: Promise<{
                 <div className={cn("mb-2", t.metricValue)}>{m.value}</div>
                 <div className={t.metricLabel}>{m.label}</div>
                 <p className={cn("mt-3", t.bodySm)}>{m.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="investment-reasons-detail" className={cn("bg-white", layout.section)}>
+        <div className={layout.container}>
+          <h2 id="investment-reasons-detail" className={t.h2}>{reasons.title}</h2>
+          <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {reasons.cards.map(({ title, text }) => (
+              <div key={title} className="border-t border-cni-primary/10 pt-5">
+                <h3 className={t.h3}>{title}</h3>
+                <p className={cn("mt-3", t.bodySm)}>
+                  {text.split("**").map((part, index) => index % 2 ? <strong key={index}>{part}</strong> : part)}
+                </p>
               </div>
             ))}
           </div>
