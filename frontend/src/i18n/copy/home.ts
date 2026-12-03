@@ -73,13 +73,9 @@ export type HomeCopy = {
     factorsHint: string;
     factors: ReadonlyArray<{ name: string; hint: string }>;
   };
-  cifras: {
-    eyebrow: string;
-    title: string;
-    description: string;
-    stats: ReadonlyArray<{ value: string; label: string; hint: string }>;
-    cards: ReadonlyArray<{ label: string; delta: string; hint: string; backText: string }>;
-    extra: ReadonlyArray<{ value: string; label: string }>;
+  figures: {
+    heading: string;
+    cards: ReadonlyArray<{ value: string; label: string; backText: string }>;
   };
   mapaTerritorial: {
     titleLine1: string;
@@ -152,17 +148,25 @@ export type HomeCopy = {
   };
 };
 
-// BCH, corte jun-2026. Actualizar con el informe del III trimestre.
-const ACCUMULATED_FDI_USD_MILLIONS = 675.7;
+// Dato oficial CNI/BCH, corte I sem. 2026
+const ACCUMULATED_FDI_USD_MILLIONS = 5688;
+const formattedAccumulatedFdi = new Intl.NumberFormat("es-HN").format(ACCUMULATED_FDI_USD_MILLIONS);
 
-const CIFRAS_VALUES = [
-  { value: "$1.24B", deltaEs: "+8.4%", deltaEn: "+8.4%" },
-  { value: "3.8%", deltaEs: "Estable", deltaEn: "Stable" },
-  { value: "142", deltaEs: "Total", deltaEn: "Total" },
-  { value: "56.48%", deltaEs: "Limpia", deltaEn: "Clean" },
-  { value: "$5.0B", deltaEs: "+5.1%", deltaEn: "+5.1%" },
-  { value: "4.08M", deltaEs: "Activa", deltaEn: "Active" },
-] as const;
+// Pendiente de confirmación del PO sobre su ubicación en Clima de Inversión.
+export const gdpGrowthProjection = {
+  es: {
+    title: "Proyección de crecimiento económico",
+    value: "3.0 – 4.0%",
+    description: "Crecimiento del PIB real de Honduras 2026–2027",
+    source: "BCH",
+  },
+  en: {
+    title: "Economic growth projection",
+    value: "3.0 – 4.0%",
+    description: "Real GDP growth in Honduras 2026–2027",
+    source: "BCH",
+  },
+} satisfies Record<Locale, { title: string; value: string; description: string; source: string }>;
 
 export const homeCopy: Record<Locale, HomeCopy> = {
   es: {
@@ -310,59 +314,39 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         { name: "Talento disponible", hint: "Educación técnica y bilingüismo" },
       ],
     },
-    cifras: {
-      eyebrow: "Indicadores",
-      title: "Honduras en Cifras",
-      description: "Una instantánea del entorno macro y logístico que respalda decisiones de inversión.",
-      stats: [
-        { value: "112,777 km²", label: "Extensión Territorial", hint: "Ubicación estratégica en el corazón de América." },
-        { value: "56.48%", label: "Energía Renovable", hint: "3,577.04 MW de capacidad instalada total (2025)." },
-        { value: "10.19M", label: "Habitantes", hint: "Población estimada 2026; 33.6% entre 19 y 35 años." },
-        { value: "11 TLCs", label: "Tratados Comerciales", hint: "Acceso preferencial a 41 mercados." },
-      ],
+    figures: {
+      heading: "en cifras",
       cards: [
         {
-          label: "IED proyectada",
-          delta: CIFRAS_VALUES[0].deltaEs,
-          hint: "Flujo anual de inversión extranjera directa.",
-          backText: "Honduras mantiene un flujo de IED sólido, atrayendo capitales a los sectores de energía, maquila y telecomunicaciones.",
+          value: "112,777",
+          label: "Km² de extensión territorial",
+          backText: "Honduras se destaca como el segundo país más grande de Centroamérica, con una ubicación estratégica y recursos naturales.",
         },
         {
-          label: "Crecimiento PIB",
-          delta: CIFRAS_VALUES[1].deltaEs,
-          hint: "Crecimiento real del PIB en 2025.",
-          backText: "El desempeño macroeconómico es resiliente, impulsado por el consumo, las remesas y la recuperación de exportaciones agroindustriales.",
+          value: "Más de 10.19 M",
+          label: "de habitantes (est. 2026), fuerza laboral joven y dinámica",
+          backText: "El 33.6% de la población tiene entre 19 y 35 años.",
         },
         {
-          label: "Proyectos activos",
-          delta: CIFRAS_VALUES[2].deltaEs,
-          hint: "Desarrollos en cartera institucional.",
-          backText: "El CNI brinda acompañamiento integral a múltiples iniciativas privadas y público-privadas a lo largo de la Ruta del Inversionista.",
+          value: "Más de 23,911 egresados",
+          label: "de educación superior en 2025",
+          backText: "Las instituciones de educación superior forman talento en disciplinas como ingeniería, tecnología y ciencias de la salud.",
         },
         {
-          label: "Matriz renovable",
-          delta: CIFRAS_VALUES[3].deltaEs,
-          hint: "Capacidad instalada renovable, 2025.",
-          backText: "El país avanza en su transición energética, aprovechando su vasta red de recursos solares, eólicos e hidroeléctricos.",
+          value: "Más del 56.48%",
+          label: "de la capacidad instalada proviene de fuentes renovables (2025)",
+          backText: "La capacidad instalada total de Honduras fue de 3,577.04 MW en 2025.",
         },
         {
-          label: "Exportaciones de bienes",
-          delta: CIFRAS_VALUES[4].deltaEs,
-          hint: "Crecimiento anual en comercio exterior.",
-          backText: "Los productos agrícolas premium (café, cacao, puros) y las prendas de vestir mantienen a Honduras competitiva a nivel global.",
+          value: "USD 3,207 MM",
+          label: "en prendas de vestir, principal producto de exportación (2025)",
+          backText: "Las prendas de vestir encabezaron las exportaciones de Honduras en 2025.",
         },
         {
-          label: "Fuerza laboral joven",
-          delta: CIFRAS_VALUES[5].deltaEs,
-          hint: "Fuerza de trabajo (53.59% de la PET).",
-          backText: "La juventud hondureña provee un bono demográfico clave, cada vez más orientada hacia carreras STEM y bilingüismo.",
+          value: "11 tratados de libre comercio",
+          label: "con acceso preferencial a 41 mercados",
+          backText: "Los tratados facilitan el acceso de las exportaciones hondureñas a mercados internacionales.",
         },
-      ],
-      extra: [
-        { value: "10.19 M", label: "Habitantes y mercado interno en crecimiento" },
-        { value: "CAFTA-DR", label: "Acceso preferencial a EE. UU. y la región" },
-        { value: "2 costas", label: "Atlántico y Pacífico para logística y exportación" },
-        { value: "LPPI + ZOLI", label: "Marco legal e incentivos para inversión y zonas libres" },
       ],
     },
     mapaTerritorial: {
@@ -467,15 +451,15 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           id: "business",
           title: "Facilidad para hacer negocios",
           value: "#1 en Centroamérica",
-          description: "País más confiable para hacer negocios en Centroamérica según el Índice de Complejidad Corporativa (GCBI) 2025.",
-          source: "TMF Group, 2025",
+          description: "País menos complejo de la región para hacer negocios: puesto 65 de 81 jurisdicciones en el GCBI (en este índice, una posición más baja indica menor complejidad).",
+          source: "TMF Group, Global Business Complexity Index",
         },
         {
           id: "fdi",
           title: "IED acumulada a la fecha",
-          value: `USD ${ACCUMULATED_FDI_USD_MILLIONS} millones`,
-          description: "Acumulado al I semestre 2026 · +67.4% interanual",
-          source: "Banco Central de Honduras (BCH), Balanza de Pagos",
+          value: `USD ${formattedAccumulatedFdi} millones`,
+          description: "Acumulado en Honduras · actualizado al I semestre 2026",
+          source: "BCH",
         },
         {
           id: "english",
@@ -632,59 +616,39 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         { name: "Available talent", hint: "Technical education and bilingual skills" },
       ],
     },
-    cifras: {
-      eyebrow: "Indicators",
-      title: "Honduras in figures",
-      description: "A snapshot of the macro and logistics environment that supports investment decisions.",
-      stats: [
-        { value: "112,777 km²", label: "Territorial extension", hint: "Strategic location at the heart of the Americas." },
-        { value: "56.48%", label: "Renewable energy", hint: "3,577.04 MW total installed capacity (2025)." },
-        { value: "10.19M", label: "Population", hint: "2026 estimate; 33.6% aged 19–35." },
-        { value: "11 FTAs", label: "Trade treaties", hint: "Preferential access to 41 markets." },
-      ],
+    figures: {
+      heading: "in figures",
       cards: [
         {
-          label: "FDI projected",
-          delta: CIFRAS_VALUES[0].deltaEn,
-          hint: "Annual foreign direct investment flow.",
-          backText: "Honduras maintains a solid FDI flow, attracting capital to the energy, maquila, and telecommunications sectors.",
+          value: "112,777",
+          label: "km² of territory",
+          backText: "Honduras is the second-largest country in Central America, with a strategic location and natural resources.",
         },
         {
-          label: "GDP growth",
-          delta: CIFRAS_VALUES[1].deltaEn,
-          hint: "Real GDP growth in 2025.",
-          backText: "Macroeconomic performance is resilient, driven by consumption, remittances, and the recovery of agribusiness exports.",
+          value: "Over 10.19 M",
+          label: "inhabitants (2026 est.), a young and dynamic workforce",
+          backText: "People aged 19–35 account for 33.6% of the population.",
         },
         {
-          label: "Active projects",
-          delta: CIFRAS_VALUES[2].deltaEn,
-          hint: "Developments in the institutional pipeline.",
-          backText: "The CNI provides comprehensive support to multiple private and public-private initiatives throughout the Investor Journey.",
+          value: "Over 23,911 graduates",
+          label: "in higher education in 2025",
+          backText: "Higher education institutions train graduates in fields such as engineering, technology and health sciences.",
         },
         {
-          label: "Renewable matrix",
-          delta: CIFRAS_VALUES[3].deltaEn,
-          hint: "Renewable installed capacity, 2025.",
-          backText: "The country is advancing its energy transition, leveraging its vast network of solar, wind, and hydroelectric resources.",
+          value: "Over 56.48%",
+          label: "of installed capacity is renewable (2025)",
+          backText: "Total installed capacity in Honduras was 3,577.04 MW in 2025.",
         },
         {
-          label: "Goods exports",
-          delta: CIFRAS_VALUES[4].deltaEn,
-          hint: "Annual growth in foreign trade.",
-          backText: "Premium agricultural products (coffee, cocoa, cigars) and apparel keep Honduras globally competitive.",
+          value: "USD 3,207 M",
+          label: "in apparel, the leading export product (2025)",
+          backText: "Apparel led Honduran exports in 2025.",
         },
         {
-          label: "Young workforce",
-          delta: CIFRAS_VALUES[5].deltaEn,
-          hint: "Labor force (53.59% of working-age population).",
-          backText: "Honduran youth provide a key demographic dividend, increasingly oriented toward STEM careers and bilingualism.",
+          value: "11 free trade agreements",
+          label: "preferential access to 41 markets",
+          backText: "The agreements give Honduran exports access to international markets.",
         },
-      ],
-      extra: [
-        { value: "10.19 M", label: "Population and a growing domestic market" },
-        { value: "CAFTA-DR", label: "Preferential access to the U.S. and the region" },
-        { value: "Two coasts", label: "Atlantic and Pacific for logistics and exports" },
-        { value: "LPPI + ZOLI", label: "Legal framework and incentives for investment & free zones" },
       ],
     },
     mapaTerritorial: {
@@ -789,15 +753,15 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           id: "business",
           title: "Ease of doing business",
           value: "#1 in Central America",
-          description: "Most reliable country to do business in Central America according to the 2025 Global Business Complexity Index (GCBI).",
-          source: "TMF Group, 2025",
+          description: "Least complex country in the region to do business: ranked 65 of 81 jurisdictions in the GCBI (a lower position means less complexity).",
+          source: "TMF Group, Global Business Complexity Index",
         },
         {
           id: "fdi",
           title: "Cumulative foreign direct investment",
-          value: `USD ${ACCUMULATED_FDI_USD_MILLIONS} million`,
-          description: "Cumulative to H1 2026 · +67.4% year-over-year",
-          source: "Central Bank of Honduras (BCH), Balance of Payments",
+          value: `USD ${formattedAccumulatedFdi} million`,
+          description: "Cumulative in Honduras · updated to H1 2026",
+          source: "BCH",
         },
         {
           id: "english",

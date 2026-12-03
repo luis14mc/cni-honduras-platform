@@ -62,13 +62,13 @@ test.describe("responsive critical", () => {
 for (const { route, title, values, period } of [
   {
     route: "/", title: "Clima de Inversión",
-    values: ["#1 en Centroamérica", "USD 675.7 millones", "#2 en Centroamérica"],
-    period: "Acumulado al I semestre 2026 · +67.4% interanual",
+    values: ["#1 en Centroamérica", "USD 5,688 millones", "#2 en Centroamérica"],
+    period: "Acumulado en Honduras · actualizado al I semestre 2026",
   },
   {
     route: "/en", title: "Investment Climate",
-    values: ["#1 in Central America", "USD 675.7 million", "#2 in Central America"],
-    period: "Cumulative to H1 2026 · +67.4% year-over-year",
+    values: ["#1 in Central America", "USD 5,688 million", "#2 in Central America"],
+    period: "Cumulative in Honduras · updated to H1 2026",
   },
 ]) {
   test(`Home investment climate at three widths (${route})`, async ({ page }) => {
@@ -122,8 +122,13 @@ test("highlights the most specific navigation group on desktop and mobile", asyn
     await expect(page.getByRole("menubar").locator('[aria-current="location"]')).toHaveText(active);
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('button[aria-controls="mobile-nav-panel"]').click();
-    await expect(page.locator('#mobile-nav-panel [aria-current="location"]')).toHaveText(active);
+    const menuToggle = page.locator('button[aria-controls="mobile-nav-panel"]');
+    await expect(async () => {
+      if ((await menuToggle.getAttribute("aria-expanded")) === "false") {
+        await menuToggle.click();
+      }
+      await expect(page.locator('#mobile-nav-panel [aria-current="location"]')).toHaveText(active, { timeout: 1000 });
+    }).toPass({ timeout: 10000 });
   }
 });
 
@@ -242,4 +247,25 @@ test("strategic allies use two tracks and an accessible reduced-motion grid", as
   await rows.first().focus();
   await expect(rows.first().locator("ul").first()).toHaveCSS("animation-play-state", "paused");
   await expect(rows.first().locator('ul[aria-hidden="true"] img').first()).toHaveAttribute("alt", "");
+});
+
+test("shows the six official figures at every breakpoint in both languages", async ({ page }) => {
+  const locales = [
+    { path: "/", heading: "Honduras en cifras", values: ["112,777", "Más de 10.19 M", "Más de 23,911 egresados", "Más del 56.48%", "USD 3,207 MM", "11 tratados de libre comercio"] },
+    { path: "/en", heading: "Honduras in figures", values: ["112,777", "Over 10.19 M", "Over 23,911 graduates", "Over 56.48%", "USD 3,207 M", "11 free trade agreements"] },
+  ];
+
+  for (const { path, heading, values } of locales) {
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const section = page.locator("section").filter({ has: page.getByRole("heading", { name: heading }) });
+      await expect(section.locator(".flip-card-front")).toHaveCount(values.length);
+      for (const value of values) {
+        await expect(section.getByText(value, { exact: true })).toBeVisible();
+      }
+      const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(horizontalOverflow).toBeLessThanOrEqual(1);
+    }
+  }
 });

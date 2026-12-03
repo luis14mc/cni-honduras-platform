@@ -223,7 +223,7 @@ const DETAIL: Record<SectorSlug, Record<Locale, SectorPageExtra>> = {
       heroTitleAccent: "matriz limpia",
       heroTitleAfter: "",
       stats: [
-        { value: "~60%", label: "Renovables (referencia)" },
+        { value: "56.48%", label: "Renovables (referencia)" },
         { value: "3.5–4%", label: "Demanda anual" },
         { value: "PPA", label: "Contratos largo plazo" },
       ],
@@ -255,7 +255,7 @@ const DETAIL: Record<SectorSlug, Record<Locale, SectorPageExtra>> = {
       heroTitleAccent: "clean matrix",
       heroTitleAfter: "",
       stats: [
-        { value: "~60%", label: "Renewables (reference)" },
+        { value: "56.48%", label: "Renewables (reference)" },
         { value: "3.5–4%", label: "Annual demand" },
         { value: "PPA", label: "Long-term contracts" },
       ],

@@ -113,20 +113,16 @@ export const ledgerChartStops = {
   },
 } as const;
 
-export function ledgerChartPalette() {
-  const c = ledgerChartStops;
-  const d = c.onDark;
-  return {
-    clima: {
-      labels: ["2022", "2023", "2024"],
-      datasets: [
-        { label: "Panamá", data: [35, 27, 39], color: d.light, backgroundColor: "rgba(232, 245, 255, 0.88)" },
-        { label: "Guatemala", data: [36, 37, 44], color: d.mid, backgroundColor: "rgba(53, 169, 99, 0.88)" },
-        { label: "El Salvador", data: [44, 44, 50], color: d.mist, backgroundColor: "rgba(182, 194, 211, 0.92)" },
-        { label: "Costa Rica", data: [45, 45, 51], color: d.sea, backgroundColor: "rgba(41, 171, 133, 0.88)" },
-        { label: "Nicaragua", data: [18, 26, 53], color: d.sky, backgroundColor: "rgba(0, 173, 238, 0.88)" },
-        { label: "Honduras", data: [47, 47, 60], color: d.lime, backgroundColor: "rgba(141, 192, 70, 0.92)" },
-      ],
-    },
-  };
-}
+const d = ledgerChartStops.onDark;
+
+export const gcbiChart = {
+  labels: ["2024", "2025", "2026"],
+  datasets: [
+    { label: "Panamá", data: [39, 42, 42], color: d.light, backgroundColor: "rgba(232, 245, 255, 0.88)" },
+    { label: "Guatemala", data: [44, 45, 46], color: d.mid, backgroundColor: "rgba(53, 169, 99, 0.88)" },
+    { label: "El Salvador", data: [50, 46, 43], color: d.mist, backgroundColor: "rgba(182, 194, 211, 0.92)" },
+    { label: "Costa Rica", data: [51, 58, 63], color: d.sea, backgroundColor: "rgba(41, 171, 133, 0.88)" },
+    { label: "Nicaragua", data: [53, 50, 52], color: d.sky, backgroundColor: "rgba(0, 173, 238, 0.88)" },
+    { label: "Honduras", data: [60, 66, 65], color: d.lime, backgroundColor: "rgba(141, 192, 70, 0.92)" },
+  ],
+};

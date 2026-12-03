@@ -93,8 +93,8 @@ export const whyHondurasCopy = {
     ],
     businessEaseTitle: "Facilidad para hacer negocios",
     businessEaseDescription:
-      "Honduras es el país más confiable para hacer negocios en Centroamérica según el índice de Complejidad Corporativa (GCBI) 2025, publicado en el 12.º informe anual de TMF Group.",
-    businessEaseSource: "Elaboración propia con datos de TMF Group, 2025.",
+      "El Índice de Complejidad Corporativa (GCBI) cubre 81 jurisdicciones. Una posición más baja indica menor complejidad. Honduras ocupa el puesto 65 y es el país menos complejo de Centroamérica.",
+    businessEaseSource: "Elaboración propia con datos de TMF Group, Global Business Complexity Index 2026.",
     routeTitlePrefix: "",
     routeTitleHighlight: "Ruta del Inversionista",
     routeEyebrow: "Proceso estructurado",
@@ -237,8 +237,8 @@ export const whyHondurasCopy = {
     ],
     businessEaseTitle: "Ease of doing business",
     businessEaseDescription:
-      "Honduras is the most reliable country for doing business in Central America according to the Global Complexity Business Index (GCBI) 2025, published in TMF Group's 12th annual report.",
-    businessEaseSource: "Own elaboration with data from TMF Group, 2025.",
+      "The Global Business Complexity Index (GCBI) covers 81 jurisdictions. A lower position means less complexity. Honduras ranks 65th and is the least complex country in Central America.",
+    businessEaseSource: "Own elaboration with data from TMF Group, Global Business Complexity Index 2026.",
     routeTitlePrefix: "",
     routeTitleHighlight: "Investor Journey",
     routeEyebrow: "Structured process",

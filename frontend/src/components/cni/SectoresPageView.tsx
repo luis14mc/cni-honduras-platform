@@ -64,11 +64,11 @@ function quickStats(
     case "energia":
       return locale === "es"
         ? [
-            { value: "58.6%", label: "Matriz limpia" },
+            { value: "56.48%", label: "Matriz limpia" },
             { value: "LPPI", label: "Incentivos fiscales" },
           ]
         : [
-            { value: "58.6%", label: "Clean matrix" },
+            { value: "56.48%", label: "Clean matrix" },
             { value: "LPPI", label: "Fiscal incentives" },
           ];
     case "infraestructura":
