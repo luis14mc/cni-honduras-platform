@@ -80,29 +80,29 @@ export function HomeStrategicSectors({
 
                 <div className="relative flex flex-1 flex-col pl-4">
                   <div
-                    className="mb-6 flex h-[100px] w-[100px] md:h-[112px] md:w-[112px] items-center justify-center rounded-2xl border-2 transition-transform duration-300 group-hover:scale-105"
+                    className="mb-6 flex items-center gap-4 rounded-2xl border-2 p-3 pr-5 transition-transform duration-300 group-hover:scale-[1.02]"
                     style={{
                       backgroundColor: "#FFFFFF",
                       borderColor: `${sector.accent}40`,
                     }}
                   >
-                    <SectorIcon slug={sector.slug} logo={sector.logo} size={88} />
+                    <span className="grid size-[76px] shrink-0 place-items-center md:size-[88px]">
+                      <SectorIcon slug={sector.slug} logo={sector.logo} size={76} />
+                    </span>
+                    <h3
+                      className="font-display text-lg font-extrabold uppercase leading-tight tracking-tight"
+                      style={{ color: sector.accent }}
+                    >
+                      {sector.name}
+                    </h3>
                   </div>
-
-                  <h3
-                    className="font-display text-lg font-extrabold uppercase tracking-tight"
-                    style={{ color: sector.accent }}
-                  >
-                    {sector.name}
-                  </h3>
 
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-cni-primary/70 line-clamp-4">
                     {sector.desc}
                   </p>
 
                   <span
-                    className="mt-6 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] transition-all duration-300 group-hover:gap-3"
-                    style={{ color: sector.accent }}
+                    className="mt-6 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 -ml-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--sector-accent)] transition-all duration-300 group-hover:gap-3 group-hover:bg-cni-primary group-hover:text-white"
                   >
                     {locale === "es" ? "Ver detalles" : "View details"}
                     <ArrowRight className="h-3.5 w-3.5" />
