@@ -36,7 +36,7 @@ export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partne
             <li
               key={pillarIcons[index]}
               className={cn(
-                "group relative isolate flex min-h-48 flex-col justify-center overflow-hidden bg-gradient-to-br from-white via-[#F7F9FC] to-[#E9EEF5] p-8 md:p-10",
+                "group relative isolate flex min-h-48 items-center gap-6 overflow-hidden bg-gradient-to-br from-white via-[#F7F9FC] to-[#E9EEF5] p-8 md:p-10",
                 tileSpans[index],
               )}
             >
@@ -44,14 +44,16 @@ export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partne
               <Image
                 src={`/home_index/socio-estrategico/${pillarIcons[index]}.webp`}
                 alt=""
-                width={48}
-                height={48}
-                className="size-10 object-contain"
+                width={96}
+                height={96}
+                className="size-16 shrink-0 object-contain md:size-20"
               />
-              <span aria-hidden="true" className="mt-5 font-display text-xs font-bold tabular-nums text-[#16744F] transition-colors group-hover:text-[#29AB85]">
+              <div>
+              <span aria-hidden="true" className="block font-display text-3xl font-extrabold leading-none tabular-nums text-[#16744F] transition-colors group-hover:text-[#29AB85]">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <h3 className={cn(t.h3Card, "mt-1 uppercase tracking-tight transition-colors group-hover:text-white md:text-xl")}>{title}</h3>
+              <h3 className={cn(t.h3Card, "mt-2 uppercase tracking-tight transition-colors group-hover:text-white md:text-xl")}>{title}</h3>
+              </div>
             </li>
           ))}
         </ol>
