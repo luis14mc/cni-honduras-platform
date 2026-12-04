@@ -40,6 +40,9 @@ FOOTER_LINKS = [
     ("fedecamaras", "Fedecamaras", "Fedecamaras", "https://www.fedecamaras.com"),
     ("sde", "SDE", "SDE", "https://sde.gob.hn"),
     ("serna", "SERNA", "SERNA", "https://www.miambiente.gob.hn"),
-    ("andi", "ANDI", "ANDI", "https://andi.hn"),
+    ("sefin", "SEFIN", "SEFIN", "https://www.sefin.gob.hn"),
     ("waipa", "WAIPA", "WAIPA", "https://waipa.org"),
 ]
+
+# Enlaces retirados del footer: el import los desactiva si existen.
+RETIRED_FOOTER_LINKS = ("andi",)
