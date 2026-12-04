@@ -528,7 +528,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           description: "Acumulado en Honduras de 2020 al I semestre de 2026",
           source: "BCH",
           badge: "2020 – I Sem. 2026",
-          subtitle: "Inversión Extranjera Directa acumulada en Honduras",
+          subtitle: "Inversión Extranjera Directa acumulada de 2020 al I semestre de 2026",
           panel: { title: "IED acumulada", cut: "2020 – I semestre 2026", marker: "USD 5,688 M" },
         },
         {
@@ -880,7 +880,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           description: "Cumulative in Honduras from 2020 to H1 2026",
           source: "BCH",
           badge: "2020 – H1 2026",
-          subtitle: "Cumulative foreign direct investment in Honduras",
+          subtitle: "Cumulative foreign direct investment from 2020 to H1 2026",
           panel: { title: "Cumulative FDI", cut: "2020 – H1 2026", marker: "USD 5,688 M" },
         },
         {
