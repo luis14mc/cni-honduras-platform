@@ -181,7 +181,7 @@ test("strategic partnership shows the seven pillars as a tile grid", async ({ pa
     "Conexiones estratégicas", "Promoción de oferta exportable", "Respaldo gubernamental", "Posicionamiento país",
   ]);
   await expect(section.getByRole("link", { name: "Conocer la CNI" })).toHaveAttribute("href", "/cni");
-  for (const [width, columns] of [[360, 1], [768, 4], [1440, 4]]) {
+  for (const [width, columns] of [[360, 1], [768, 2], [1440, 3]]) {
     await page.setViewportSize({ width, height: 900 });
     const list = section.getByRole("list");
     const layout = await list.evaluate((node) => ({
