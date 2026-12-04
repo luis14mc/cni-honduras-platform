@@ -15,6 +15,9 @@ const pillarIcons = [
   "07-posicionamiento-pais",
 ] as const;
 
+/** Filas alternadas angosta/ancha (5 columnas en escritorio); el último pilar ocupa todo el ancho. */
+const tileSpans = ["lg:col-span-2", "lg:col-span-3", "lg:col-span-3", "lg:col-span-2", "lg:col-span-2", "lg:col-span-3", "lg:col-span-5"];
+
 export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partnership"]; href: string }) {
   return (
     <section aria-labelledby="home-partnership-title" className={cn("bg-white text-cni-primary", layout.section)}>
@@ -28,28 +31,26 @@ export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partne
           </Link>
         </div>
 
-        <ol role="list" className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol role="list" className="mt-12 grid grid-cols-1 gap-1 lg:grid-cols-5">
           {copy.pillars.map((title, index) => (
             <li
               key={pillarIcons[index]}
               className={cn(
-                "group flex min-h-44 flex-col justify-between border border-cni-primary/10 bg-gradient-to-br from-white via-white to-[#EEF2F7] p-6 transition-colors hover:border-cni-primary/25",
-                index === copy.pillars.length - 1 && "sm:col-span-2 lg:col-span-3",
+                "group flex min-h-48 flex-col justify-center bg-gradient-to-br from-white via-[#F7F9FC] to-[#E9EEF5] p-8 transition-colors duration-300 hover:from-cni-primary hover:via-cni-primary hover:to-[#1b2048] md:p-10",
+                tileSpans[index],
               )}
             >
               <Image
                 src={`/home_index/socio-estrategico/${pillarIcons[index]}.webp`}
                 alt=""
-                width={56}
-                height={56}
-                className="size-12 object-contain motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                width={48}
+                height={48}
+                className="size-10 object-contain"
               />
-              <div className="mt-6">
-                <span aria-hidden="true" className="font-display text-sm font-bold tabular-nums text-[#16744F]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className={cn(t.h3Card, "mt-1 uppercase tracking-tight")}>{title}</h3>
-              </div>
+              <span aria-hidden="true" className="mt-5 font-display text-xs font-bold tabular-nums text-[#16744F] transition-colors group-hover:text-[#29AB85]">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h3 className={cn(t.h3Card, "mt-1 uppercase tracking-tight transition-colors group-hover:text-white md:text-xl")}>{title}</h3>
             </li>
           ))}
         </ol>
