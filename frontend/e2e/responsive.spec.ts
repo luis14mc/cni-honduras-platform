@@ -62,13 +62,13 @@ test.describe("responsive critical", () => {
 for (const { route, title, values, period } of [
   {
     route: "/", title: "Clima de Inversión",
-    values: ["#1 en Centroamérica", "USD 5,688 millones", "#2 en Centroamérica"],
-    period: "Acumulado en Honduras · actualizado al I semestre 2026",
+    values: ["#1 en Centroamérica", "USD 5,688 millones", "#1 en Centroamérica"],
+    period: "Acumulado en Honduras de 2020 al I semestre de 2026",
   },
   {
     route: "/en", title: "Investment Climate",
-    values: ["#1 in Central America", "USD 5,688 million", "#2 in Central America"],
-    period: "Cumulative in Honduras · updated to H1 2026",
+    values: ["#1 in Central America", "USD 5,688 million", "#1 in Central America"],
+    period: "Cumulative in Honduras from 2020 to H1 2026",
   },
 ]) {
   test(`Home investment climate at three widths (${route})`, async ({ page }) => {
