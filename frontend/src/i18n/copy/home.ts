@@ -310,7 +310,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           summary: "Red que conecta los centros productivos con mercados regionales e internacionales.",
           tag: "Red logística nacional",
           chips: [{ value: "7", label: "Viales" }, { value: "6", label: "Puertos" }, { value: "4", label: "Aerop." }, { value: "1", label: "Nacional" }],
-          footer: [{ value: "7", label: "corredores viales" }, { value: "6", label: "puertos", accent: true }],
+          footer: [{ value: "7", label: "corredores viales" }, { value: "6", label: "puertos", accent: true }, { value: "4", label: "aeropuertos internacionales" }, { value: "1", label: "aeropuerto nacional" }],
         },
         {
           title: "Puerto Cortés: activo estratégico para el comercio regional",
@@ -662,7 +662,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           summary: "A network linking production hubs with regional and international markets.",
           tag: "National logistics network",
           chips: [{ value: "7", label: "Roads" }, { value: "6", label: "Ports" }, { value: "4", label: "Airports" }, { value: "1", label: "National" }],
-          footer: [{ value: "7", label: "road corridors" }, { value: "6", label: "ports", accent: true }],
+          footer: [{ value: "7", label: "road corridors" }, { value: "6", label: "ports", accent: true }, { value: "4", label: "international airports" }, { value: "1", label: "national airport" }],
         },
         {
           title: "Puerto Cortés: a strategic asset for regional trade",
