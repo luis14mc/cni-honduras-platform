@@ -62,12 +62,12 @@ test.describe("responsive critical", () => {
 for (const { route, title, values, period } of [
   {
     route: "/", title: "Clima de Inversión",
-    values: ["#1 en Centroamérica", "USD 5,688 millones", "#1 en Centroamérica"],
+    values: ["#1 en Centroamérica", "USD 5,688 millones", "#2 en LATAM"],
     period: "Acumulado en Honduras de 2020 al I semestre de 2026",
   },
   {
     route: "/en", title: "Investment Climate",
-    values: ["#1 in Central America", "USD 5,688 million", "#1 in Central America"],
+    values: ["#1 in Central America", "USD 5,688 million", "#2 in LATAM"],
     period: "Cumulative in Honduras from 2020 to H1 2026",
   },
 ]) {
