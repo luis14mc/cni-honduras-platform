@@ -13,7 +13,6 @@ import { HomeFigures } from "./home/HomeFigures";
 import { HomeStrategicSectors } from "./home/HomeStrategicSectors";
 import { HomePartnershipBenefits } from "./home/HomePartnershipBenefits";
 import { HomeStrategicAllies } from "./home/HomeStrategicAllies";
-import { HomeSuccessStories } from "./home/HomeSuccessStories";
 import { HomeNews } from "./home/HomeNews";
 
 export function HomePageView(props: HomePageProps) {
@@ -26,11 +25,6 @@ export function HomePageView(props: HomePageProps) {
     shell,
     sectorsStatus,
     sectorsData,
-    featuredStoriesStatus,
-    testimonialsCopy,
-    countryLabel,
-    testimonialCards,
-    caseHref,
     latestNewsStatus,
     visibleNews,
     prensaCopy,
@@ -85,7 +79,6 @@ export function HomePageView(props: HomePageProps) {
       <HomeStrategicAllies locale={locale} />
 
       {/* 10. Casos de Éxito — feature editorial + cards secundarios */}
-      <HomeSuccessStories locale={locale} featuredStoriesStatus={featuredStoriesStatus} L={L} shell={shell} testimonialsCopy={testimonialsCopy} countryLabel={countryLabel} testimonialCards={testimonialCards} caseHref={caseHref} />
 
       {/* 11. CNI al día — últimas noticias */}
       <HomeNews locale={locale} latestNewsStatus={latestNewsStatus} L={L} visibleNews={visibleNews} prensaCopy={prensaCopy} />

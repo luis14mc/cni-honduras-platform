@@ -35,7 +35,8 @@ export function useHomePage({
 }: HomePageProps) {
   const hc = homeCopy[locale];
   const L = (path: string) => withLocale(locale, path);
-  const visibleNews = latestNews.slice(0, 3);
+  // El home muestra solo la noticia más reciente; el resto vive en /prensa.
+  const visibleNews = latestNews.slice(0, 1);
   const shell = ledgerHomeShell();
 
   const sectorsData = useMemo(() => {
