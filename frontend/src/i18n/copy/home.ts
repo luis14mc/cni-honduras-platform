@@ -138,7 +138,6 @@ export type HomeCopy = {
     eyebrow: string;
     title: string;
     description: string;
-    sourcesBadge: string;
     sourceLabel: string;
     indicators: ReadonlyArray<{
       id: "business" | "fdi" | "english";
@@ -464,7 +463,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       eyebrow: "Indicadores clave",
       title: "Clima de Inversión",
       description: "Tres indicadores estratégicos que reflejan la competitividad operativa, el respaldo de capital extranjero y el talento bilingüe de Honduras.",
-      sourcesBadge: "Datos oficiales: TMF Group · BCH · EF EPI",
       sourceLabel: "Fuente",
       indicators: [
         {
@@ -789,7 +787,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       eyebrow: "Key indicators",
       title: "Investment Climate",
       description: "Three strategic indicators reflecting Honduras' operational competitiveness, foreign capital backing and bilingual talent.",
-      sourcesBadge: "Official data: TMF Group · BCH · EF EPI",
       sourceLabel: "Source",
       indicators: [
         {
