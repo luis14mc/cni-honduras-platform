@@ -15,8 +15,8 @@ const pillarIcons = [
   "07-posicionamiento-pais",
 ] as const;
 
-/** Filas alternadas angosta/ancha (5 columnas en escritorio); el último pilar ocupa todo el ancho. */
-const tileSpans = ["lg:col-span-2", "lg:col-span-3", "lg:col-span-3", "lg:col-span-2", "lg:col-span-2", "lg:col-span-3", "lg:col-span-5"];
+/** Escalera: el bloque izquierdo crece fila a fila (4 → 6 → 8 de 12 columnas) y el último cubre todo el ancho. */
+const tileSpans = ["lg:col-span-4", "lg:col-span-8", "lg:col-span-6", "lg:col-span-6", "lg:col-span-8", "lg:col-span-4", "lg:col-span-12"];
 
 export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partnership"]; href: string }) {
   return (
@@ -31,15 +31,16 @@ export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partne
           </Link>
         </div>
 
-        <ol role="list" className="mt-12 grid grid-cols-1 gap-1 lg:grid-cols-5">
+        <ol role="list" className="mt-12 grid grid-cols-1 gap-1 lg:grid-cols-12">
           {copy.pillars.map((title, index) => (
             <li
               key={pillarIcons[index]}
               className={cn(
-                "group flex min-h-48 flex-col justify-center bg-gradient-to-br from-white via-[#F7F9FC] to-[#E9EEF5] p-8 transition-colors duration-300 hover:from-cni-primary hover:via-cni-primary hover:to-[#1b2048] md:p-10",
+                "group relative isolate flex min-h-48 flex-col justify-center overflow-hidden bg-gradient-to-br from-white via-[#F7F9FC] to-[#E9EEF5] p-8 md:p-10",
                 tileSpans[index],
               )}
             >
+              <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-cni-primary to-[#1b2048] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               <Image
                 src={`/home_index/socio-estrategico/${pillarIcons[index]}.webp`}
                 alt=""
