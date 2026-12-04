@@ -81,7 +81,7 @@ function EnglishPanel({ panel, lead }: { panel: Indicator["panel"]; lead: string
       <div className="mt-3 flex items-center gap-4">
         <div aria-hidden="true" className="relative grid size-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${GREEN} 0 85%, #e2e8f0 85% 100%)` }}>
           <div className="grid size-14 place-items-center rounded-full bg-white text-center leading-none">
-            <span className="font-display text-xl font-extrabold">{lead}</span>
+            <span className="font-display text-xl font-extrabold">{panel.ringValue ?? lead}</span>
             <span className="text-[9px] font-semibold text-slate-500">{panel.ring}</span>
           </div>
         </div>
