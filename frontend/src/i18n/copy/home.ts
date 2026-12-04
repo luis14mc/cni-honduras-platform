@@ -56,7 +56,6 @@ export type HomeCopy = {
     fullForm: string;
   };
   porque: {
-    eyebrow: string;
     title: string;
     description: string;
     cta: string;
@@ -157,7 +156,6 @@ export type HomeCopy = {
     eyebrow: string;
     title: string;
     description: string;
-    sourcesBadge: string;
     sourceLabel: string;
     indicators: ReadonlyArray<{
       id: "business" | "fdi" | "english";
@@ -287,7 +285,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       fullForm: "Formulario completo en Asesoría",
     },
     porque: {
-      eyebrow: "Ventajas competitivas · CNI Honduras",
       title: "Razones para invertir en Honduras",
       description: "Seis pilares estratégicos que consolidan al país como plataforma logística, productiva y de talento competitivo en las Américas.",
       cta: "Conoce más",
@@ -312,7 +309,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           kicker: "Red intermodal",
           summary: "Red que conecta los centros productivos con mercados regionales e internacionales.",
           tag: "Red logística nacional",
-          chips: [{ value: "7", label: "Viales" }, { value: "6", label: "Puertos" }, { value: "4", label: "Aerop. int." }, { value: "1", label: "Nacional" }],
+          chips: [{ value: "7", label: "Viales" }, { value: "6", label: "Puertos" }, { value: "4", label: "Aerop." }, { value: "1", label: "Nacional" }],
           footer: [{ value: "7", label: "corredores viales" }, { value: "6", label: "puertos", accent: true }],
         },
         {
@@ -512,7 +509,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       eyebrow: "Indicadores clave",
       title: "Clima de Inversión",
       description: "Tres indicadores estratégicos que reflejan la competitividad operativa, el respaldo de capital extranjero y el talento bilingüe de Honduras.",
-      sourcesBadge: "Datos oficiales: TMF Group · BCH · EF EPI",
       sourceLabel: "Fuente",
       indicators: [
         {
@@ -641,7 +637,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       fullForm: "Full form on Advisory",
     },
     porque: {
-      eyebrow: "Competitive advantages · CNI Honduras",
       title: "Reasons to invest in Honduras",
       description: "Six strategic pillars that make the country a logistics, production and competitive-talent platform in the Americas.",
       cta: "Learn more",
@@ -666,7 +661,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           kicker: "Intermodal network",
           summary: "A network linking production hubs with regional and international markets.",
           tag: "National logistics network",
-          chips: [{ value: "7", label: "Roads" }, { value: "6", label: "Ports" }, { value: "4", label: "Intl. airports" }, { value: "1", label: "National" }],
+          chips: [{ value: "7", label: "Roads" }, { value: "6", label: "Ports" }, { value: "4", label: "Airports" }, { value: "1", label: "National" }],
           footer: [{ value: "7", label: "road corridors" }, { value: "6", label: "ports", accent: true }],
         },
         {
@@ -866,7 +861,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       eyebrow: "Key indicators",
       title: "Investment Climate",
       description: "Three strategic indicators reflecting Honduras' operational competitiveness, foreign capital backing and bilingual talent.",
-      sourcesBadge: "Official data: TMF Group · BCH · EF EPI",
       sourceLabel: "Source",
       indicators: [
         {
