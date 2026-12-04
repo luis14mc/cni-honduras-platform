@@ -132,7 +132,7 @@ test("highlights the most specific navigation group on desktop and mobile", asyn
   }
 });
 
-for (const { route, heading, cta, href, lastValue, highlights } of [
+for (const { route, heading, href, lastValue, highlights } of [
   {
     route: "/", heading: "Razones para invertir en Honduras", cta: "Conoce más",
     href: "/invertir/por-que-honduras", lastValue: "Zonas Libres", highlights: ["41 mercados", "1,249 millones"],
@@ -142,33 +142,36 @@ for (const { route, heading, cta, href, lastValue, highlights } of [
     href: "/en/invest/why-honduras", lastValue: "Free Zones", highlights: ["41 markets", "1.249 billion"],
   },
 ]) {
-  test(`Home investment reasons at three widths (${route})`, async ({ page }) => {
+  test(`Home investment reasons carousel at three widths (${route})`, async ({ page }) => {
     await page.goto(route);
     const section = page.getByRole("region", { name: heading });
     await expect(section.getByRole("heading", { level: 2 })).toHaveText(heading);
     await expect(section.getByRole("heading", { level: 3 })).toHaveCount(6);
-    await expect(section.locator("li p:first-of-type")).toHaveText(["41", "6", "14 m", "3.8%", "+10 M", lastValue]);
+    await expect(section.getByText(lastValue, { exact: true }).first()).toBeAttached();
     await expect(section.locator("li strong")).toHaveCount(0);
-    await expect(section.getByRole("link", { name: cta })).toHaveAttribute("href", href);
+    const titleLinks = section.getByRole("heading", { level: 3 }).getByRole("link");
+    await expect(titleLinks).toHaveCount(6);
+    await expect(titleLinks.first()).toHaveAttribute("href", href);
 
-    const grid = section.locator("ol");
-    for (const [width, columns] of [[360, 1], [768, 2], [1440, 3]]) {
+    const track = section.getByRole("list").first();
+    for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      const layout = await grid.evaluate((element) => ({
-        columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      const layout = await track.evaluate((element) => ({
         cardHeights: Array.from(element.children, (card) => card.getBoundingClientRect().height),
-        titleLines: Array.from(element.querySelectorAll("h3"), title => title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight)),
-        labelLines: Array.from(element.querySelectorAll("li p:nth-of-type(2)"), label => label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight)),
-        overflow: element.scrollWidth - element.clientWidth,
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        scrollable: element.scrollWidth > element.clientWidth,
       }));
-      expect(layout.columns).toBe(columns);
       expect(Math.max(...layout.cardHeights) - Math.min(...layout.cardHeights)).toBeLessThan(1);
-      expect(Math.max(...layout.titleLines)).toBeLessThanOrEqual(2.01);
-      expect(Math.max(...layout.labelLines)).toBeLessThanOrEqual(1.01);
-      expect(layout.overflow).toBeLessThanOrEqual(1);
+      expect(layout.pageOverflow).toBeLessThanOrEqual(1);
+      expect(layout.scrollable).toBe(true);
     }
 
-    await section.getByRole("link", { name: cta }).click();
+    const [prev, next] = await section.getByRole("button").all();
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect(prev).toBeEnabled();
+
+    await titleLinks.first().click();
     const detail = page.getByRole("region", { name: heading });
     await expect(detail.getByRole("heading", { level: 3 })).toHaveCount(6);
     await expect(detail.locator("div > p").first().locator("strong")).toHaveText(highlights);
