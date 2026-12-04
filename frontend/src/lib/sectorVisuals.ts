@@ -10,13 +10,12 @@ export type DisplaySector = Omit<SectorCopy, "slug"> & { slug: string; logo?: st
 
 const NEUTRAL = "#252A58";
 
-export function sectorPalette({ slug, color_hex, logo }: SectorVisual) {
+export function sectorPalette({ slug, color_hex }: SectorVisual) {
   const supplied = color_hex?.trim();
-  const builtInArtwork = !logo?.trim() && Boolean(SECTOR_ACCENTS[slug]);
-  // El ícono propio de cada sector trae su color: si no se subió un logo en Django, el color sigue al ícono.
-  const accent = !builtInArtwork && supplied && /^#[0-9a-f]{6}$/i.test(supplied)
-    ? supplied
-    : SECTOR_ACCENTS[slug]?.accent ?? NEUTRAL;
+  // Los seis sectores oficiales usan siempre su color institucional (es el de sus íconos);
+  // el color de Django solo aplica a sectores nuevos.
+  const accent = SECTOR_ACCENTS[slug]?.accent
+    ?? (supplied && /^#[0-9a-f]{6}$/i.test(supplied) ? supplied : NEUTRAL);
   return { accent, soft: `${accent}1A`, border: `${accent}59` };
 }
 
