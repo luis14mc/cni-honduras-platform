@@ -110,10 +110,10 @@ test("highlights the most specific navigation group on desktop and mobile", asyn
   const cases = [
     ["/portafolio/casos", "Vivir en Honduras"],
     ["/portafolio", "Crecer en Honduras"],
-    ["/portafolio/mapa", "Mapa de Inversión"],
+    ["/portafolio/mapa", "Mapa interactivo"],
     ["/en/portfolio/success-stories", "Live in Honduras"],
     ["/en/portfolio", "Grow in Honduras"],
-    ["/en/portfolio/map", "Investment Map"],
+    ["/en/portfolio/map", "Interactive map"],
   ] as const;
 
   for (const [route, active] of cases) {
