@@ -156,12 +156,19 @@ export type HomeCopy = {
   investmentClimate: {
     eyebrow: string;
     title: string;
+    description: string;
+    sourcesBadge: string;
+    sourceLabel: string;
     indicators: ReadonlyArray<{
       id: "business" | "fdi" | "english";
       title: string;
       value: string;
       description: string;
       source: string;
+      badge: string;
+      subtitle: string;
+      /** Textos del panel visual de cada tarjeta. */
+      panel: Record<string, string>;
     }>;
   };
 };
@@ -504,6 +511,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     investmentClimate: {
       eyebrow: "Indicadores clave",
       title: "Clima de Inversión",
+      description: "Tres indicadores estratégicos que reflejan la competitividad operativa, el respaldo de capital extranjero y el talento bilingüe de Honduras.",
+      sourcesBadge: "Datos oficiales: TMF Group · BCH · EF EPI",
+      sourceLabel: "Fuente",
       indicators: [
         {
           id: "business",
@@ -511,6 +521,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           value: "#1 en Centroamérica",
           description: "País menos complejo de la región para hacer negocios: puesto 65 de 81 jurisdicciones en el GCBI (en este índice, una posición más baja indica menor complejidad).",
           source: "TMF Group, Global Business Complexity Index",
+          badge: "GCBI · 65 / 81",
+          subtitle: "Menor complejidad regulatoria y operativa de la región",
+          panel: { title: "Posición global GCBI", position: "Puesto 65 de 81", start: "1 · Mayor complejidad", end: "81 · Menor complejidad", marker: "Honduras · Puesto 65" },
         },
         {
           id: "fdi",
@@ -518,6 +531,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           value: `USD ${formattedAccumulatedFdi} millones`,
           description: "Acumulado en Honduras · actualizado al I semestre 2026",
           source: "BCH",
+          badge: "I Sem. 2026",
+          subtitle: "Inversión Extranjera Directa acumulada en Honduras",
+          panel: { title: "IED acumulada", cut: "Corte: I semestre 2026", marker: "USD 5,688 M" },
         },
         {
           id: "english",
@@ -525,6 +541,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           value: "#2 en Centroamérica",
           description: "Más de 830 centros educativos bilingües con una matrícula promedio anual de 14 mil estudiantes.",
           source: "EF English Proficiency Index 2025",
+          badge: "EF EPI 2025",
+          subtitle: "Capital humano bilingüe en Centroamérica",
+          panel: { title: "Capacidad bilingüe nacional", rank: "Top 2 regional", ring: "C.A.", centers: "+830 centros educativos", centersHint: "Red nacional bilingüe", students: "14 mil estudiantes / año", studentsHint: "Matrícula promedio anual" },
         },
       ],
     },
@@ -846,6 +865,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     investmentClimate: {
       eyebrow: "Key indicators",
       title: "Investment Climate",
+      description: "Three strategic indicators reflecting Honduras' operational competitiveness, foreign capital backing and bilingual talent.",
+      sourcesBadge: "Official data: TMF Group · BCH · EF EPI",
+      sourceLabel: "Source",
       indicators: [
         {
           id: "business",
@@ -853,6 +875,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           value: "#1 in Central America",
           description: "Least complex country in the region to do business: ranked 65 of 81 jurisdictions in the GCBI (a lower position means less complexity).",
           source: "TMF Group, Global Business Complexity Index",
+          badge: "GCBI · 65 / 81",
+          subtitle: "Lowest regulatory and operational complexity in the region",
+          panel: { title: "GCBI global position", position: "Ranked 65 of 81", start: "1 · Most complex", end: "81 · Least complex", marker: "Honduras · Rank 65" },
         },
         {
           id: "fdi",
@@ -860,6 +885,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           value: `USD ${formattedAccumulatedFdi} million`,
           description: "Cumulative in Honduras · updated to H1 2026",
           source: "BCH",
+          badge: "H1 2026",
+          subtitle: "Cumulative foreign direct investment in Honduras",
+          panel: { title: "Cumulative FDI", cut: "As of H1 2026", marker: "USD 5,688 M" },
         },
         {
           id: "english",
@@ -867,6 +895,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           value: "#2 in Central America",
           description: "Over 830 bilingual schools with an average annual enrollment of 14,000 students.",
           source: "EF English Proficiency Index 2025",
+          badge: "EF EPI 2025",
+          subtitle: "Bilingual human capital in Central America",
+          panel: { title: "National bilingual capacity", rank: "Top 2 regional", ring: "C.A.", centers: "830+ schools", centersHint: "National bilingual network", students: "14k students / year", studentsHint: "Average annual enrollment" },
         },
       ],
     },
