@@ -68,7 +68,7 @@ export function HomeStrategicSectors({
                 />
 
                 <div
-                  className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-[0.08]"
+                  className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-[0.35]"
                   aria-hidden
                 >
                   <Image src={sector.img} alt="" fill sizes="33vw" className="object-cover" />
@@ -82,7 +82,7 @@ export function HomeStrategicSectors({
                   <div
                     className="mb-6 flex h-[100px] w-[100px] md:h-[112px] md:w-[112px] items-center justify-center rounded-2xl border-2 transition-transform duration-300 group-hover:scale-105"
                     style={{
-                      backgroundColor: `${sector.accent}18`,
+                      backgroundColor: "#FFFFFF",
                       borderColor: `${sector.accent}40`,
                     }}
                   >

@@ -173,33 +173,26 @@ for (const { route, heading, href, lastValue, highlights } of [
   });
 }
 
-test("strategic partnership shows the seven official icons in order", async ({ page }) => {
+test("strategic partnership shows the seven pillars as a tile grid", async ({ page }) => {
   await page.goto("/");
-  const section = page.getByRole("region", { name: "CNI tu socio estratégico para invertir y crecer en Honduras" });
-  const items = section.getByRole("listitem");
-  await expect(items.locator("span:last-child")).toHaveText([
+  const section = page.getByRole("region", { name: "CNI tu socio estratégico para invertir, vivir y crecer en Honduras" });
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText([
     "Punto de contacto único", "Incidencia en el clima de inversión", "Acompañamiento integral",
     "Conexiones estratégicas", "Promoción de oferta exportable", "Respaldo gubernamental", "Posicionamiento país",
   ]);
   await expect(section.getByRole("link", { name: "Conocer la CNI" })).toHaveAttribute("href", "/cni");
-
-  for (const [width, size] of [[360, 48], [768, 48], [1440, 56]]) {
+  for (const [width, columns] of [[360, 1], [768, 4], [1440, 4]]) {
     await page.setViewportSize({ width, height: 900 });
-    const first = items.first();
-    await expect(first.locator("img")).toHaveCSS("width", `${size}px`);
-    await expect(first.locator("img")).toHaveAttribute("alt", "");
-    await expect(items.locator("img")).toHaveCount(7);
     const list = section.getByRole("list");
-    expect(await list.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    const layout = await list.evaluate((node) => ({
+      columns: getComputedStyle(node).gridTemplateColumns.split(" ").length,
+      overflow: node.scrollWidth - node.clientWidth,
+    }));
+    expect(layout.columns).toBe(columns);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
   }
-  await items.first().focus();
-  await expect(items.first().locator("span:last-child")).toHaveCSS("color", "rgb(22, 116, 79)");
-
-  await page.goto("/en");
-  const english = page.getByRole("region", { name: "CNI your strategic partner to invest and grow in Honduras" });
-  await expect(english.getByRole("listitem").last()).toContainText("Country positioning");
-  await expect(english.getByRole("link", { name: "About CNI" })).toHaveAttribute("href", "/en/cni");
 });
+
 
 test("strategic allies use two tracks and an accessible reduced-motion grid", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

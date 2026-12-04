@@ -492,7 +492,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     },
     partnership: {
       titleStart: "CNI tu socio estratégico para",
-      titleAccent: "invertir y crecer",
+      titleAccent: "invertir, vivir y crecer",
       titleEnd: "en Honduras",
       cta: "Conocer la CNI",
       pillars: [
@@ -844,7 +844,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     },
     partnership: {
       titleStart: "CNI your strategic partner to",
-      titleAccent: "invest and grow",
+      titleAccent: "invest, live and grow",
       titleEnd: "in Honduras",
       cta: "About CNI",
       pillars: [

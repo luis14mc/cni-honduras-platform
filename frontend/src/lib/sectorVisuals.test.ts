@@ -20,6 +20,7 @@ describe("sector presentation", () => {
   it("uses artwork by slug and neutral fallbacks for a new sector", () => {
     expect(sectorLogo({ slug: "energia" })).toMatch(/\/icons\/sectors\//);
     expect(sectorPalette({ slug: "energia" }).accent).toBe("#F7BF06");
+    expect(sectorPalette({ slug: "infraestructura", color_hex: "#5F6B75" }).accent).toBe("#F98639");
     expect(sectorLogo({ slug: "new-sector" })).toBeNull();
     expect(sectorPalette({ slug: "new-sector", color_hex: "url()" }).accent).toBe("#252A58");
     expect(sectorPhoto({ slug: "new-sector" })).toBe("/images/hero/home/honduras.webp");
