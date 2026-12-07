@@ -1,11 +1,22 @@
 import { expect, test } from "@playwright/test";
 
 test("downloads a free file and records the download event", async ({ page }) => {
-  await page.goto("/recursos");
-  await page.getByRole("link", { name: /Guías/ }).click();
-  await page.evaluate(() => window.addEventListener("file_download", (event) => {
+  await page.addInitScript(() => window.addEventListener("file_download", (event) => {
     document.body.dataset.downloadSlug = (event as CustomEvent<{ slug: string }>).detail.slug;
   }));
+  await page.goto("/recursos");
+  await page.getByRole("link", { name: /Guías/ }).click();
+
+  // Confirm the catalog is interactive before clicking the server-rendered download link.
+  const search = page.getByRole("searchbox");
+  const gatedTitle = page.getByRole("heading", { name: "Guía restringida" });
+  await expect(gatedTitle).toBeVisible();
+  await expect(async () => {
+    await search.clear();
+    await search.fill("Guía libre");
+    await expect(gatedTitle).toHaveCount(0, { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+
   const row = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Guía libre" }) });
   const download = page.waitForEvent("download");
   await row.getByRole("link", { name: "Abrir" }).click();
