@@ -27,13 +27,8 @@ const photoAlt = {
   },
 } satisfies Record<string, Record<Locale, string>>;
 
-export function homeSectorPhoto(slug: string, locale: Locale) {
-  if (!Object.hasOwn(photoAlt, slug)) return null;
-
-  return {
-    src: `/sectores/${slug}-960.webp`,
-    alt: photoAlt[slug as keyof typeof photoAlt][locale],
-  };
+export function homeSectorPhotoSrc(slug: string) {
+  return Object.hasOwn(photoAlt, slug) ? `/sectores/${slug}-960.webp` : null;
 }
 
 export function homeSectorPhotoAlt(slug: keyof typeof photoAlt, locale: Locale) {
