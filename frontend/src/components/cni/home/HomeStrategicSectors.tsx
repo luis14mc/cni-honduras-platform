@@ -55,6 +55,18 @@ export function HomeStrategicSectors({
                   ["--sector-accent" as string]: sector.accent,
                 }}
               >
+                {sector.photo && (
+                  <div className="relative -mx-7 -mt-7 mb-6 aspect-video overflow-hidden md:-mx-8 md:-mt-8">
+                    <Image
+                      src={sector.photo.src}
+                      alt={sector.photo.alt}
+                      fill
+                      sizes="(min-width: 1536px) calc((96rem - 7rem) / 3), (min-width: 1024px) calc((100vw - 7rem) / 3), (min-width: 640px) calc((100vw - 5.5rem) / 2), calc(100vw - 4rem)"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+
                 <div
                   className="absolute left-0 top-8 bottom-8 w-1.5 rounded-r-full transition-all duration-300 group-hover:top-6 group-hover:bottom-6 group-hover:w-2"
                   style={{ backgroundColor: sector.accent }}
@@ -66,17 +78,6 @@ export function HomeStrategicSectors({
                   style={{ backgroundColor: sector.accent }}
                   aria-hidden
                 />
-
-                <div
-                  className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-[0.08]"
-                  aria-hidden
-                >
-                  <Image src={sector.img} alt="" fill sizes="33vw" className="object-cover" />
-                  <div
-                    className="absolute inset-0"
-                    style={{ background: `linear-gradient(135deg, ${sector.accent}33 0%, transparent 55%)` }}
-                  />
-                </div>
 
                 <div className="relative flex flex-1 flex-col pl-4">
                   <div

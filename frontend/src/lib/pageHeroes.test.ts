@@ -8,7 +8,7 @@ describe("architectural rule: page heroes are static", () => {
   it("home hero uses public static assets only", () => {
     expect(PAGE_HEROES.home.images).toEqual(HOME_HERO_IMAGES);
     for (const src of PAGE_HEROES.home.images) {
-      expect(src.startsWith("/images/")).toBe(true);
+      expect(src.startsWith("/sectores/")).toBe(true);
       expect(isCmsMediaHeroUrl(src)).toBe(false);
     }
   });
