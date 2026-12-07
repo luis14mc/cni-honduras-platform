@@ -96,7 +96,7 @@
   color: var(--al-mist);
 }
 
-/* Hero “INVERTIR, CRECER Y VIVIR” + “Honduras” en cifras — verde oscuro */
+/* El Hero «INVERTIR, VIVIR Y CRECER» usa el verde institucional. Este remapeo aplica a otros títulos con text-cni-gold. */
 .theme-architectural-ledger section.bg-cni-primary h1 .text-cni-gold,
 .theme-architectural-ledger section.bg-cni-primary h2 > span.text-cni-gold {
   color: var(--al-teal) !important;

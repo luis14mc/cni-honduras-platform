@@ -51,7 +51,7 @@ export function HomeHeroSection({ locale, title }: Props) {
     >
       <div className="absolute inset-0 z-0">
         <StaticHeroSlides locale={locale} />
-        <div className="absolute inset-0 bg-black/65" />
+        <div className="absolute inset-0 bg-black/75" />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-8">

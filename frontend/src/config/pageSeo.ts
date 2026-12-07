@@ -12,8 +12,8 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     ogImage: designImages.home.heroCoast,
     enMirror: "/en",
     title: {
-      es: "CNI Honduras · Invierte, Crece y Vive en Honduras",
-      en: "CNI Honduras · Invest, Grow and Live in Honduras",
+      es: "CNI Honduras · Invierte, Vive y Crece en Honduras",
+      en: "CNI Honduras · Invest, Live and Grow in Honduras",
     },
     description: {
       es: "Portal oficial del Consejo Nacional de Inversiones de Honduras. Sectores estratégicos, ventajas competitivas y acompañamiento institucional gratuito para Inversión Extranjera Directa.",

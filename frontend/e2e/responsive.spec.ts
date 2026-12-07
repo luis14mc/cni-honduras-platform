@@ -59,6 +59,43 @@ test.describe("responsive critical", () => {
   });
 });
 
+for (const [route, tagline] of [["/", "INVERTIR, VIVIR Y CRECER"], ["/en", "INVEST, LIVE AND GROW"]]) {
+  test(`home Hero uses the institutional green tagline with AA contrast (${route})`, async ({ page }) => {
+    await page.goto(route);
+    const hero = page.locator("section").filter({ has: page.locator(".hero-slide") });
+    const taglineText = hero.getByText(tagline, { exact: true });
+    const slides = hero.locator(".hero-slide");
+    await expect(slides).toHaveCount(4);
+    await expect(taglineText).toHaveCSS("color", "rgb(53, 169, 99)");
+    const overlay = slides.last().locator("..").locator(":scope > div").last();
+    const rgba = await overlay.evaluate(el => getComputedStyle(el).backgroundColor);
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(taglineText).toBeVisible();
+      const ratio = await taglineText.evaluate((el, overlayColor) => {
+        const ctx = document.createElement("canvas").getContext("2d")!;
+        const luminance = () => {
+          const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(channel => {
+            const s = channel / 255;
+            return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        ctx.fillStyle = getComputedStyle(el).color;
+        ctx.fillRect(0, 0, 1, 1);
+        const text = luminance();
+        // White before the overlay bounds the brightest possible pixel of any slide.
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = overlayColor;
+        ctx.fillRect(0, 0, 1, 1);
+        return (text + 0.05) / (luminance() + 0.05);
+      }, rgba);
+      expect(ratio).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
 for (const { route, title, values, period } of [
   {
     route: "/", title: "Clima de Inversión",
