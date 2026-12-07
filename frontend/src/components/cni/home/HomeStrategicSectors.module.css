@@ -1,3 +1,8 @@
+.card,
+.label {
+  background-color: white;
+}
+
 .photo {
   position: absolute;
   inset: 0;
@@ -21,6 +26,10 @@
     inset: 0;
     background-color: rgb(37 42 88 / 70%);
     content: "";
+  }
+
+  .withPhoto:is(:hover, :focus-visible) .label {
+    background-color: transparent;
   }
 
   .withPhoto:is(:hover, :focus-visible) :is(.foreground, .icon) {
