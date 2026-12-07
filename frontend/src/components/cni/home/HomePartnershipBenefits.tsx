@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 import type { HomeCopy } from "@/src/i18n/copy/home";
-import { cn } from "@/src/lib/utils";
 import { layout, type as t } from "@/src/lib/typography";
 
 const pillarIcons = [
