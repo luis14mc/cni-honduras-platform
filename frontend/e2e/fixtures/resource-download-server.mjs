@@ -23,6 +23,16 @@ const documents = [
 const articleSlug = "inversion-productiva-prueba";
 const articleTitles = { es: "Impulso a la inversión productiva", en: "Supporting productive investment" };
 const sector = { id: 1, name: "Turismo", slug: "turismo", order: 1, is_active: true };
+const strategicSectors = [
+  sector,
+  ...[
+    ["agroindustria", "Agroindustria"], ["energia", "Energía"], ["infraestructura", "Infraestructura"],
+    ["logistica", "Logística y transporte"], ["manufactura", "Manufactura"],
+  ].map(([slug, name], index) => ({
+    id: index + 2, slug, name, order: index + 2, is_active: true,
+    short_description: index === 0 ? "Oportunidades de inversión en procesamiento de alimentos." : "",
+  })),
+];
 const department = { id: 5, name: "Cortés", slug: "cortes", code: "05", is_active: true };
 
 async function readJson(request) {
@@ -59,7 +69,7 @@ createServer(async (request, response) => {
     cover_image_url: "/media/media/media_assets/2026/11/portafolio.webp",
     investment_amount: "1200000", phase: "pre_feasibility",
   }]);
-  if (pathname === "/api/v1/investment/sectors/") return json(response, [sector]);
+  if (pathname === "/api/v1/investment/sectors/") return json(response, strategicSectors);
   if (pathname === "/api/v1/investment/map-summary/" || pathname === "/api/v1/investment/map-items/") {
     return json(response, []);
   }

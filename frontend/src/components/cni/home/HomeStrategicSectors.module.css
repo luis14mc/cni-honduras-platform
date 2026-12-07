@@ -28,16 +28,8 @@
     content: "";
   }
 
-  .withPhoto:is(:hover, :focus-visible) .label {
-    background-color: transparent;
-  }
-
-  .withPhoto:is(:hover, :focus-visible) :is(.foreground, .icon) {
+  .withPhoto:is(:hover, :focus-visible) .foreground {
     color: white;
-  }
-
-  .withPhoto:is(:hover, :focus-visible) .icon img {
-    filter: brightness(0) invert(1);
   }
 }
 

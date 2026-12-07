@@ -29,7 +29,7 @@ export function HomeStrategicSectors({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid auto-rows-fr grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {sectorsStatus === "error" ? (
               <div
                 role="alert"
@@ -52,9 +52,8 @@ export function HomeStrategicSectors({
                   href={sector.href}
                   className={cn(
                     styles.card,
-                    "al-sector-card group relative flex flex-col overflow-hidden rounded-2xl p-7 md:p-8",
+                    "al-sector-card group relative flex min-h-[340px] flex-col overflow-hidden rounded-2xl p-7 md:p-8",
                     "motion-safe:transition-[translate,box-shadow] motion-safe:duration-300 motion-safe:hover:-translate-y-1 hover:shadow-xl",
-                    sector.desc ? "min-h-[340px]" : "self-start",
                     sector.photoSrc && styles.withPhoto,
                   )}
                   style={{
@@ -94,20 +93,20 @@ export function HomeStrategicSectors({
                         slug={sector.slug}
                         logo={sector.logo}
                         size={76}
-                        className={cn(styles.icon, "max-sm:size-14!")}
+                        className="max-sm:size-14!"
                       />
-                      <h3 className={cn(styles.foreground, "min-w-0 break-words font-display text-base font-extrabold uppercase leading-tight tracking-tight text-[var(--sector-accent)] sm:text-lg")}>
+                      <h3 className="min-w-0 break-words font-display text-base font-extrabold uppercase leading-tight tracking-tight text-[var(--sector-accent)] sm:text-lg">
                         {sector.name}
                       </h3>
                     </div>
 
                     {sector.desc && (
-                      <p className={cn(styles.foreground, "mt-3 flex-1 text-sm leading-relaxed text-cni-primary/70 line-clamp-4")}>
+                      <p className={cn(styles.foreground, "mt-3 text-sm leading-relaxed text-cni-primary/70 line-clamp-4")}>
                         {sector.desc}
                       </p>
                     )}
 
-                    <span className={cn(styles.foreground, "mt-6 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--sector-accent)] motion-safe:transition-[gap] motion-safe:duration-300 group-hover:gap-3")}>
+                    <span className={cn(styles.foreground, "mt-auto pt-6 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--sector-accent)] motion-safe:transition-[gap] motion-safe:duration-300 group-hover:gap-3")}>
                       {locale === "es" ? "Ver detalles" : "View details"}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>
