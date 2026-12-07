@@ -4,7 +4,7 @@ export type HomeCopy = {
   hero: {
     badge: string;
     titleLine1: string;
-    titleGrow: string;
+    titleTagline: string;
     titleLine2: string;
     subtitle: string;
     ctaExplore: string;
@@ -197,7 +197,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     hero: {
       badge: "Destino Global de Inversión",
       titleLine1: "HONDURAS: UN PAÍS PARA",
-      titleGrow: "INVERTIR, CRECER Y VIVIR",
+      titleTagline: "INVERTIR, VIVIR Y CRECER",
       titleLine2: "",
       subtitle:
         "Facilitamos su entrada al mercado de mayor crecimiento en Centroamérica con transparencia, seguridad jurídica y talento excepcional.",
@@ -550,7 +550,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     hero: {
       badge: "Global investment destination",
       titleLine1: "HONDURAS: A COUNTRY TO",
-      titleGrow: "INVEST, GROW AND LIVE",
+      titleTagline: "INVEST, LIVE AND GROW",
       titleLine2: "",
       subtitle:
         "We facilitate your entry into Central America's fastest-growing market with transparency, legal certainty, and exceptional talent.",

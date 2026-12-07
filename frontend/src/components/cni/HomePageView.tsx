@@ -41,7 +41,7 @@ export function HomePageView(props: HomePageProps) {
         title={
           <>
             {hc.hero.titleLine1} <br />
-            <span className="text-[var(--cni-on-primary-container)]">{hc.hero.titleGrow}</span>
+            <span className="text-[var(--cni-tertiary-gold)]">{hc.hero.titleTagline}</span>
           </>
         }
       />

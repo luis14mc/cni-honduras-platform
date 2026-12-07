@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     creator: "@cni_honduras",
     title: "CNI Honduras · Consejo Nacional de Inversiones",
     description:
-      "Promovemos y protegemos la Inversión Extranjera Directa en Honduras. Tu socio institucional para invertir, crecer y vivir.",
+      "Promovemos y protegemos la Inversión Extranjera Directa en Honduras. Tu socio institucional para invertir, vivir y crecer.",
   },
   robots: {
     index: true,

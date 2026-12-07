@@ -59,7 +59,7 @@ Columna 4 (Contacto): Centro Cívico Gubernamental (CCG), Torre 1, Piso 12. Tegu
 
 PÁGINA: INICIO (/)
 
-Hero Section: Video de fondo cinemático con filtro de marca corporativo. Título: "Invierte, Crece y Vive en Honduras".
+Hero Section: Video de fondo cinemático con filtro de marca corporativo. Título: "Invierte, Vive y Crece en Honduras".
 
 Secciones Principales: Grid asimétrico de Estadísticas Macro, Teaser dinámico de Sectores Estratégicos y Teaser del Mapa Geoespacial interactivo (GIS).
 
