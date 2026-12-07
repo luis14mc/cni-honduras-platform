@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from apps.cms.models import InstitutionalLink, LinkSection
-from apps.cms.seed_data.institutional_links import FOOTER_LINKS, HOME_LINKS
+from apps.cms.seed_data.institutional_links import FOOTER_LINKS, HOME_LINKS, RETIRED_FOOTER_LINKS
 
 
 class Command(BaseCommand):
@@ -37,6 +37,10 @@ class Command(BaseCommand):
                     "order": order,
                 },
             )
+
+        InstitutionalLink.objects.filter(
+            section=LinkSection.FOOTER_EXTERNAL, icon__in=RETIRED_FOOTER_LINKS
+        ).update(is_active=False)
 
         self.stdout.write(self.style.SUCCESS("Enlaces institucionales sincronizados."))
 

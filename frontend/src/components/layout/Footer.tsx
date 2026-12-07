@@ -26,7 +26,7 @@ const footerTranslations: Record<
 > = {
   es: {
     description:
-      "Entidad pública de derecho privado encargada de promover y facilitar la inversión nacional y extranjera.",
+      "Somos la agencia de promoción país de Honduras que articula los esfuerzos entre el sector privado y el Estado para atraer la inversión y promover la exportación, para impulsar el desarrollo sostenible de Honduras.",
     investorsTitle: "Inversionistas",
     investorsLinks: [
       { label: "Consejo Nacional de Inversiones", href: "/cni" },
@@ -65,7 +65,7 @@ const footerTranslations: Record<
   },
   en: {
     description:
-      "Public entity under private law in charge of promoting and facilitating national and foreign investment.",
+      "We are Honduras' country promotion agency, bringing together the private sector and the State to attract investment and promote exports, driving the sustainable development of Honduras.",
     investorsTitle: "Investors",
     investorsLinks: [
       { label: "National Investment Council", href: "/cni" },

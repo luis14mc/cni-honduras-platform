@@ -61,7 +61,7 @@
   },
   {
     "id": "mapa",
-    "label": { "es": "Mapa de Inversión", "en": "Investment Map" },
+    "label": { "es": "Mapa interactivo", "en": "Interactive map" },
     "path": { "es": "/portafolio/mapa", "en": "/en/portfolio/map" }
   },
   {

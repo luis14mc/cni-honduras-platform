@@ -9,17 +9,19 @@ function sector(slug: string, name: string, order: number): Sector {
 }
 
 describe("sector presentation", () => {
-  it("prefers the values set in Django over known-slug artwork and color", () => {
+  it("prefers Django artwork but keeps the official color of known sectors", () => {
     const energy = { ...sector("energia", "Energy", 4), logo: "https://example.test/media/logo.webp",
       image: "https://example.test/media/photo.webp", color_hex: "#Ab25cD" };
     expect(sectorLogo(energy)).toBe(energy.logo);
     expect(sectorPhoto(energy)).toBe(energy.image);
-    expect(sectorPalette(energy)).toEqual({ accent: "#Ab25cD", soft: "#Ab25cD1A", border: "#Ab25cD59" });
+    expect(sectorPalette(energy)).toEqual({ accent: "#F7BF06", soft: "#F7BF061A", border: "#F7BF0659" });
+    expect(sectorPalette({ slug: "new-sector", color_hex: "#Ab25cD" }).accent).toBe("#Ab25cD");
   });
 
   it("uses artwork by slug and neutral fallbacks for a new sector", () => {
     expect(sectorLogo({ slug: "energia" })).toMatch(/\/icons\/sectors\//);
     expect(sectorPalette({ slug: "energia" }).accent).toBe("#F7BF06");
+    expect(sectorPalette({ slug: "infraestructura", color_hex: "#5F6B75" }).accent).toBe("#F98639");
     expect(sectorLogo({ slug: "new-sector" })).toBeNull();
     expect(sectorPalette({ slug: "new-sector", color_hex: "url()" }).accent).toBe("#252A58");
     expect(sectorPhoto({ slug: "new-sector" })).toBe("/images/hero/home/honduras.webp");

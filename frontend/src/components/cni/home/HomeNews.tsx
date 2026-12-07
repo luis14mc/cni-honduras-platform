@@ -43,24 +43,24 @@ export function HomeNews({
               {prensaCopy.error}
             </div>
           ) : visibleNews.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+            <div className="grid grid-cols-1">
               {visibleNews.map((article, idx) => (
                 <Link
                   key={article.slug}
                   href={L(`/prensa/${article.slug}`)}
-                  className="group flex h-full flex-col overflow-hidden rounded-xl bg-white border border-cni-primary/8 shadow-sm transition-all hover:-translate-y-0.5 hover:border-cni-gold/25 hover:shadow-md"
+                  className="group flex h-full flex-col overflow-hidden rounded-xl bg-white md:flex-row border border-cni-primary/8 shadow-sm transition-all hover:-translate-y-0.5 hover:border-cni-gold/25 hover:shadow-md"
                 >
-                  <div className="relative h-44 overflow-hidden bg-cni-primary">
+                  <div className="relative h-56 overflow-hidden bg-cni-primary md:h-auto md:min-h-72 md:w-1/2 md:shrink-0">
                     <Image
                       src={newsCardImage(article, idx)}
                       alt={article.featured_image?.alt_text || article.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
+                      sizes="(max-width: 768px) 100vw, 50vw"
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-cni-primary/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
                   </div>
-                  <div className="flex flex-1 flex-col p-5 md:p-6">
+                  <div className="flex flex-1 flex-col justify-center p-6 md:p-10">
                     <div className="mb-3 flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-cni-surface-low px-2.5 py-0.5 font-headline text-[10px] font-bold uppercase tracking-[0.14em] text-cni-secondary">
                         {newsCategoryLabels[locale][article.category]}
@@ -72,11 +72,11 @@ export function HomeNews({
                         {formatNewsDate(locale, article.published_at)}
                       </time>
                     </div>
-                    <h3 className="font-headline text-base md:text-lg font-extrabold leading-snug text-cni-primary line-clamp-2 group-hover:text-cni-secondary transition-colors">
+                    <h3 className="font-headline text-lg md:text-2xl font-extrabold leading-snug text-cni-primary line-clamp-3 group-hover:text-cni-secondary transition-colors">
                       {article.title}
                     </h3>
                     {article.summary ? (
-                      <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-cni-primary/60">
+                      <p className="mt-3 line-clamp-4 text-sm md:text-base leading-relaxed text-cni-primary/60">
                         {article.summary}
                       </p>
                     ) : null}
