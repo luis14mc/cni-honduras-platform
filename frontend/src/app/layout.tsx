@@ -109,7 +109,7 @@ const governmentOrganizationJsonLd = {
   name: "Consejo Nacional de Inversiones de Honduras",
   alternateName: ["CNI Honduras", "CNI", "National Investment Council of Honduras"],
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: new URL("/brand/cni-logo-navy.svg", SITE_URL).href,
   description:
     "Órgano rector del Estado de Honduras que identifica oportunidades de inversión en sectores priorizados, brindando seguridad jurídica y acompañamiento técnico al capital nacional y extranjero.",
   foundingLocation: {

@@ -1,13 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/src/lib/utils";
-import logoCniLight from "@/src/img/logos/Logo_CNI_blanco.png";
-import logoCniDark from "@/src/img/logos/Logo_CNI.png";
 
 type CniLogoProps = {
   href: string;
   ariaLabel: string;
-  /** `light` = logo blanco sobre fondos oscuros (footer). `dark` = logo a color (navbar blanco). */
+  /** `light` = logo blanco sobre fondos oscuros (footer). `dark` = logo navy sobre fondos claros. */
   variant?: "light" | "dark";
   className?: string;
   imageClassName?: string;
@@ -22,7 +20,7 @@ export function CniLogo({
   imageClassName,
   priority = false,
 }: CniLogoProps) {
-  const logo = variant === "light" ? logoCniLight : logoCniDark;
+  const logo = variant === "light" ? "/brand/cni-logo-blanco.svg" : "/brand/cni-logo-navy.svg";
 
   return (
     <Link
@@ -32,10 +30,11 @@ export function CniLogo({
     >
       <Image
         src={logo}
-        alt="Logo del Consejo Nacional de Inversiones"
+        alt="CNI Honduras"
+        width={1596}
+        height={749}
         priority={priority}
-        sizes="(max-width: 768px) 140px, 180px"
-        className={cn("h-8 w-auto md:h-12 lg:h-16", imageClassName)}
+        className={cn("h-9 w-auto md:h-12", imageClassName)}
       />
     </Link>
   );

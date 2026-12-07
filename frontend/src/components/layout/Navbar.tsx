@@ -359,7 +359,6 @@ export default function Navbar({ sectors }: { sectors?: readonly { slug: string;
             ariaLabel={t.brandSubtitle}
             priority
             variant="dark"
-            imageClassName="al-navbar-logo"
           />
 
           <ul className="hidden items-center lg:flex" role="menubar">

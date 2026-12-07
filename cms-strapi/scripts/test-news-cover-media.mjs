@@ -169,7 +169,7 @@ async function runIntegrationTests(baseUrl, { isImageMime }) {
   const jwt = await ensureAdmin(baseUrl);
 
   const pngPath = join(root, '../frontend/public/brand/pdi-logo.png');
-  const webpPath = join(root, '../frontend/public/brand/logo-cni.webp');
+  const webpPath = join(root, '../frontend/public/images/hero/home/honduras.webp');
   const png = await multipartUpload(baseUrl, jwt, pngPath, 'cover-test.png', 'image/png');
   const webp = await multipartUpload(baseUrl, jwt, webpPath, 'cover-test.webp', 'image/webp');
   const tmp = mkdtempSync(join(tmpdir(), 'strapi-cover-'));
