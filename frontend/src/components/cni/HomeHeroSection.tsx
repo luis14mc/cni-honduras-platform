@@ -25,7 +25,7 @@ function StaticHeroSlides({ locale }: { locale: Locale }) {
           style={{ animationDelay: `${idx * interval}s` }}
         >
           <Image
-            className="object-cover opacity-70"
+            className="object-cover"
             src={src}
             alt={homeSectorPhotoAlt(HOME_HERO_SECTORS[idx], locale)}
             fill
@@ -51,7 +51,8 @@ export function HomeHeroSection({ locale, title }: Props) {
     >
       <div className="absolute inset-0 z-0">
         <StaticHeroSlides locale={locale} />
-        <div className="absolute inset-0 bg-black/75" />
+        {/* Overlay mínimo para AA (≥3:1) del lema verde sobre el píxel más claro posible. */}
+        <div className="absolute inset-0 bg-black/[0.72]" />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-8">
