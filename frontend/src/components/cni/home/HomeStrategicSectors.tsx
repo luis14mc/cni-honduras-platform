@@ -51,7 +51,8 @@ export function HomeStrategicSectors({
                   key={sector.slug}
                   href={sector.href}
                   className={cn(
-                    "al-sector-card group relative flex flex-col overflow-hidden rounded-2xl bg-white p-7 md:p-8",
+                    styles.card,
+                    "al-sector-card group relative flex flex-col overflow-hidden rounded-2xl p-7 md:p-8",
                     "motion-safe:transition-[translate,box-shadow] motion-safe:duration-300 motion-safe:hover:-translate-y-1 hover:shadow-xl",
                     sector.desc ? "min-h-[340px]" : "self-start",
                     sector.photoSrc && styles.withPhoto,
@@ -86,18 +87,19 @@ export function HomeStrategicSectors({
 
                   <div className="relative flex flex-1 flex-col pl-4">
                     <div
-                      className="mb-6 flex h-[100px] w-[100px] items-center justify-center rounded-2xl border-2 md:h-[112px] md:w-[112px]"
-                      style={{
-                        backgroundColor: `${sector.accent}18`,
-                        borderColor: `${sector.accent}40`,
-                      }}
+                      className={cn(styles.label, "flex items-center gap-3 rounded-2xl border-2 p-3 sm:gap-4 sm:pr-5")}
+                      style={{ borderColor: `${sector.accent}40` }}
                     >
-                      <SectorIcon slug={sector.slug} logo={sector.logo} size={88} className={styles.icon} />
+                      <SectorIcon
+                        slug={sector.slug}
+                        logo={sector.logo}
+                        size={76}
+                        className={cn(styles.icon, "max-sm:size-14!")}
+                      />
+                      <h3 className={cn(styles.foreground, "min-w-0 break-words font-display text-base font-extrabold uppercase leading-tight tracking-tight text-[var(--sector-accent)] sm:text-lg")}>
+                        {sector.name}
+                      </h3>
                     </div>
-
-                    <h3 className={cn(styles.foreground, "font-display text-lg font-extrabold uppercase tracking-tight text-[var(--sector-accent)]")}>
-                      {sector.name}
-                    </h3>
 
                     {sector.desc && (
                       <p className={cn(styles.foreground, "mt-3 flex-1 text-sm leading-relaxed text-cni-primary/70 line-clamp-4")}>

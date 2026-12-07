@@ -78,8 +78,6 @@ export function HomePageView(props: HomePageProps) {
       {/* 9. Two-Level Partners Carousel */}
       <HomeStrategicAllies locale={locale} />
 
-      {/* 10. Casos de Éxito — feature editorial + cards secundarios */}
-
       {/* 11. CNI al día — últimas noticias */}
       <HomeNews locale={locale} latestNewsStatus={latestNewsStatus} L={L} visibleNews={visibleNews} prensaCopy={prensaCopy} />
 
