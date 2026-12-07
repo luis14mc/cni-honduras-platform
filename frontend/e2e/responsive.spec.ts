@@ -178,7 +178,7 @@ for (const { route, heading, href, lastValue, highlights } of [
   });
 }
 
-test("strategic partnership shows the seven pillars as a tile grid", async ({ page }) => {
+test("strategic partnership shows the seven pillars in the bento grid", async ({ page }) => {
   await page.goto("/");
   const section = page.getByRole("region", { name: "CNI tu socio estratégico para invertir, vivir y crecer en Honduras" });
   await expect(section.getByRole("heading", { level: 3 })).toHaveText([
@@ -186,14 +186,30 @@ test("strategic partnership shows the seven pillars as a tile grid", async ({ pa
     "Conexiones estratégicas", "Promoción de oferta exportable", "Respaldo gubernamental", "Posicionamiento país",
   ]);
   await expect(section.getByRole("link", { name: "Conocer la CNI" })).toHaveAttribute("href", "/cni");
-  for (const [width, columns] of [[360, 1], [768, 1], [1440, 12]]) {
+  for (const { width, columns, rowSizes } of [
+    { width: 360, columns: 1, rowSizes: [1, 1, 1, 1, 1, 1, 1] },
+    { width: 768, columns: 2, rowSizes: [2, 2, 2, 1] },
+    { width: 1440, columns: 12, rowSizes: [4, 3] },
+  ]) {
     await page.setViewportSize({ width, height: 900 });
     const list = section.getByRole("list");
-    const layout = await list.evaluate((node) => ({
-      columns: getComputedStyle(node).gridTemplateColumns.split(" ").length,
-      overflow: node.scrollWidth - node.clientWidth,
-    }));
+    const layout = await list.evaluate((node) => {
+      const rows = new Map<number, number>();
+      for (const card of node.children) {
+        const top = card.getBoundingClientRect().top;
+        rows.set(top, (rows.get(top) ?? 0) + 1);
+      }
+      return {
+        columns: getComputedStyle(node).gridTemplateColumns.split(" ").length,
+        overflow: node.scrollWidth - node.clientWidth,
+        rowSizes: [...rows.values()],
+      };
+    });
     expect(layout.columns).toBe(columns);
+    expect(layout.rowSizes).toEqual(rowSizes);
+    if (width >= 768) {
+      await expect(list.getByRole("listitem").last()).toHaveCSS("grid-column-end", width === 768 ? "span 2" : "span 6");
+    }
     expect(layout.overflow).toBeLessThanOrEqual(1);
   }
 });

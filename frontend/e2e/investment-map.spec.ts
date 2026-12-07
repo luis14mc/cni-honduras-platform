@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sectorPalette } from "@/src/lib/sectorVisuals";
 
 const cortes = { id: 5, name: "Cortés", slug: "cortes", code: "05" };
 const atlantida = { id: 1, name: "Atlántida", slug: "atlantida", code: "01" };
@@ -58,7 +59,9 @@ test("shares combined map filters and opens the remaining project by keyboard", 
   await sectorSelect.selectOption("turismo");
   const selected = sectorSelect.locator("..").locator("div").filter({ has: page.locator('img[src="/icons/sectors/turismo.webp"]') })
     .filter({ hasText: "Turismo" });
-  await expect(selected).toHaveCSS("border-top-color", "rgb(14, 122, 124)");
+  const institutionalAccent = sectorPalette(turismo).accent;
+  const channels = [1, 3, 5].map((start) => Number.parseInt(institutionalAccent.slice(start, start + 2), 16));
+  await expect(selected).toHaveCSS("border-top-color", `rgb(${channels.join(", ")})`);
   await page.getByRole("combobox", { name: "Departamento", exact: true }).selectOption("cortes");
   await page.getByRole("combobox", { name: "Etapa", exact: true }).selectOption("implementing");
   await page.getByRole("spinbutton", { name: "Inversión mínima (USD)", exact: true }).fill("1000000");

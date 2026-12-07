@@ -57,7 +57,7 @@ export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partne
                     />
                   </div>
                 </div>
-                <span className="line-clamp-2 font-headline text-base font-bold leading-snug xl:text-lg">{title}</span>
+                <h3 className="line-clamp-2 font-headline text-base font-bold leading-snug xl:text-lg">{title}</h3>
               </li>
             );
           })}
