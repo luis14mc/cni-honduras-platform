@@ -1,0 +1,61 @@
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+@media (hover: hover) {
+  .withPhoto:is(:hover, :focus-visible) {
+    background-color: #252a58;
+  }
+
+  .withPhoto:is(:hover, :focus-visible) .photo {
+    opacity: 1;
+  }
+
+  .photo::after {
+    position: absolute;
+    inset: 0;
+    background-color: rgb(37 42 88 / 70%);
+    content: "";
+  }
+
+  .withPhoto:is(:hover, :focus-visible) :is(.foreground, .icon) {
+    color: white;
+  }
+
+  .withPhoto:is(:hover, :focus-visible) .icon img {
+    filter: brightness(0) invert(1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo img {
+    transform: scale(1.05);
+    transition: transform 300ms ease;
+  }
+
+  .withPhoto:is(:hover, :focus-visible) .photo img {
+    transform: scale(1);
+  }
+}
+
+@media (hover: none) {
+  .photo {
+    position: relative;
+    inset: auto;
+    height: 120px;
+    margin: -1.75rem -1.75rem 1.5rem;
+    opacity: 1;
+  }
+}
+
+@media (hover: none) and (min-width: 768px) {
+  .photo {
+    margin-top: -2rem;
+    margin-inline: -2rem;
+  }
+}

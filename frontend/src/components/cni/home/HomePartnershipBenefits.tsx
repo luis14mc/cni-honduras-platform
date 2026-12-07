@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { cn } from "@/src/lib/utils";
 import type { HomeCopy } from "@/src/i18n/copy/home";
 import { cn } from "@/src/lib/utils";
 import { layout, type as t } from "@/src/lib/typography";
@@ -20,10 +21,10 @@ const tileSpans = ["lg:col-span-4", "lg:col-span-8", "lg:col-span-6", "lg:col-sp
 
 export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partnership"]; href: string }) {
   return (
-    <section aria-labelledby="home-partnership-title" className={cn("bg-white text-cni-primary", layout.section)}>
-      <div className={layout.container}>
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <h2 id="home-partnership-title" className="max-w-2xl font-display text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+    <section aria-labelledby="home-partnership-title" className="bg-white py-16 text-cni-primary md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="mb-8 sm:mb-10">
+          <h2 id="home-partnership-title" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
             {copy.titleStart} <strong className="underline decoration-cni-gold decoration-4 underline-offset-4">{copy.titleAccent}</strong> {copy.titleEnd}
           </h2>
           <Link href={href} className="inline-flex min-h-12 w-fit shrink-0 items-center gap-2 rounded-full bg-cni-primary px-6 font-headline font-bold text-white hover:bg-cni-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cni-primary">
@@ -31,31 +32,40 @@ export function HomePartnershipBenefits({ copy, href }: { copy: HomeCopy["partne
           </Link>
         </div>
 
-        <ol role="list" className="mt-12 grid grid-cols-1 gap-1 lg:grid-cols-12">
-          {copy.pillars.map((title, index) => (
-            <li
-              key={pillarIcons[index]}
-              className={cn(
-                "group relative isolate flex min-h-24 items-center gap-4 overflow-hidden bg-gradient-to-br from-white via-[#F7F9FC] to-[#E9EEF5] px-6 py-4 md:px-8",
-                tileSpans[index],
-              )}
-            >
-              <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-cni-primary to-[#1b2048] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <Image
-                src={`/home_index/socio-estrategico/${pillarIcons[index]}.webp`}
-                alt=""
-                width={96}
-                height={96}
-                className="size-12 shrink-0 object-contain md:size-14"
-              />
-              <div>
-              <span aria-hidden="true" className="block font-display text-xl font-extrabold leading-none tabular-nums text-[#16744F] transition-colors group-hover:text-[#29AB85]">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <h3 className={cn(t.h3Card, "mt-1 uppercase tracking-tight transition-colors group-hover:text-white md:text-base")}>{title}</h3>
-              </div>
-            </li>
-          ))}
+        <ol role="list" className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 xl:gap-6">
+          {copy.pillars.map((title, index) => {
+            const featured = index === pillarIcons.length - 1;
+
+            return (
+              <li
+                key={pillarIcons[index]}
+                tabIndex={0}
+                className={cn(
+                  "flex min-h-40 flex-col justify-between gap-4 rounded-2xl border border-cni-primary/10 p-7 shadow-sm lg:p-6 xl:p-7",
+                  "hover:shadow-md focus-visible:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cni-primary",
+                  "motion-safe:transition-[translate,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:focus-visible:-translate-y-0.5",
+                  featured ? "bg-[#252A58] text-white md:col-span-2 lg:col-span-6" : "bg-white text-cni-primary lg:col-span-3",
+                )}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <span aria-hidden="true" className="font-display text-5xl font-extrabold leading-none tabular-nums text-[#35A963]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className={cn("size-12 shrink-0", featured && "rounded-full bg-white/10")}>
+                    <Image
+                      src={`/home_index/socio-estrategico/${pillarIcons[index]}.webp`}
+                      alt=""
+                      width={48}
+                      height={48}
+                      sizes="48px"
+                      className={cn("size-full object-contain", featured && "mix-blend-screen contrast-150 grayscale invert")}
+                    />
+                  </div>
+                </div>
+                <span className="line-clamp-2 font-headline text-base font-bold leading-snug xl:text-lg">{title}</span>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

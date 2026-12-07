@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import type { Locale } from "@/src/i18n/config";
-import { homeCopy } from "@/src/i18n/copy/home";
-import { HOME_HERO_IMAGES } from "@/src/lib/homeHero";
+import { HOME_HERO_IMAGES, HOME_HERO_SECTORS } from "@/src/lib/homeHero";
+import { homeSectorPhotoAlt } from "@/src/lib/homeSectorPhotos";
 import { cn } from "@/src/lib/utils";
 import { type as t } from "@/src/lib/typography";
 
@@ -13,7 +13,6 @@ type Props = {
 };
 
 function StaticHeroSlides({ locale }: { locale: Locale }) {
-  const alt = homeCopy[locale].hero.imageAlt;
   const slideCount = HOME_HERO_IMAGES.length;
   const interval = slideCount > 0 ? 20 / slideCount : 20;
 
@@ -28,7 +27,7 @@ function StaticHeroSlides({ locale }: { locale: Locale }) {
           <Image
             className="object-cover opacity-70"
             src={src}
-            alt={alt}
+            alt={homeSectorPhotoAlt(HOME_HERO_SECTORS[idx], locale)}
             fill
             priority={idx === 0}
             sizes="100vw"
@@ -40,7 +39,7 @@ function StaticHeroSlides({ locale }: { locale: Locale }) {
 }
 
 /**
- * Home structural hero — always uses static assets from /public/images/hero/home.
+ * Home structural hero — always uses static assets from /public/sectores.
  * SiteBanner / CMS must not drive these images.
  */
 export function HomeHeroSection({ locale, title }: Props) {
@@ -52,7 +51,7 @@ export function HomeHeroSection({ locale, title }: Props) {
     >
       <div className="absolute inset-0 z-0">
         <StaticHeroSlides locale={locale} />
-        <div className="absolute inset-0 bg-gradient-to-t from-cni-primary via-cni-primary/30 to-transparent" />
+        <div className="absolute inset-0 bg-black/65" />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-8">

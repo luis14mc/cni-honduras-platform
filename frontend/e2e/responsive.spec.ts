@@ -142,31 +142,36 @@ for (const { route, heading, href, lastValue, highlights } of [
     href: "/en/invest/why-honduras", lastValue: "Free Zones", highlights: ["41 markets", "1.249 billion"],
   },
 ]) {
-  test(`Home investment reasons slider at three widths (${route})`, async ({ page }) => {
+  test(`Home investment reasons carousel at three widths (${route})`, async ({ page }) => {
     await page.goto(route);
     const section = page.getByRole("region", { name: heading });
-    await expect(section.getByRole("heading", { level: 2 })).toHaveText(heading, { ignoreCase: true });
-    await expect(section.getByRole("article")).toHaveCount(1);
-    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(1);
-    await expect(section.locator("strong")).toHaveCount(0);
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText(heading);
+    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(6);
+    await expect(section.getByText(lastValue, { exact: true }).first()).toBeAttached();
+    await expect(section.locator("li strong")).toHaveCount(0);
+    const titleLinks = section.getByRole("heading", { level: 3 }).getByRole("link");
+    await expect(titleLinks).toHaveCount(6);
+    await expect(titleLinks.first()).toHaveAttribute("href", href);
 
+    const track = section.getByRole("list").first();
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow).toBeLessThanOrEqual(1);
+      const layout = await track.evaluate((element) => ({
+        cardHeights: Array.from(element.children, (card) => card.getBoundingClientRect().height),
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        scrollable: element.scrollWidth > element.clientWidth,
+      }));
+      expect(Math.max(...layout.cardHeights) - Math.min(...layout.cardHeights)).toBeLessThan(1);
+      expect(layout.pageOverflow).toBeLessThanOrEqual(1);
+      expect(layout.scrollable).toBe(true);
     }
 
-    const first = await section.getByRole("heading", { level: 3 }).textContent();
-    await section.getByRole("button").nth(1).click();
-    await expect(section.getByRole("heading", { level: 3 })).not.toHaveText(first ?? "");
-    await section.getByRole("button").first().click();
-    await expect(section.getByRole("heading", { level: 3 })).toHaveText(first ?? "");
-    for (let step = 0; step < 5; step += 1) await section.getByRole("button").nth(1).click();
-    await expect(section.getByText(lastValue, { exact: false }).first()).toBeVisible();
+    const [prev, next] = await section.getByRole("button").all();
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect(prev).toBeEnabled();
 
-    const titleLink = section.getByRole("heading", { level: 3 }).getByRole("link");
-    await expect(titleLink).toHaveAttribute("href", href);
-    await titleLink.click();
+    await titleLinks.first().click();
     const detail = page.getByRole("region", { name: heading });
     await expect(detail.getByRole("heading", { level: 3 })).toHaveCount(6);
     await expect(detail.locator("div > p").first().locator("strong")).toHaveText(highlights);
