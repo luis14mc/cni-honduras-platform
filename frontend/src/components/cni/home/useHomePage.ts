@@ -2,6 +2,7 @@ import { homeSectionCopy } from "@/src/i18n/copy/homeSections";
 import { useMemo } from "react";
 import type { Locale } from "@/src/i18n/config";
 import { homeCopy } from "@/src/i18n/copy/home";
+import { SECTOR_SLUGS } from "@/src/data/investmentSectors";
 import { getSectorHref, withLocale } from "@/src/i18n/path";
 import type { NewsArticle, InstitutionalLink } from "@/src/types/cms";
 import type { Sector, SuccessStory } from "@/src/types/investment";
@@ -10,6 +11,8 @@ import { mapSuccessStoryToCard, successStoryDetailHref } from "@/src/lib/cmsSucc
 import { homeSectorPhotoSrc } from "@/src/lib/homeSectorPhotos";
 import { orderedSectors, sectorPalette } from "@/src/lib/sectorVisuals";
 type LoadStatus = "ok" | "error";
+
+const strategicSectorRanks = new Map<string, number>(SECTOR_SLUGS.map((slug, index) => [slug, index]));
 
 export type HomePageProps = {
   locale: Locale;
@@ -43,15 +46,18 @@ export function useHomePage({
   const sectorsData = useMemo(() => {
     if (sectorsStatus !== "ok" || apiSectors.length === 0) return [];
 
-    return orderedSectors(apiSectors).map((sector) => ({
-      slug: sector.slug,
-      logo: sector.logo,
-      accent: sectorPalette(sector).accent,
-      photoSrc: homeSectorPhotoSrc(sector.slug),
-      name: sector.name,
-      desc: sector.short_description?.trim() ?? "",
-      href: getSectorHref(locale, sector.slug),
-    }));
+    return orderedSectors(apiSectors)
+      .sort((a, b) => (strategicSectorRanks.get(a.slug) ?? strategicSectorRanks.size)
+        - (strategicSectorRanks.get(b.slug) ?? strategicSectorRanks.size))
+      .map((sector) => ({
+        slug: sector.slug,
+        logo: sector.logo,
+        accent: sectorPalette(sector).accent,
+        photoSrc: homeSectorPhotoSrc(sector.slug),
+        name: sector.name,
+        desc: sector.short_description?.trim() ?? "",
+        href: getSectorHref(locale, sector.slug),
+      }));
   }, [apiSectors, locale, sectorsStatus]);
 
   const { testimonialsCopy, actionCards, postExtra } = homeSectionCopy(locale);

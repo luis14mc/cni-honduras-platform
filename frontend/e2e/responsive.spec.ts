@@ -280,13 +280,15 @@ test("sector cards preserve the label and height when hover or Tab reveals the p
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const cards = page.locator(".al-sector-card");
-  await expect(cards).toHaveCount(6);
+  await expect(cards.getByRole("heading", { level: 3 })).toHaveText([
+    "Agroindustria", "Manufactura", "Turismo", "Energía", "Infraestructura", "Logística y transporte",
+  ]);
   const heights = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
   expect(Math.min(...heights)).toBeGreaterThanOrEqual(340);
   expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
 
   const card = cards.first();
-  const title = card.getByRole("heading", { name: "Turismo" });
+  const title = card.getByRole("heading", { name: "Agroindustria" });
   const label = title.locator("..");
   const icon = label.locator("img");
   const photo = card.locator('img[sizes]').locator("..");
@@ -338,7 +340,7 @@ test.describe("touch sector cards", () => {
     await expect(cards).toHaveCount(6);
     const card = cards.first();
     const photo = card.locator('img[sizes]').locator("..");
-    const label = card.getByRole("heading", { name: "Turismo" }).locator("..");
+    const label = card.getByRole("heading", { name: "Agroindustria" }).locator("..");
     await expect(photo).toHaveCSS("height", "120px");
     await expect(photo).toHaveCSS("opacity", "1");
     await expect(label).toHaveCSS("background-color", "rgb(255, 255, 255)");
