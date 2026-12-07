@@ -7,7 +7,8 @@ import type { NewsArticle, InstitutionalLink } from "@/src/types/cms";
 import type { Sector, SuccessStory } from "@/src/types/investment";
 import { ledgerHomeShell } from "@/src/lib/themes/ledger-home";
 import { mapSuccessStoryToCard, successStoryDetailHref } from "@/src/lib/cmsSuccessStories";
-import { orderedSectors, sectorPalette, sectorPhoto } from "@/src/lib/sectorVisuals";
+import { homeSectorPhotoSrc } from "@/src/lib/homeSectorPhotos";
+import { orderedSectors, sectorPalette } from "@/src/lib/sectorVisuals";
 type LoadStatus = "ok" | "error";
 
 export type HomePageProps = {
@@ -45,9 +46,9 @@ export function useHomePage({
       slug: sector.slug,
       logo: sector.logo,
       accent: sectorPalette(sector).accent,
-      img: sectorPhoto(sector),
+      photoSrc: homeSectorPhotoSrc(sector.slug),
       name: sector.name,
-      desc: sector.short_description || sector.description || "",
+      desc: sector.short_description?.trim() ?? "",
       href: getSectorHref(locale, sector.slug),
     }));
   }, [apiSectors, locale, sectorsStatus]);

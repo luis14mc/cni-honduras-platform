@@ -20,7 +20,7 @@ export function SectorIcon({ slug, logo, className, size = 40 }: SectorIconProps
       style={{ width: size, height: size }}
     >
       {src ? (
-        <Image src={src} alt="" width={size} height={size} unoptimized={Boolean(logo)}
+        <Image src={logo ? src : encodeURI(src)} alt="" width={size} height={size} unoptimized={Boolean(logo)}
           className="h-full w-full object-contain" />
       ) : <Building2 className="h-3/5 w-3/5" />}
     </span>

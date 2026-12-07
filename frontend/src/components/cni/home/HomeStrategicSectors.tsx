@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 import { type as t } from "@/src/lib/typography";
 import type { HomePageModel } from "./useHomePage";
+import styles from "./HomeStrategicSectors.module.css";
 
 export function HomeStrategicSectors({
   locale, sectorsStatus, L, sectorsData
@@ -46,70 +47,71 @@ export function HomeStrategicSectors({
               </div>
             ) : (
               sectorsData.map((sector) => (
-              <Link
-                key={sector.slug}
-                href={sector.href}
-                className="al-sector-card group relative flex min-h-[340px] flex-col overflow-hidden rounded-2xl bg-white p-7 md:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                style={{
-                  boxShadow: "0 4px 24px rgba(37, 42, 88, 0.06)",
-                  ["--sector-accent" as string]: sector.accent,
-                }}
-              >
-                <div
-                  className="absolute left-0 top-8 bottom-8 w-1.5 rounded-r-full transition-all duration-300 group-hover:top-6 group-hover:bottom-6 group-hover:w-2"
-                  style={{ backgroundColor: sector.accent }}
-                  aria-hidden
-                />
-
-                <div
-                  className="absolute inset-x-0 top-0 h-1 opacity-80"
-                  style={{ backgroundColor: sector.accent }}
-                  aria-hidden
-                />
-
-                <div
-                  className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-[0.08]"
-                  aria-hidden
+                <Link
+                  key={sector.slug}
+                  href={sector.href}
+                  className={cn(
+                    "al-sector-card group relative flex flex-col overflow-hidden rounded-2xl bg-white p-7 md:p-8",
+                    "motion-safe:transition-[translate,box-shadow] motion-safe:duration-300 motion-safe:hover:-translate-y-1 hover:shadow-xl",
+                    sector.desc ? "min-h-[340px]" : "self-start",
+                    sector.photoSrc && styles.withPhoto,
+                  )}
+                  style={{
+                    boxShadow: "0 4px 24px rgba(37, 42, 88, 0.06)",
+                    ["--sector-accent" as string]: sector.accent,
+                  }}
                 >
-                  <Image src={sector.img} alt="" fill sizes="33vw" className="object-cover" />
+                  {sector.photoSrc && (
+                    <div className={styles.photo} aria-hidden="true">
+                      <Image
+                        src={sector.photoSrc}
+                        alt=""
+                        fill
+                        loading="lazy"
+                        sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+
                   <div
-                    className="absolute inset-0"
-                    style={{ background: `linear-gradient(135deg, ${sector.accent}33 0%, transparent 55%)` }}
+                    className="absolute left-0 top-8 bottom-8 w-1.5 rounded-r-full bg-[var(--sector-accent)] motion-safe:transition-all motion-safe:duration-300 group-hover:top-6 group-hover:bottom-6 group-hover:w-2"
+                    aria-hidden
                   />
-                </div>
 
-                <div className="relative flex flex-1 flex-col pl-4">
                   <div
-                    className="mb-6 flex h-[100px] w-[100px] md:h-[112px] md:w-[112px] items-center justify-center rounded-2xl border-2 transition-transform duration-300 group-hover:scale-105"
-                    style={{
-                      backgroundColor: `${sector.accent}18`,
-                      borderColor: `${sector.accent}40`,
-                    }}
-                  >
-                    <SectorIcon slug={sector.slug} logo={sector.logo} size={88} />
+                    className="absolute inset-x-0 top-0 h-1 bg-[var(--sector-accent)] opacity-80"
+                    aria-hidden
+                  />
+
+                  <div className="relative flex flex-1 flex-col pl-4">
+                    <div
+                      className="mb-6 flex h-[100px] w-[100px] items-center justify-center rounded-2xl border-2 md:h-[112px] md:w-[112px]"
+                      style={{
+                        backgroundColor: `${sector.accent}18`,
+                        borderColor: `${sector.accent}40`,
+                      }}
+                    >
+                      <SectorIcon slug={sector.slug} logo={sector.logo} size={88} className={styles.icon} />
+                    </div>
+
+                    <h3 className={cn(styles.foreground, "font-display text-lg font-extrabold uppercase tracking-tight text-[var(--sector-accent)]")}>
+                      {sector.name}
+                    </h3>
+
+                    {sector.desc && (
+                      <p className={cn(styles.foreground, "mt-3 flex-1 text-sm leading-relaxed text-cni-primary/70 line-clamp-4")}>
+                        {sector.desc}
+                      </p>
+                    )}
+
+                    <span className={cn(styles.foreground, "mt-6 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--sector-accent)] motion-safe:transition-[gap] motion-safe:duration-300 group-hover:gap-3")}>
+                      {locale === "es" ? "Ver detalles" : "View details"}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
                   </div>
-
-                  <h3
-                    className="font-display text-lg font-extrabold uppercase tracking-tight"
-                    style={{ color: sector.accent }}
-                  >
-                    {sector.name}
-                  </h3>
-
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-cni-primary/70 line-clamp-4">
-                    {sector.desc}
-                  </p>
-
-                  <span
-                    className="mt-6 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] transition-all duration-300 group-hover:gap-3"
-                    style={{ color: sector.accent }}
-                  >
-                    {locale === "es" ? "Ver detalles" : "View details"}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </Link>
-            ))
+                </Link>
+              ))
             )}
           </div>
         </div>
