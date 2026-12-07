@@ -312,3 +312,76 @@ test("shows the six official figures at every breakpoint in both languages", asy
     }
   }
 });
+
+test("sector cards preserve the label and height when hover or Tab reveals the photo", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const cards = page.locator(".al-sector-card");
+  await expect(cards.getByRole("heading", { level: 3 })).toHaveText([
+    "Agroindustria", "Manufactura", "Turismo", "Energía", "Infraestructura", "Logística y transporte",
+  ]);
+  const heights = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(340);
+  expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
+
+  const card = cards.first();
+  const title = card.getByRole("heading", { name: "Agroindustria" });
+  const label = title.locator("..");
+  const icon = label.locator("img");
+  const photo = card.locator('img[sizes]').locator("..");
+  const details = card.getByText("Ver detalles", { exact: true });
+  const normal = await label.evaluate(el => ({
+    border: getComputedStyle(el).borderTopColor,
+    titleColor: getComputedStyle(el.querySelector("h3")!).color,
+  }));
+  await expect(photo).toHaveCSS("opacity", "0");
+
+  await card.hover();
+  await expect(photo).toHaveCSS("opacity", "1");
+  await expect(label).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(label).toHaveCSS("border-top-color", normal.border);
+  await expect(title).toHaveCSS("color", normal.titleColor);
+  await expect(icon).toHaveCSS("filter", "none");
+  await expect(details).toHaveCSS("color", "rgb(255, 255, 255)");
+  const ratio = await photo.evaluate(el => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 1, 1);
+    ctx.fillStyle = getComputedStyle(el, "::after").backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(channel => {
+      const s = channel / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+
+  await page.mouse.move(0, 0);
+  await expect(photo).toHaveCSS("opacity", "0");
+  await page.getByRole("link", { name: "Ver todos los sectores" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(card).toBeFocused();
+  await expect(photo).toHaveCSS("opacity", "1");
+  await expect(label).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(title).toHaveCSS("color", normal.titleColor);
+  await expect(details).toHaveCSS("color", "rgb(255, 255, 255)");
+});
+
+test.describe("touch sector cards", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 850 } });
+
+  test("show the photo strip above the white label", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.locator(".al-sector-card");
+    await expect(cards).toHaveCount(6);
+    const card = cards.first();
+    const photo = card.locator('img[sizes]').locator("..");
+    const label = card.getByRole("heading", { name: "Agroindustria" }).locator("..");
+    await expect(photo).toHaveCSS("height", "120px");
+    await expect(photo).toHaveCSS("opacity", "1");
+    await expect(label).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    const [photoBox, labelBox] = await Promise.all([photo.boundingBox(), label.boundingBox()]);
+    expect(photoBox!.y + photoBox!.height).toBeLessThan(labelBox!.y);
+  });
+});
