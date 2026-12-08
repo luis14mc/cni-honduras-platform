@@ -1,7 +1,8 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { cn } from "@/src/lib/utils";
 import type { Locale } from "@/src/i18n/config";
 import { homeCopy } from "@/src/i18n/copy/home";
 import { InterestLinkIcon, type InterestLinkIconId } from "@/src/components/cni/InterestLinkIcons";
@@ -38,6 +39,28 @@ export function InterestLinksSection({ locale, links = [], status = "ok" }: Prop
   const copy = homeCopy[locale].enlacesRapidos;
   const resolvedLinks = mapApiLinks(links, locale);
 
+  // Entrada escalonada al aparecer en pantalla (sin animación con prefers-reduced-motion).
+  const listRef = useRef<HTMLUListElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [resolvedLinks.length]);
+
   return (
     <section
       className="border-t border-cni-primary/10 bg-white py-14 md:py-20"
@@ -66,9 +89,17 @@ export function InterestLinksSection({ locale, links = [], status = "ok" }: Prop
               {copy.empty}
             </p>
           ) : (
-            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:flex lg:flex-1 lg:items-start lg:justify-end lg:gap-0 lg:divide-x lg:divide-cni-primary/10">
-              {resolvedLinks.map((item) => (
-                <li key={item.id} className="lg:min-w-0 lg:flex-1 lg:px-8 lg:first:pl-0 lg:last:pr-0">
+            <ul ref={listRef} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:flex lg:flex-1 lg:items-start lg:justify-end lg:gap-0 lg:divide-x lg:divide-cni-primary/10">
+              {resolvedLinks.map((item, index) => (
+                <li
+                  key={item.id}
+                  className={cn(
+                    "lg:min-w-0 lg:flex-1 lg:px-8 lg:first:pl-0 lg:last:pr-0",
+                    "motion-safe:transition-all motion-safe:duration-700 motion-safe:ease-out",
+                    inView ? "translate-y-0 opacity-100" : "motion-safe:translate-y-6 motion-safe:opacity-0",
+                  )}
+                  style={{ transitionDelay: inView ? `${index * 120}ms` : "0ms" }}
+                >
                   <Link
                     href={item.href}
                     target={item.external ? "_blank" : undefined}
@@ -76,8 +107,8 @@ export function InterestLinksSection({ locale, links = [], status = "ok" }: Prop
                     className="al-interest-link group flex items-center gap-5 rounded-xl px-1 py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29AB85] sm:gap-6 lg:flex-col lg:items-center lg:gap-5 lg:px-0 lg:py-2 lg:text-center"
                     style={{ "--interest-accent": item.accent } as CSSProperties}
                   >
-                    <span className="relative flex h-28 w-28 max-w-full shrink-0 items-center justify-center transition-transform duration-300 group-hover:scale-105 sm:h-32 sm:w-32 lg:h-44 lg:w-44 xl:h-48 xl:w-48">
-                      <InterestLinkIcon id={item.id} className="h-full w-full object-contain" />
+                    <span className="relative flex h-28 w-28 max-w-full shrink-0 items-center justify-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out group-hover:-translate-y-2 group-hover:rotate-[-4deg] group-hover:scale-105 group-focus-visible:-translate-y-2 group-focus-visible:scale-105 sm:h-32 sm:w-32 lg:h-44 lg:w-44 xl:h-48 xl:w-48">
+                      <InterestLinkIcon id={item.id} className="h-full w-full object-contain drop-shadow-sm transition-[filter] duration-500 group-hover:drop-shadow-[0_12px_18px_rgba(37,42,88,0.18)]" />
                     </span>
 
                     <span className="min-w-0 flex-1 font-headline text-sm font-bold uppercase leading-snug tracking-[0.1em] text-cni-primary transition-colors duration-300 group-hover:text-[color:var(--interest-accent)] sm:text-base lg:flex-none lg:max-w-[14rem] lg:text-sm lg:tracking-[0.12em]">
