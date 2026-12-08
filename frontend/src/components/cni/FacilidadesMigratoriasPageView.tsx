@@ -86,7 +86,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
         </Link>
       </BrandPageHero>
 
-      {/* 2 · Información general: encabezado fijo + línea de tiempo numerada */}
+      {/* 2 · Información general: encabezado fijo + acordeón (details/summary, sin JS) */}
       <section aria-labelledby="fm-info-title" className={cn("bg-white", layout.section)}>
         <div className={cn(layout.container, "grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20")}>
           <header className="lg:sticky lg:top-32 lg:self-start">
@@ -98,39 +98,51 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
             <p className={cn("mt-6", t.lead)}>{c.infoDescription}</p>
           </header>
 
-          <ol className="relative space-y-10 border-l border-cni-primary/10 pl-8 md:pl-12">
+          <div className="border-t border-cni-primary/15">
             {c.infoItems.map((item, index) => (
-              <li key={item.title} className="relative">
-                <span
-                  aria-hidden
-                  className="absolute -left-[3.05rem] top-0 flex h-11 w-11 items-center justify-center rounded-full bg-cni-primary font-display text-sm font-extrabold tabular-nums text-[#35A963] ring-8 ring-white md:-left-[4.05rem]"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className={t.h3}>{item.title}</h3>
-                <div className="mt-3 space-y-3">
-                  {item.paragraphs.map((paragraph) => (
-                    <p key={paragraph} className={t.body}>
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
-                {item.bullets ? (
-                  <ul className="mt-5 grid grid-cols-1 gap-x-8 border-t border-cni-primary/10 sm:grid-cols-2">
-                    {item.bullets.map((bullet) => (
-                      <li
-                        key={bullet}
-                        className="flex items-baseline gap-3 border-b border-cni-primary/10 py-3 font-body text-[15px] text-cni-primary"
-                      >
-                        <span className="h-px w-3 shrink-0 translate-y-[-0.25em] bg-[#35A963]" aria-hidden />
-                        {bullet}
-                      </li>
+              <details
+                key={item.title}
+                open={index === 0}
+                className="group border-b border-cni-primary/15 [&_summary::-webkit-details-marker]:hidden"
+              >
+                <summary className="flex cursor-pointer list-none items-center gap-5 py-6 outline-none transition-colors focus-visible:bg-cni-primary/[0.03] md:gap-8 md:py-7">
+                  <span className="w-8 shrink-0 font-mono text-xs tabular-nums text-cni-primary/40 transition-colors group-open:text-[#16744F]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="flex-1 font-display text-lg font-bold text-cni-primary md:text-xl">{item.title}</h3>
+                  <span
+                    aria-hidden
+                    className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cni-primary/15 transition-colors group-hover:border-cni-primary/40 group-open:border-[#35A963] group-open:bg-[#35A963]"
+                  >
+                    <span className="absolute h-px w-3 bg-cni-primary transition-colors group-open:bg-white" />
+                    <span className="absolute h-3 w-px bg-cni-primary transition-transform duration-300 group-open:scale-y-0" />
+                  </span>
+                </summary>
+                <div className="pb-8 pl-[3.25rem] pr-2 md:pl-16 md:pr-14">
+                  <div className="space-y-3">
+                    {item.paragraphs.map((paragraph) => (
+                      <p key={paragraph} className={t.body}>
+                        {paragraph}
+                      </p>
                     ))}
-                  </ul>
-                ) : null}
-              </li>
+                  </div>
+                  {item.bullets ? (
+                    <ul className="mt-5 grid grid-cols-1 gap-x-8 border-t border-cni-primary/10 sm:grid-cols-2">
+                      {item.bullets.map((bullet) => (
+                        <li
+                          key={bullet}
+                          className="flex items-baseline gap-3 border-b border-cni-primary/10 py-3 font-body text-[15px] text-cni-primary"
+                        >
+                          <span className="h-px w-3 shrink-0 translate-y-[-0.25em] bg-[#35A963]" aria-hidden />
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              </details>
             ))}
-          </ol>
+          </div>
         </div>
       </section>
 
