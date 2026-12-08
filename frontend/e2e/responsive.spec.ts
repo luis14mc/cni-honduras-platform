@@ -67,11 +67,15 @@ for (const [route, tagline] of [["/", "INVERTIR, VIVIR Y CRECER"], ["/en", "INVE
     const slides = hero.locator(".hero-slide");
     await expect(slides).toHaveCount(4);
     await expect(taglineText).toHaveCSS("color", "rgb(53, 169, 99)");
-    const overlay = slides.last().locator("..").locator(":scope > div").last();
-    const rgba = await overlay.evaluate(el => getComputedStyle(el).backgroundColor);
+    // The scrim fades to the right on wide screens; behind the text it is always --hero-text-scrim.
+    const overlay = hero.locator(".hero-scrim");
+    const rgba = await overlay.evaluate(el => getComputedStyle(el).getPropertyValue("--hero-text-scrim").trim());
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(taglineText).toBeVisible();
+      // The text must stay inside the dark half of the scrim.
+      const box = await taglineText.boundingBox();
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width < 1024 ? width : width * 0.65 + 1);
       const ratio = await taglineText.evaluate((el, overlayColor) => {
         const ctx = document.createElement("canvas").getContext("2d")!;
         const luminance = () => {

@@ -51,8 +51,13 @@ export function HomeHeroSection({ locale, title }: Props) {
     >
       <div className="absolute inset-0 z-0">
         <StaticHeroSlides locale={locale} />
-        {/* Overlay mínimo para AA (≥3:1) del lema verde sobre el píxel más claro posible. */}
-        <div className="absolute inset-0 bg-black/[0.72]" />
+        {/*
+          Velo: 72 % detrás del texto (mínimo para AA ≥3:1 del lema verde sobre el píxel más claro)
+          y desde lg se aclara hacia la derecha, donde no hay texto, para que se vea la foto.
+        */}
+        <div
+          className="hero-scrim absolute inset-0 [--hero-text-scrim:rgba(0,0,0,0.72)] bg-[rgba(0,0,0,0.72)] lg:bg-transparent lg:bg-[linear-gradient(90deg,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.72)_65%,rgba(0,0,0,0.35)_85%,rgba(0,0,0,0.15)_100%)]"
+        />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-8">
