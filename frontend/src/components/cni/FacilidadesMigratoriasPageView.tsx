@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { BadgeCheck, Download, ExternalLink, FileText, Info, ScrollText } from "lucide-react";
+import { BadgeCheck, Check, Download, ExternalLink, FileText, Info, ScrollText } from "lucide-react";
 import { BrandPageHero, brandHeroCta } from "@/src/components/cni/BrandPageHero";
 import { InstagramEmbeds } from "@/src/components/cni/InstagramEmbeds";
 import { InvestorEntryMap } from "@/src/components/cni/InvestorEntryMap";
@@ -90,8 +90,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
       <section aria-labelledby="fm-info-title" className={cn("bg-white", layout.section)}>
         <div className={cn(layout.container, "grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20")}>
           <header className="lg:sticky lg:top-32 lg:self-start">
-            <p className={t.eyebrow}>{c.infoEyebrow}</p>
-            <h2 id="fm-info-title" className={cn("mt-3", t.h2)}>
+            <h2 id="fm-info-title" className={t.h2}>
               {c.infoTitle}
             </h2>
             <div className={cn("mt-5", t.sectionRule)} aria-hidden />
@@ -106,7 +105,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                 className="group border-b border-cni-primary/15 [&_summary::-webkit-details-marker]:hidden"
               >
                 <summary className="flex cursor-pointer list-none items-center gap-5 py-6 outline-none transition-colors focus-visible:bg-cni-primary/[0.03] md:gap-8 md:py-7">
-                  <span className="w-8 shrink-0 font-mono text-xs tabular-nums text-cni-primary/40 transition-colors group-open:text-[#16744F]">
+                  <span className="w-12 shrink-0 font-display text-3xl font-extrabold leading-none tabular-nums text-cni-primary/25 transition-colors group-hover:text-cni-primary/50 group-open:text-[#35A963] md:w-14 md:text-4xl">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <h3 className="flex-1 font-display text-lg font-bold text-cni-primary md:text-xl">{item.title}</h3>
@@ -118,7 +117,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                     <span className="absolute h-3 w-px bg-cni-primary transition-transform duration-300 group-open:scale-y-0" />
                   </span>
                 </summary>
-                <div className="pb-8 pl-[3.25rem] pr-2 md:pl-16 md:pr-14">
+                <div className="pb-8 pl-[4.25rem] pr-2 md:pl-[5.5rem] md:pr-14">
                   <div className="space-y-3">
                     {item.paragraphs.map((paragraph) => (
                       <p key={paragraph} className={t.body}>
@@ -148,16 +147,21 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
 
       {/* 3 · Documentos: panel oscuro con la nota + lista de descargas */}
       <section id="recursos-migratorios" aria-labelledby="fm-docs-title" className={cn("scroll-mt-28 bg-[#f8f9fa]", layout.section)}>
-        <div className={cn(layout.container, "grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10")}>
-          <header className="relative overflow-hidden rounded-3xl bg-cni-primary p-8 text-white md:p-10 lg:sticky lg:top-32">
+        <div className={layout.container}>
+          <header className="mb-10 md:mb-12">
+            <h2 id="fm-docs-title" className={t.h2}>
+              {c.documentsEyebrow}
+            </h2>
+            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+          </header>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <div className="relative overflow-hidden rounded-3xl bg-cni-primary p-8 text-white md:p-10 lg:sticky lg:top-32">
             <div className="site-footer-mesh pointer-events-none absolute inset-0 opacity-[0.14]" aria-hidden />
             <div className="relative">
-              <span className={t.eyebrowOnDark}>
-                {c.documentsEyebrow}
-              </span>
-              <h2 id="fm-docs-title" className={cn("mt-6", t.h2OnDark)}>
+              <h3 className="font-display text-2xl font-bold leading-tight text-white md:text-[1.75rem]">
                 {c.documentsTitle}
-              </h2>
+              </h3>
               <p className={cn("mt-5 text-white/75", t.heroLead)}>{c.documentsDescription}</p>
 
               <aside className="mt-8 rounded-2xl border border-white/15 bg-white/[0.07] p-5 backdrop-blur-sm">
@@ -172,7 +176,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                 </div>
               </aside>
             </div>
-          </header>
+          </div>
 
           <ul className="space-y-5">
             {c.documents.map((doc) => {
@@ -221,8 +225,8 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                         </p>
                         <ul className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
                           {doc.bullets.map((bullet) => (
-                            <li key={bullet} className="flex items-baseline gap-3 font-body text-sm text-cni-primary/80">
-                              <span className="h-px w-3 shrink-0 translate-y-[-0.25em] bg-[#35A963]" aria-hidden />
+                            <li key={bullet} className="flex items-start gap-2.5 font-body text-sm text-cni-primary/80">
+                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#16744F]" strokeWidth={2.5} aria-hidden />
                               {bullet}
                             </li>
                           ))}
@@ -234,6 +238,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
               );
             })}
           </ul>
+          </div>
         </div>
       </section>
 
