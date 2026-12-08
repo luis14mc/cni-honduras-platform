@@ -11,8 +11,8 @@ import { ledgerHomeShell } from "@/src/lib/themes/ledger-home";
 
 const { dotGridSubtle } = ledgerHomeShell();
 
-/** Foto de referencia de cada razón: reemplazar los archivos en public/images/razones/ (01–06). */
-const photos = ["01", "02", "03", "04", "05", "06"].map((n) => `/images/razones/${n}.webp`);
+/** Fotos de cada razón. Al reemplazar una foto, cambiar el nombre del archivo para que el CDN no sirva la anterior. */
+const photos = ["01", "02", "03", "04", "05", "06"].map((n) => `/images/razones/razon-${n}.webp`);
 
 const arrowClass =
   "grid size-9 place-items-center rounded-md border border-white/20 text-white transition-colors hover:border-[#29AB85] hover:text-[#29AB85] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29AB85]";
