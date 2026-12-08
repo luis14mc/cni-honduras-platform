@@ -1,10 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import Script from "next/script";
-import { Download, ExternalLink, FileText, ScrollText } from "lucide-react";
+import { Download, ExternalLink, FileText, Info, ScrollText } from "lucide-react";
+import { BrandPageHero, brandHeroCta } from "@/src/components/cni/BrandPageHero";
 import { InstagramEmbeds } from "@/src/components/cni/InstagramEmbeds";
 import { InvestorEntryMap } from "@/src/components/cni/InvestorEntryMap";
-import { MigratoryFacilitiesHero } from "@/src/components/cni/MigratoryFacilitiesHero";
-import { Section, SectionHeader } from "@/src/components/cni/Section";
 import type { Locale } from "@/src/i18n/config";
 import {
   MIGRATORY_DOCUMENTS,
@@ -13,12 +13,28 @@ import {
   migratoryDocumentHref,
 } from "@/src/i18n/copy/facilidadesMigratoriasPage";
 import { resolveHref } from "@/src/i18n/path";
+import { layout, type as t } from "@/src/lib/typography";
+import { cn } from "@/src/lib/utils";
+
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1974&auto=format&fit=crop";
 
 const DOC_ICONS = {
-  solicitud: FileText,
-  acta: ScrollText,
+  solicitud: ScrollText,
+  acta: FileText,
   comunicado: FileText,
 } as const;
+
+/** Tipo de archivo según la extensión del documento oficial. */
+function fileType(href: string) {
+  return href.split("?")[0].split(".").pop()?.toUpperCase() ?? "";
+}
+
+/** Separa el título del hero para resaltar en verde la segunda parte («en Materia de Inversión»). */
+function splitTitle(title: string) {
+  const match = title.match(/^(.*?)\s+((?:en|in)\s.+)$/i);
+  return match ? [match[1], match[2]] : [title, ""];
+}
 
 type Props = {
   locale: Locale;
@@ -27,6 +43,7 @@ type Props = {
 export function FacilidadesMigratoriasPageView({ locale }: Props) {
   const c = facilidadesMigratoriasPageCopy[locale];
   const L = (path: string) => resolveHref(locale, path);
+  const [titleA, titleB] = splitTitle(c.heroTitle);
 
   const socialPosts = MIGRATORY_SOCIAL_POSTS.map((post) => ({
     href: post.href,
@@ -44,78 +61,168 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
   };
 
   return (
-    <div className="flex flex-1 flex-col bg-[#f8f9ff]">
+    <div className="-mt-28 flex flex-1 flex-col bg-[#f8f9fa]">
       <Script id="breadcrumb-facilidades-migratorias" type="application/ld+json">
         {JSON.stringify(breadcrumb)}
       </Script>
 
-      <MigratoryFacilitiesHero title={c.heroTitle} description={c.heroDescription} />
+      {/* 1 · Hero */}
+      <BrandPageHero
+        kicker={<span className={t.heroEyebrow}>{c.heroEyebrow}</span>}
+        title={
+          <>
+            {titleA} {titleB ? <span className="text-[#35A963]">{titleB}</span> : null}
+          </>
+        }
+        description={c.heroDescription}
+        imageSrc={HERO_IMAGE}
+        imageAlt=""
+      >
+        <a href="#recursos-migratorios" className={brandHeroCta(true)}>
+          {c.heroCta}
+        </a>
+        <Link href={L("/asesoria")} className={brandHeroCta(false)}>
+          {c.advisoryCta}
+        </Link>
+      </BrandPageHero>
 
-      <Section tone="surface" id="recursos-migratorios">
-        <SectionHeader
-          eyebrow={c.documentsEyebrow}
-          title={c.documentsTitle}
-          description={c.documentsDescription}
-        />
+      {/* 2 · Información general: encabezado fijo + línea de tiempo numerada */}
+      <section aria-labelledby="fm-info-title" className={cn("bg-white", layout.section)}>
+        <div className={cn(layout.container, "grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20")}>
+          <header className="lg:sticky lg:top-32 lg:self-start">
+            <p className={t.eyebrow}>{c.infoEyebrow}</p>
+            <h2 id="fm-info-title" className={cn("mt-3", t.h2)}>
+              {c.infoTitle}
+            </h2>
+            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+            <p className={cn("mt-6", t.lead)}>{c.infoDescription}</p>
+          </header>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {c.documents.map((doc) => {
-            const Icon = DOC_ICONS[doc.id];
-            const href = migratoryDocumentHref(doc.id);
-            return (
-              <article
-                key={doc.id}
-                className="group flex h-full flex-col rounded-2xl border border-cni-primary/10 bg-white p-7 shadow-sm transition-all hover:-translate-y-1 hover:border-[#29AB85]/30 hover:shadow-lg hover:shadow-cni-primary/5"
-              >
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#f8f9ff] text-[#0E7A7C] ring-1 ring-cni-primary/8">
-                  <Icon className="h-6 w-6" aria-hidden />
-                </div>
-                <h3 className="font-display text-xl font-extrabold text-cni-primary">{doc.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-cni-primary/70">{doc.description}</p>
-                <ul className="mt-5 space-y-2 border-t border-cni-primary/8 pt-5">
-                  {doc.bullets.map((bullet) => (
-                    <li key={bullet} className="flex gap-2 text-sm text-cni-primary/75">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#29AB85]" aria-hidden />
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 font-headline text-[11px] font-bold uppercase tracking-[0.14em] text-cni-primary transition-colors group-hover:text-[#29AB85]"
+          <ol className="relative space-y-10 border-l border-cni-primary/10 pl-8 md:pl-12">
+            {c.infoItems.map((item, index) => (
+              <li key={item.title} className="relative">
+                <span
+                  aria-hidden
+                  className="absolute -left-[3.05rem] top-0 flex h-11 w-11 items-center justify-center rounded-full bg-cni-primary font-display text-sm font-extrabold tabular-nums text-[#35A963] ring-8 ring-white md:-left-[4.05rem]"
                 >
-                  {doc.cta}
-                  <Download className="h-3.5 w-3.5" aria-hidden />
-                </a>
-              </article>
-            );
-          })}
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className={t.h3}>{item.title}</h3>
+                <div className="mt-3 space-y-3">
+                  {item.paragraphs.map((paragraph) => (
+                    <p key={paragraph} className={t.body}>
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+                {item.bullets ? (
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {item.bullets.map((bullet) => (
+                      <li
+                        key={bullet}
+                        className="rounded-full border border-[#35A963]/30 bg-[#35A963]/[0.08] px-4 py-1.5 font-body text-sm font-medium text-cni-primary"
+                      >
+                        {bullet}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </li>
+            ))}
+          </ol>
         </div>
+      </section>
 
-        <aside className="mt-8 rounded-2xl border border-[#29AB85]/25 bg-[#29AB85]/8 p-6 md:p-7">
-          <h3 className="font-headline text-[11px] font-bold uppercase tracking-[0.18em] text-[#0E7A7C]">
-            {c.importantNoteTitle}
-          </h3>
-          <p className="mt-3 text-sm leading-relaxed text-cni-primary/80 md:text-base">{c.importantNote}</p>
-        </aside>
-      </Section>
+      {/* 3 · Documentos: tres pasos con su descarga */}
+      <section id="recursos-migratorios" aria-labelledby="fm-docs-title" className={cn("scroll-mt-28 bg-[#f8f9fa]", layout.section)}>
+        <div className={layout.container}>
+          <header className="max-w-3xl">
+            <p className={t.eyebrow}>{c.documentsEyebrow}</p>
+            <h2 id="fm-docs-title" className={cn("mt-3", t.h2)}>
+              {c.documentsTitle}
+            </h2>
+            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+            <p className={cn("mt-6", t.lead)}>{c.documentsDescription}</p>
+          </header>
 
-      <Section tone="white" id="comunicado-oficial">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
+          <ol className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {c.documents.map((doc, index) => {
+              const Icon = DOC_ICONS[doc.id];
+              const href = migratoryDocumentHref(doc.id);
+              return (
+                <li
+                  key={doc.id}
+                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-cni-primary/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#35A963]/40 hover:shadow-xl hover:shadow-cni-primary/5"
+                >
+                  <div className="flex items-center justify-between border-b border-cni-primary/8 px-7 py-5">
+                    <span className="font-display text-4xl font-extrabold tabular-nums text-cni-primary/15 transition-colors group-hover:text-[#35A963]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="inline-flex items-center gap-2 rounded-md bg-cni-primary px-2.5 py-1 font-headline text-[10px] font-bold tracking-[0.14em] text-white">
+                      <Icon className="h-3.5 w-3.5" aria-hidden />
+                      {fileType(href)}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col px-7 py-6">
+                    <h3 className={t.h3Card}>{doc.title}</h3>
+                    <p className={cn("mt-3", t.bodySm)}>{doc.description}</p>
+                    <ul className="mt-5 flex-1 space-y-2.5">
+                      {doc.bullets.map((bullet) => (
+                        <li key={bullet} className="flex gap-3 font-body text-sm text-cni-primary/80">
+                          <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#35A963]" aria-hidden />
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      "flex items-center justify-between bg-cni-primary px-7 py-4 text-white transition-colors hover:bg-[#35A963]",
+                      t.button,
+                    )}
+                  >
+                    {doc.cta}
+                    <Download className="h-4 w-4" aria-hidden />
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+
+          <aside className="mt-8 flex gap-4 rounded-2xl border-l-4 border-[#35A963] bg-white p-6 shadow-sm md:p-8">
+            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#35A963]" aria-hidden />
+            <div>
+              <h3 className="font-headline text-[11px] font-bold uppercase tracking-[0.18em] text-cni-primary">
+                {c.importantNoteTitle}
+              </h3>
+              <p className={cn("mt-2", t.body)}>{c.importantNote}</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* 4 · Comunicado oficial: banda oscura con el visor del PDF */}
+      <section
+        id="comunicado-oficial"
+        aria-labelledby="fm-update-title"
+        className={cn("relative overflow-hidden bg-[#000a1e] text-white", layout.section)}
+      >
+        <div className="site-footer-mesh pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden />
+        <div className={cn(layout.container, "relative grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start lg:gap-16")}>
           <div>
-            <p className="font-headline text-[10px] font-bold uppercase tracking-[0.22em] text-[#29AB85]">
-              {c.updateEyebrow}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight text-cni-primary">
+            <p className={t.eyebrowOnDark}>{c.updateEyebrow}</p>
+            <h2 id="fm-update-title" className={cn("mt-3", t.h2OnDark)}>
               {c.updateTitle}
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-cni-primary/70 md:text-base">{c.updateDescription}</p>
+            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+            <p className={cn("mt-6 text-white/75", t.heroLead)}>{c.updateDescription}</p>
 
-            <div className="mt-6 rounded-xl border border-cni-primary/10 bg-[#f8f9ff] p-5">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cni-primary text-white">
+            <div className="mt-8 rounded-xl border border-white/10 bg-white/[0.04] p-5">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/10">
                   <Image
                     src="/home_index/imagenes/despacho_logo.png"
                     alt=""
@@ -125,10 +232,8 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                   />
                 </div>
                 <div>
-                  <p className="font-headline text-sm font-extrabold uppercase tracking-wide text-cni-primary">
-                    {c.updateDocTitle}
-                  </p>
-                  <p className="mt-1 text-xs text-cni-primary/60">{c.updateDocMeta}</p>
+                  <p className="font-headline text-sm font-extrabold uppercase tracking-wide text-white">{c.updateDocTitle}</p>
+                  <p className="mt-1 text-xs text-white/55">{c.updateDocMeta}</p>
                 </div>
               </div>
               <div className="mt-5 flex flex-wrap gap-3">
@@ -136,7 +241,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                   href={MIGRATORY_DOCUMENTS.comunicado}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md bg-cni-primary px-5 py-2.5 font-headline text-[10px] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-[#29AB85]"
+                  className={cn("inline-flex items-center gap-2 rounded bg-[#35A963] px-5 py-3 text-white transition hover:bg-white hover:text-[#000a1e]", t.button)}
                 >
                   {c.openPdf}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -144,7 +249,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                 <a
                   href={MIGRATORY_DOCUMENTS.comunicado}
                   download
-                  className="inline-flex items-center gap-2 rounded-md border border-cni-primary/15 px-5 py-2.5 font-headline text-[10px] font-bold uppercase tracking-[0.14em] text-cni-primary transition hover:border-[#29AB85] hover:text-[#29AB85]"
+                  className={cn("inline-flex items-center gap-2 rounded border border-white/40 px-5 py-3 text-white transition hover:bg-white hover:text-[#000a1e]", t.button)}
                 >
                   {c.downloadPdf}
                   <Download className="h-3.5 w-3.5" aria-hidden />
@@ -153,7 +258,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-cni-primary/10 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl">
             <iframe
               title={c.updateDocTitle}
               src={`${MIGRATORY_DOCUMENTS.comunicado}#toolbar=1&navpanes=0`}
@@ -165,61 +270,37 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                 href={MIGRATORY_DOCUMENTS.comunicado}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#0E7A7C] underline-offset-2 hover:underline"
+                className="font-semibold text-[#16744F] underline-offset-2 hover:underline"
               >
                 {c.openPdf}
               </a>
             </p>
           </div>
         </div>
-      </Section>
+      </section>
 
-      <Section tone="low">
-        <SectionHeader eyebrow={c.infoEyebrow} title={c.infoTitle} description={c.infoDescription} />
-        <div className="space-y-4">
-          {c.infoItems.map((item, index) => (
-            <article
-              key={item.title}
-              className="grid grid-cols-1 gap-4 rounded-2xl border border-cni-primary/8 bg-white p-6 md:grid-cols-[4rem_minmax(0,1fr)] md:gap-6 md:p-7"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-cni-primary font-display text-lg font-extrabold text-[#29AB85] md:h-14 md:w-14 md:text-xl">
-                {index + 1}
-              </div>
-              <div>
-                <h3 className="font-display text-xl font-extrabold text-cni-primary">{item.title}</h3>
-                <div className="mt-3 space-y-3 text-sm leading-relaxed text-cni-primary/75 md:text-base">
-                  {item.paragraphs.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-                {item.bullets ? (
-                  <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {item.bullets.map((bullet) => (
-                      <li key={bullet} className="flex gap-2 text-sm text-cni-primary/75">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#29AB85]" aria-hidden />
-                        {bullet}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            </article>
-          ))}
+      {/* 5 · Mapa de acceso migratorio (componente existente) */}
+      <section className={cn("bg-white", layout.section)}>
+        <div className={layout.container}>
+          <InvestorEntryMap locale={locale} />
         </div>
-      </Section>
+      </section>
 
-      <Section tone="white">
-        <InvestorEntryMap locale={locale} />
-      </Section>
+      {/* 6 · Publicaciones oficiales */}
+      <section aria-labelledby="fm-social-title" className={cn("bg-[#f8f9fa]", layout.section)}>
+        <div className={layout.container}>
+          <header className="mb-10 max-w-3xl">
+            <p className={t.eyebrow}>{c.socialEyebrow}</p>
+            <h2 id="fm-social-title" className={cn("mt-3", t.h2)}>
+              {c.socialTitle}
+            </h2>
+            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+            <p className={cn("mt-6", t.lead)}>{c.socialDescription}</p>
+          </header>
+          <InstagramEmbeds posts={socialPosts} moreHref="https://www.instagram.com/promocionhn/" moreLabel={c.socialMore} />
+        </div>
+      </section>
 
-      <Section tone="surface">
-        <SectionHeader eyebrow={c.socialEyebrow} title={c.socialTitle} description={c.socialDescription} />
-        <InstagramEmbeds
-          posts={socialPosts}
-          moreHref="https://www.instagram.com/promocionhn/"
-          moreLabel={c.socialMore}
-        />
-      </Section>
     </div>
   );
 }
