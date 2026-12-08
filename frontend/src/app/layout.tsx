@@ -5,12 +5,22 @@ import { isIndexableDeployment } from "@/src/lib/indexing";
 import type { Metadata, Viewport } from "next";
 import { JsonLd } from "@/src/components/seo/JsonLd";
 import { headers } from "next/headers";
-import { Montserrat } from "next/font/google";
 import localFont from "next/font/local";
 import "@/src/app/globals.css";
 import { cn } from "@/src/lib/utils";
 
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", weight: ["300", "400", "500", "600", "700", "800"] });
+const montserrat = localFont({
+  src: [
+    { path: "../fonts/Montserrat/montserrat-latin-300-normal.woff2", weight: "300", style: "normal" },
+    { path: "../fonts/Montserrat/montserrat-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/Montserrat/montserrat-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/Montserrat/montserrat-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/Montserrat/montserrat-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/Montserrat/montserrat-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-montserrat",
+  display: "swap",
+});
 
 const aptos = localFont({
   src: [
