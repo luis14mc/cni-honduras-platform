@@ -23,7 +23,7 @@ export function HomeActionEntries({
           </div>
 
           <Link
-            href={L("/invertir")}
+            href={L("/invertir/por-que-honduras")}
             className="group relative overflow-hidden bg-cni-primary text-white p-8 md:p-12 flex flex-col items-center text-center border-b lg:border-b-0 lg:border-r border-cni-gold/20 rounded-t-[32px] lg:rounded-t-none lg:rounded-l-[32px] transition-all duration-500"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[110px] text-cni-gold/30 group-hover:text-cni-gold group-hover:scale-110 transition-all duration-500 mb-6 select-none">
