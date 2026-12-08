@@ -23,9 +23,6 @@ export function HomeMigrationServices({
           </div>
 
           <div className="flex-1 text-center md:text-left">
-            <p className={cn("mb-3", t.eyebrow, "!text-[#16744F]")}>
-              {hc.facilidadesMigratorias.eyebrow}
-            </p>
             <h2 className={t.h2Upper}>
               {hc.facilidadesMigratorias.title}
             </h2>
