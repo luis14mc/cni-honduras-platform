@@ -34,17 +34,10 @@ export function HomeProjectSubmission({
             <div className="aspect-video bg-cni-primary overflow-hidden shadow-2xl relative rounded-lg lg:rounded-none">
               <Image
                 alt=""
-                className="object-cover opacity-75 lg:hidden"
-                src="/images/hero/home/logistica.webp"
+                className="object-cover"
+                src="/images/home/proyecto-inversion.webp"
                 fill
-                sizes="(max-width: 1023px) 100vw, 0px"
-              />
-              <Image
-                alt=""
-                className="hidden object-cover opacity-50 lg:block"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqlhU_RbYvkxBlYzAj4-JtinsyOxfbNJWy3dijV5GdOD--pP85WIxoiQ7Sk0Q-lRYx5sMe7kzQ9jIcHdOVm2s-dmhYYOGr1LHnyFIi9Jph5IoX_fNsF4hHqhdugIzWl9t7eGGor3MD99NX2QA6-mO-uxN97DKeH2m9pItMpoZlymNvIiga0_Uokz5xO5dN_fospS89vsPMohMijrLWO6LVrvX4k3OiF6ww07a2JJFkhX614J_rk3IE27CvkIR0gvbFmNDamGonIFU"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                sizes="(max-width: 1023px) 100vw, 50vw"
               />
             </div>
             <div className="relative mx-auto -mt-5 w-[calc(100%-2rem)] max-w-xs bg-cni-gold p-6 text-cni-primary shadow-xl lg:absolute lg:-bottom-8 lg:-left-8 lg:mx-0 lg:mt-0 lg:w-auto lg:p-10">
