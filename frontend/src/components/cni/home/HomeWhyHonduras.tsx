@@ -11,8 +11,8 @@ import { ledgerHomeShell } from "@/src/lib/themes/ledger-home";
 
 const { dotGridSubtle } = ledgerHomeShell();
 
-/** Foto de referencia de cada razón: reemplazar los archivos en public/images/razones/ (01–06). */
-const photos = ["01", "02", "03", "04", "05", "06"].map((n) => `/images/razones/${n}.webp`);
+/** Fotos de cada razón. Al reemplazar una foto, cambiar el nombre del archivo para que el CDN no sirva la anterior. */
+const photos = ["01", "02", "03", "04", "05", "06"].map((n) => `/images/razones/razon-${n}.webp`);
 
 const arrowClass =
   "grid size-9 place-items-center rounded-md border border-white/20 text-white transition-colors hover:border-[#29AB85] hover:text-[#29AB85] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29AB85]";
@@ -33,8 +33,8 @@ export function HomeWhyHonduras({ copy, href }: { copy: HomeCopy["porque"]; href
       className={cn("overflow-hidden bg-[#020817] text-white", layout.section)}
       style={{ backgroundImage: dotGridSubtle, backgroundSize: "24px 24px" }}
     >
-      <div className={cn(layout.container, "grid items-center gap-10 lg:grid-cols-2 lg:gap-16")}>
-        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+      <div className={cn(layout.container, "grid items-center gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16")}>
+        <div className="mx-auto w-full max-w-sm rounded-xl border border-white/10 bg-white/[0.02] p-3 lg:max-w-[26rem]">
           <div className="relative aspect-square overflow-hidden rounded-lg">
             {copy.cards.map((card, index) => (
               <Image
@@ -42,7 +42,7 @@ export function HomeWhyHonduras({ copy, href }: { copy: HomeCopy["porque"]; href
                 src={photos[index]}
                 alt={index === active ? card.kicker : ""}
                 fill
-                sizes="(min-width: 1024px) 40vw, 90vw"
+                sizes="(min-width: 1024px) 416px, 384px"
                 className={cn("object-cover transition-opacity duration-700", index === active ? "opacity-100" : "opacity-0")}
                 priority={index === 0}
               />
