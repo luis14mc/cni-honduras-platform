@@ -3,10 +3,10 @@ import Image from "next/image";
 export type InterestLinkIconId = "guia" | "memoria" | "pdi" | "estudios";
 
 const ICON_SRC: Record<InterestLinkIconId, string> = {
-  guia: "/home_index/iconos-home/icono-guia.png",
-  memoria: "/home_index/iconos-home/icono-memoria.png",
-  pdi: "/home_index/iconos-home/icono-portal.png",
-  estudios: "/home_index/iconos-home/icono-estudios.png",
+  guia: "/home_index/iconos-home/interes-guia-2027.webp",
+  memoria: "/home_index/iconos-home/interes-memoria-2027.webp",
+  pdi: "/home_index/iconos-home/interes-pdi-2027.webp",
+  estudios: "/home_index/iconos-home/interes-estudios-2027.webp",
 };
 
 type Props = {
