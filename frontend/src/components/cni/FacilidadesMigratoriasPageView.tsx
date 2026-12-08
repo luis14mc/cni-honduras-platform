@@ -116,12 +116,13 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                   ))}
                 </div>
                 {item.bullets ? (
-                  <ul className="mt-5 flex flex-wrap gap-2">
+                  <ul className="mt-5 grid grid-cols-1 gap-x-8 border-t border-cni-primary/10 sm:grid-cols-2">
                     {item.bullets.map((bullet) => (
                       <li
                         key={bullet}
-                        className="rounded-full border border-[#35A963]/30 bg-[#35A963]/[0.08] px-4 py-1.5 font-body text-sm font-medium text-cni-primary"
+                        className="flex items-baseline gap-3 border-b border-cni-primary/10 py-3 font-body text-[15px] text-cni-primary"
                       >
+                        <span className="h-px w-3 shrink-0 translate-y-[-0.25em] bg-[#35A963]" aria-hidden />
                         {bullet}
                       </li>
                     ))}
@@ -139,7 +140,7 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
           <header className="relative overflow-hidden rounded-3xl bg-cni-primary p-8 text-white md:p-10 lg:sticky lg:top-32">
             <div className="site-footer-mesh pointer-events-none absolute inset-0 opacity-[0.14]" aria-hidden />
             <div className="relative">
-              <span className="inline-flex rounded-full bg-[#35A963] px-4 py-1.5 font-headline text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+              <span className={t.eyebrowOnDark}>
                 {c.documentsEyebrow}
               </span>
               <h2 id="fm-docs-title" className={cn("mt-6", t.h2OnDark)}>
@@ -172,12 +173,12 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                   key={doc.id}
                   className={cn(
                     "group rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cni-primary/5 md:p-7",
-                    featured ? "border-[#35A963]/60 bg-[#35A963]/[0.07]" : "border-cni-primary/10 bg-white",
+                    featured ? "border-cni-primary/10 border-l-4 border-l-[#35A963] bg-white" : "border-cni-primary/10 bg-white",
                   )}
                 >
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#16744F] text-white">
-                      <Icon className="h-6 w-6" aria-hidden />
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cni-primary/10 bg-[#f8f9fa] text-cni-primary transition-colors group-hover:border-[#35A963]/40 group-hover:text-[#16744F]">
+                      <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
@@ -197,26 +198,24 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
                         >
                           <Download className="h-4 w-4" aria-hidden />
                           {doc.cta}
+                          <span className="ml-1 border-l border-white/25 pl-3 font-mono text-[10px] tracking-[0.12em] text-white/70">
+                            {type}
+                          </span>
                         </a>
                       </div>
-                      <ul className="mt-5 flex flex-wrap gap-2" aria-label={doc.title}>
-                        {doc.bullets.map((bullet) => (
-                          <li
-                            key={bullet}
-                            className="rounded-full bg-[#35A963]/[0.12] px-3.5 py-1.5 font-body text-[13px] font-medium text-[#16744F]"
-                          >
-                            {bullet}
-                          </li>
-                        ))}
-                        <li
-                          className={cn(
-                            "rounded-full px-3.5 py-1.5 font-headline text-[11px] font-bold tracking-[0.1em] text-white",
-                            type === "PDF" ? "bg-[#D64545]" : "bg-[#16744F]",
-                          )}
-                        >
-                          {type}
-                        </li>
-                      </ul>
+                      <div className="mt-6 border-t border-cni-primary/10 pt-5">
+                        <p className="font-headline text-[10px] font-bold uppercase tracking-[0.18em] text-cni-primary/50">
+                          {locale === "es" ? "Incluye" : "Includes"}
+                        </p>
+                        <ul className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+                          {doc.bullets.map((bullet) => (
+                            <li key={bullet} className="flex items-baseline gap-3 font-body text-sm text-cni-primary/80">
+                              <span className="h-px w-3 shrink-0 translate-y-[-0.25em] bg-[#35A963]" aria-hidden />
+                              {bullet}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 </li>
