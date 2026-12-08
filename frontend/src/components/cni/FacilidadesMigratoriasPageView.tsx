@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { Download, ExternalLink, FileText, Info, ScrollText } from "lucide-react";
+import { BadgeCheck, Download, ExternalLink, FileText, Info, ScrollText } from "lucide-react";
 import { BrandPageHero, brandHeroCta } from "@/src/components/cni/BrandPageHero";
 import { InstagramEmbeds } from "@/src/components/cni/InstagramEmbeds";
 import { InvestorEntryMap } from "@/src/components/cni/InvestorEntryMap";
@@ -20,9 +20,9 @@ const HERO_IMAGE =
   "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1974&auto=format&fit=crop";
 
 const DOC_ICONS = {
-  solicitud: ScrollText,
-  acta: FileText,
-  comunicado: FileText,
+  solicitud: FileText,
+  acta: ScrollText,
+  comunicado: BadgeCheck,
 } as const;
 
 /** Tipo de archivo según la extensión del documento oficial. */
@@ -133,74 +133,96 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
         </div>
       </section>
 
-      {/* 3 · Documentos: tres pasos con su descarga */}
+      {/* 3 · Documentos: panel oscuro con la nota + lista de descargas */}
       <section id="recursos-migratorios" aria-labelledby="fm-docs-title" className={cn("scroll-mt-28 bg-[#f8f9fa]", layout.section)}>
-        <div className={layout.container}>
-          <header className="max-w-3xl">
-            <p className={t.eyebrow}>{c.documentsEyebrow}</p>
-            <h2 id="fm-docs-title" className={cn("mt-3", t.h2)}>
-              {c.documentsTitle}
-            </h2>
-            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
-            <p className={cn("mt-6", t.lead)}>{c.documentsDescription}</p>
+        <div className={cn(layout.container, "grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10")}>
+          <header className="relative overflow-hidden rounded-3xl bg-cni-primary p-8 text-white md:p-10 lg:sticky lg:top-32">
+            <div className="site-footer-mesh pointer-events-none absolute inset-0 opacity-[0.14]" aria-hidden />
+            <div className="relative">
+              <span className="inline-flex rounded-full bg-[#35A963] px-4 py-1.5 font-headline text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+                {c.documentsEyebrow}
+              </span>
+              <h2 id="fm-docs-title" className={cn("mt-6", t.h2OnDark)}>
+                {c.documentsTitle}
+              </h2>
+              <p className={cn("mt-5 text-white/75", t.heroLead)}>{c.documentsDescription}</p>
+
+              <aside className="mt-8 rounded-2xl border border-white/15 bg-white/[0.07] p-5 backdrop-blur-sm">
+                <div className="flex gap-3">
+                  <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#35A963]" aria-hidden />
+                  <div>
+                    <h3 className="font-headline text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+                      {c.importantNoteTitle}
+                    </h3>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-white/75">{c.importantNote}</p>
+                  </div>
+                </div>
+              </aside>
+            </div>
           </header>
 
-          <ol className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {c.documents.map((doc, index) => {
+          <ul className="space-y-5">
+            {c.documents.map((doc) => {
               const Icon = DOC_ICONS[doc.id];
               const href = migratoryDocumentHref(doc.id);
+              const type = fileType(href);
+              const featured = doc.id === "comunicado";
               return (
                 <li
                   key={doc.id}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-cni-primary/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#35A963]/40 hover:shadow-xl hover:shadow-cni-primary/5"
+                  className={cn(
+                    "group rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cni-primary/5 md:p-7",
+                    featured ? "border-[#35A963]/60 bg-[#35A963]/[0.07]" : "border-cni-primary/10 bg-white",
+                  )}
                 >
-                  <div className="flex items-center justify-between border-b border-cni-primary/8 px-7 py-5">
-                    <span className="font-display text-4xl font-extrabold tabular-nums text-cni-primary/15 transition-colors group-hover:text-[#35A963]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="inline-flex items-center gap-2 rounded-md bg-cni-primary px-2.5 py-1 font-headline text-[10px] font-bold tracking-[0.14em] text-white">
-                      <Icon className="h-3.5 w-3.5" aria-hidden />
-                      {fileType(href)}
-                    </span>
-                  </div>
-                  <div className="flex flex-1 flex-col px-7 py-6">
-                    <h3 className={t.h3Card}>{doc.title}</h3>
-                    <p className={cn("mt-3", t.bodySm)}>{doc.description}</p>
-                    <ul className="mt-5 flex-1 space-y-2.5">
-                      {doc.bullets.map((bullet) => (
-                        <li key={bullet} className="flex gap-3 font-body text-sm text-cni-primary/80">
-                          <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#35A963]" aria-hidden />
-                          {bullet}
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#16744F] text-white">
+                      <Icon className="h-6 w-6" aria-hidden />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
+                        <div className="min-w-0">
+                          <h3 className={t.h3}>{doc.title}</h3>
+                          <p className={cn("mt-2", t.body, "text-cni-primary/75")}>{doc.description}</p>
+                        </div>
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            "inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg px-5 py-3 text-white transition-colors md:mt-1",
+                            featured ? "bg-[#16744F] hover:bg-cni-primary" : "bg-cni-primary hover:bg-[#16744F]",
+                            t.button,
+                          )}
+                        >
+                          <Download className="h-4 w-4" aria-hidden />
+                          {doc.cta}
+                        </a>
+                      </div>
+                      <ul className="mt-5 flex flex-wrap gap-2" aria-label={doc.title}>
+                        {doc.bullets.map((bullet) => (
+                          <li
+                            key={bullet}
+                            className="rounded-full bg-[#35A963]/[0.12] px-3.5 py-1.5 font-body text-[13px] font-medium text-[#16744F]"
+                          >
+                            {bullet}
+                          </li>
+                        ))}
+                        <li
+                          className={cn(
+                            "rounded-full px-3.5 py-1.5 font-headline text-[11px] font-bold tracking-[0.1em] text-white",
+                            type === "PDF" ? "bg-[#D64545]" : "bg-[#16744F]",
+                          )}
+                        >
+                          {type}
                         </li>
-                      ))}
-                    </ul>
+                      </ul>
+                    </div>
                   </div>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      "flex items-center justify-between bg-cni-primary px-7 py-4 text-white transition-colors hover:bg-[#35A963]",
-                      t.button,
-                    )}
-                  >
-                    {doc.cta}
-                    <Download className="h-4 w-4" aria-hidden />
-                  </a>
                 </li>
               );
             })}
-          </ol>
-
-          <aside className="mt-8 flex gap-4 rounded-2xl border-l-4 border-[#35A963] bg-white p-6 shadow-sm md:p-8">
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#35A963]" aria-hidden />
-            <div>
-              <h3 className="font-headline text-[11px] font-bold uppercase tracking-[0.18em] text-cni-primary">
-                {c.importantNoteTitle}
-              </h3>
-              <p className={cn("mt-2", t.body)}>{c.importantNote}</p>
-            </div>
-          </aside>
+          </ul>
         </div>
       </section>
 
