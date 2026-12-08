@@ -33,8 +33,8 @@ export function HomeWhyHonduras({ copy, href }: { copy: HomeCopy["porque"]; href
       className={cn("overflow-hidden bg-[#020817] text-white", layout.section)}
       style={{ backgroundImage: dotGridSubtle, backgroundSize: "24px 24px" }}
     >
-      <div className={cn(layout.container, "grid items-center gap-10 lg:grid-cols-2 lg:gap-16")}>
-        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+      <div className={cn(layout.container, "grid items-center gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16")}>
+        <div className="mx-auto w-full max-w-sm rounded-xl border border-white/10 bg-white/[0.02] p-3 lg:max-w-[26rem]">
           <div className="relative aspect-square overflow-hidden rounded-lg">
             {copy.cards.map((card, index) => (
               <Image
@@ -42,7 +42,7 @@ export function HomeWhyHonduras({ copy, href }: { copy: HomeCopy["porque"]; href
                 src={photos[index]}
                 alt={index === active ? card.kicker : ""}
                 fill
-                sizes="(min-width: 1024px) 40vw, 90vw"
+                sizes="(min-width: 1024px) 416px, 384px"
                 className={cn("object-cover transition-opacity duration-700", index === active ? "opacity-100" : "opacity-0")}
                 priority={index === 0}
               />
