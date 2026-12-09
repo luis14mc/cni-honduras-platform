@@ -33,19 +33,19 @@ INVESTOR_COPY = {
         "received_subject": "Hemos recibido su proyecto de inversión",
         "received_body": [
             "Gracias por registrar su proyecto de inversión en el Consejo Nacional de Inversiones (CNI).",
-            "Nuestro equipo técnico revisará la información proporcionada y se pondrá en contacto con usted "
-            "para dar seguimiento a su iniciativa.",
+            ("Nuestro equipo técnico revisará la información proporcionada y se pondrá en contacto con usted "
+            "para dar seguimiento a su iniciativa."),
             "Agradecemos su interés en invertir en Honduras.",
         ],
         "meeting_subject": "Invitación a reunión inicial - Proyecto de inversión CNI",
         "meeting_body": [
             "Gracias por registrar su proyecto de inversión en el Consejo Nacional de Inversiones (CNI).",
-            "Debido a la naturaleza de su iniciativa, le invitamos a programar una reunión inicial con nuestro "
-            "equipo para conocer más detalles de su proyecto.",
+            ("Debido a la naturaleza de su iniciativa, le invitamos a programar una reunión inicial con nuestro "
+            "equipo para conocer más detalles de su proyecto."),
             "Por favor seleccione el horario disponible en el siguiente enlace:",
             "{meeting_url}",
-            "La reunión permitirá evaluar las oportunidades de acompañamiento institucional para su inversión "
-            "en Honduras.",
+            ("La reunión permitirá evaluar las oportunidades de acompañamiento institucional para su inversión "
+            "en Honduras."),
         ],
         "greeting": "Estimado(a) {name}:",
         "reference": "Referencia: {reference}",
@@ -54,19 +54,19 @@ INVESTOR_COPY = {
         "received_subject": "We have received your investment project",
         "received_body": [
             "Thank you for registering your investment project with the National Investment Council (CNI).",
-            "Our technical team will review the information provided and will contact you to follow up on "
-            "your initiative.",
+            ("Our technical team will review the information provided and will contact you to follow up on "
+            "your initiative."),
             "We appreciate your interest in investing in Honduras.",
         ],
         "meeting_subject": "Invitation to an initial meeting - CNI investment project",
         "meeting_body": [
             "Thank you for registering your investment project with the National Investment Council (CNI).",
-            "Given the nature of your initiative, we invite you to schedule an initial meeting with our team "
-            "to learn more about your project.",
+            ("Given the nature of your initiative, we invite you to schedule an initial meeting with our team "
+            "to learn more about your project."),
             "Please select an available time at the following link:",
             "{meeting_url}",
-            "The meeting will allow us to assess institutional support opportunities for your investment in "
-            "Honduras.",
+            ("The meeting will allow us to assess institutional support opportunities for your investment in "
+            "Honduras."),
         ],
         "greeting": "Dear {name}:",
         "reference": "Reference: {reference}",
@@ -157,13 +157,13 @@ def send_project_application_emails(application_id: int, locale: str = "es") -> 
         try:
             subject, lines = build_internal_message(app)
             _send(subject, lines, recipients, reply_to=[app.email])
-        except Exception:  # noqa: BLE001 - el formulario no debe fallar por el correo
+        except Exception:
             logger.exception("No se pudo enviar la notificación interna de la postulación %s", app.reference_code)
 
     try:
         subject, paragraphs, link = build_investor_message(app, locale)
         _send(subject, paragraphs, [app.email], reply_to=recipients[:1] or None, link=link)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("No se pudo enviar la respuesta al inversionista de la postulación %s", app.reference_code)
 
 
