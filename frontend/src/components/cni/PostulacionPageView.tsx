@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, CheckCircle2, Handshake, Loader2, ShieldCheck, UserRoundCheck } from "lucide-react";
-import { BrandPageHero, brandHeroCta } from "@/src/components/cni/BrandPageHero";
+import Image from "next/image";
+import { brandHeroCta } from "@/src/components/cni/BrandPageHero";
 import { ApiError } from "@/src/lib/api";
 import {
   apiFieldErrors,
@@ -37,6 +38,8 @@ type Labeled = Exclude<ProjectSubmissionField, "company_fax" | "consent">;
 const HERO_IMAGE = "/images/home/proyecto-inversion.webp";
 const WHY_ICONS = [UserRoundCheck, ShieldCheck, Handshake, BarChart3] as const;
 
+type Step = 1 | 2 | 3;
+
 const inputClass =
   "block w-full rounded-lg border border-cni-primary/15 bg-white px-4 py-3 font-body text-[15px] text-cni-primary outline-none transition placeholder:text-cni-primary/35 hover:border-cni-primary/30 focus:border-[#16744F] focus:ring-2 focus:ring-[#35A963]/20 aria-[invalid=true]:border-red-500 disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -55,6 +58,7 @@ export function PostulacionPageView({
   const [state, setState] = useState<State>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [reference, setReference] = useState("");
+  const [activeStep, setActiveStep] = useState<Step>(1);
   const submittingRef = useRef(false);
 
   const setValue = (field: ProjectSubmissionField, value: string | boolean) => {
@@ -129,7 +133,7 @@ export function PostulacionPageView({
     field: K,
     values: ReadonlyArray<keyof (typeof f.options)[K] & string>,
   ) => (
-    <fieldset aria-describedby={describedBy(field)} aria-invalid={Boolean(errors[field])}>
+    <fieldset className="md:col-span-2" aria-describedby={describedBy(field)} aria-invalid={Boolean(errors[field])}>
       <legend className="mb-3 block font-display text-[15px] font-bold text-cni-primary">
         {f.labels[field]}
         {requiredMark}
@@ -168,8 +172,9 @@ export function PostulacionPageView({
   const select = <K extends "investment_range" | "feasibility_studies" | "project_stage">(
     field: K,
     values: ReadonlyArray<string>,
+    wide = false,
   ) => (
-    <div>
+    <div className={wide ? "md:col-span-2" : undefined}>
       <Label field={field} />
       <select {...fieldProps(field)} value={form[field]} onChange={(e) => setValue(field, e.target.value)} className={inputClass}>
         <option value="">{f.select}</option>
@@ -183,8 +188,8 @@ export function PostulacionPageView({
     </div>
   );
 
-  const text = (field: Labeled, props: React.InputHTMLAttributes<HTMLInputElement> = {}, required = true) => (
-    <div>
+  const text = (field: Labeled, props: React.InputHTMLAttributes<HTMLInputElement> = {}, required = true, wide = false) => (
+    <div className={wide ? "md:col-span-2" : undefined}>
       <Label field={field} required={required} />
       <input
         {...fieldProps(field)}
@@ -197,10 +202,18 @@ export function PostulacionPageView({
     </div>
   );
 
-  const section = (title: string, children: React.ReactNode) => (
-    <fieldset className="border-t border-cni-primary/10 pt-8">
-      <legend className="float-left mb-8 w-full font-display text-2xl font-bold text-cni-primary">{title}</legend>
-      <div className="clear-both space-y-7">{children}</div>
+  const section = (step: Step, title: string, children: React.ReactNode) => (
+    <fieldset
+      id={`paso-${step}`}
+      onFocusCapture={() => setActiveStep(step)}
+      className="scroll-mt-32 rounded-2xl border border-cni-primary/10 bg-white p-6 md:p-10"
+    >
+      <legend className="sr-only">{title}</legend>
+      <div className="mb-8 flex items-baseline gap-4 border-b border-cni-primary/10 pb-5" aria-hidden>
+        <span className="font-display text-3xl font-extrabold leading-none tabular-nums text-[#35A963]">{`0${step}`}</span>
+        <span className="font-display text-xl font-bold text-cni-primary md:text-2xl">{title}</span>
+      </div>
+      <div className="grid grid-cols-1 gap-x-6 gap-y-7 md:grid-cols-2">{children}</div>
     </fieldset>
   );
 
@@ -213,22 +226,38 @@ export function PostulacionPageView({
 
   return (
     <div className="-mt-28 flex flex-1 flex-col bg-white">
-      {/* 1 · Hero */}
-      <BrandPageHero
-        title={c.hero.title}
-        description={`${c.hero.lead} ${c.hero.leadStrong} ${c.hero.leadRest}`}
-        imageSrc={HERO_IMAGE}
-        imageAlt=""
-      >
-        <a href="#formulario" className={brandHeroCta(true)}>
-          {c.hero.cta}
-        </a>
-      </BrandPageHero>
+      {/* 1 · Hero: texto a la izquierda, render del proyecto a la derecha */}
+      <header className="relative overflow-hidden bg-cni-primary pt-36 pb-20 text-white md:pt-44 md:pb-28">
+        <div className="site-footer-mesh pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden />
+        <div className={cn(layout.container, "relative grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-20")}>
+          <div>
+            <h1 className={cn("text-white", t.heroTitle)}>{c.hero.title}</h1>
+            <p className={cn("mt-7 max-w-xl text-white/75", t.heroLead)}>
+              {c.hero.lead} <strong className="font-semibold text-white">{c.hero.leadStrong}</strong> {c.hero.leadRest}
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-6">
+              <a href="#formulario" className={cn(brandHeroCta(true), "inline-flex items-center gap-3")}>
+                {c.hero.cta}
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </a>
+              <a href="#why-title" className="font-headline text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 underline-offset-8 transition hover:text-white hover:underline">
+                {c.why.title}
+              </a>
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute -left-4 -top-4 h-24 w-24 border-l-2 border-t-2 border-[#35A963] md:-left-6 md:-top-6" aria-hidden />
+            <div className="relative aspect-[5/4] overflow-hidden rounded-2xl ring-1 ring-white/10">
+              <Image src={HERO_IMAGE} alt="" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            </div>
+          </div>
+        </div>
+      </header>
 
       {/* 2 · ¿Por qué postular? */}
       <section aria-labelledby="why-title" className={cn("bg-[#f8f9fa]", layout.section)}>
         <div className={layout.container}>
-          <header className="max-w-3xl">
+          <header className="max-w-3xl scroll-mt-32">
             <h2 id="why-title" className={t.h2}>
               {c.why.title}
             </h2>
@@ -259,15 +288,46 @@ export function PostulacionPageView({
       </section>
 
       {/* 3 · Formulario (mismos campos que WordPress) */}
-      <section id="formulario" aria-labelledby="form-title" className={cn("scroll-mt-28", layout.section)}>
-        <div className="mx-auto max-w-3xl px-6">
-          <h2 id="form-title" className={cn(t.h2, "text-center")}>
-            {f.title}
-          </h2>
-          <div className={cn("mx-auto mt-5", t.sectionRule)} aria-hidden />
+      <section id="formulario" aria-labelledby="form-title" className={cn("scroll-mt-28 bg-[#f4f5f8]", layout.section)}>
+        <div className={cn(layout.container, "grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16")}>
+          <aside className="lg:sticky lg:top-32 lg:self-start">
+            <h2 id="form-title" className={t.h2}>
+              {f.title}
+            </h2>
+            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+            {state === "success" ? null : (
+              <ol className="mt-10 hidden space-y-1 lg:block">
+                {([f.sections.investor, f.sections.project, f.sections.consent] as const).map((title, index) => {
+                  const step = (index + 1) as Step;
+                  const active = activeStep === step;
+                  return (
+                    <li key={title}>
+                      <a
+                        href={`#paso-${step}`}
+                        aria-current={active ? "step" : undefined}
+                        className={cn(
+                          "flex items-center gap-4 border-l-2 py-3 pl-5 transition-colors",
+                          active ? "border-[#35A963] text-cni-primary" : "border-cni-primary/10 text-cni-primary/45 hover:text-cni-primary/80",
+                        )}
+                      >
+                        <span className="font-mono text-xs tabular-nums">{`0${step}`}</span>
+                        <span className="font-display text-[15px] font-bold">{title}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            <p className="mt-10 flex gap-3 font-body text-sm leading-relaxed text-cni-primary/60">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16744F]" aria-hidden />
+              {c.why.items[1].text}
+            </p>
+          </aside>
+
+          <div>
 
           {state === "success" ? (
-            <div role="status" className="mt-14 rounded-2xl border border-[#35A963]/30 bg-[#35A963]/[0.05] px-8 py-12 text-center">
+            <div role="status" className="rounded-2xl border border-[#35A963]/30 bg-[#35A963]/[0.05] px-8 py-12 text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-[#16744F]" aria-hidden />
               <h3 className="mt-5 font-display text-2xl font-bold text-cni-primary">{c.success.title}</h3>
               <p className={cn("mx-auto mt-3 max-w-md", t.body)}>{c.success.text}</p>
@@ -284,11 +344,12 @@ export function PostulacionPageView({
               </div>
             </div>
           ) : (
-            <form noValidate onSubmit={submit} className="mt-14 space-y-12">
+            <form noValidate onSubmit={submit} className="space-y-6">
               {section(
+                1,
                 f.sections.investor,
                 <>
-                  <div>
+                  <div className="md:col-span-2">
                     <p className="mb-2 font-display text-[15px] font-bold text-cni-primary">
                       {f.fullName}
                       {requiredMark}
@@ -314,11 +375,12 @@ export function PostulacionPageView({
                   {text("job_title", { autoComplete: "organization-title", maxLength: 150 })}
                   {text("email", { type: "email", autoComplete: "email", maxLength: 254 })}
                   {text("website", { type: "url", inputMode: "url", placeholder: f.websitePlaceholder, maxLength: 500 }, false)}
-                  {text("country", { autoComplete: "country-name", maxLength: 120 })}
+                  {text("country", { autoComplete: "country-name", maxLength: 120 }, true, true)}
                 </>,
               )}
 
               {section(
+                2,
                 f.sections.project,
                 <>
                   {text("project_name", { maxLength: 255 }, false)}
@@ -336,7 +398,7 @@ export function PostulacionPageView({
                   </div>
                   {radioGroup("honduras_presence", hondurasPresenceOptions)}
                   {radioGroup("project_type", projectTypeOptions)}
-                  <div>
+                  <div className="md:col-span-2">
                     <Label field="project_description" />
                     <textarea
                       {...fieldProps("project_description")}
@@ -354,27 +416,30 @@ export function PostulacionPageView({
                   </div>
                   {select("investment_range", investmentRanges)}
                   {select("feasibility_studies", feasibilityOptions)}
-                  {select("project_stage", projectStageOptions)}
+                  {select("project_stage", projectStageOptions, true)}
                 </>,
               )}
 
-              <fieldset className="rounded-xl border border-cni-primary/10 bg-[#f8f9fa] p-6">
-                <legend className="px-2 font-display text-[15px] font-bold text-cni-primary">
-                  {f.sections.consent}
-                  {requiredMark}
-                </legend>
-                <label className="flex items-start gap-4">
-                  <input
-                    {...fieldProps("consent")}
-                    type="checkbox"
-                    checked={form.consent}
-                    onChange={(e) => setValue("consent", e.target.checked)}
-                    className="mt-1 h-5 w-5 shrink-0 accent-[#16744F]"
-                  />
-                  <span className="font-body text-sm leading-relaxed text-cni-primary/75">{f.labels.consent}</span>
-                </label>
-                {errorText("consent")}
-              </fieldset>
+              {section(
+                3,
+                f.sections.consent,
+                <div className="md:col-span-2">
+                  <label className="flex items-start gap-4 rounded-xl border border-cni-primary/10 bg-[#f8f9fa] p-5">
+                    <input
+                      {...fieldProps("consent")}
+                      type="checkbox"
+                      checked={form.consent}
+                      onChange={(e) => setValue("consent", e.target.checked)}
+                      className="mt-1 h-5 w-5 shrink-0 accent-[#16744F]"
+                    />
+                    <span className="font-body text-sm leading-relaxed text-cni-primary/75">
+                      {f.labels.consent}
+                      {requiredMark}
+                    </span>
+                  </label>
+                  {errorText("consent")}
+                </div>,
+              )}
 
               <div className="sr-only" aria-hidden>
                 <label htmlFor="company_fax">Company fax</label>
@@ -387,7 +452,7 @@ export function PostulacionPageView({
                 </p>
               ) : null}
 
-              <div className="flex justify-center">
+              <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={state === "submitting"}
@@ -400,6 +465,7 @@ export function PostulacionPageView({
               </div>
             </form>
           )}
+          </div>
         </div>
       </section>
     </div>
