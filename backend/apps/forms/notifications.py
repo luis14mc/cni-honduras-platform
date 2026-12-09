@@ -104,29 +104,29 @@ def _send(subject: str, paragraphs: list[str], to: list[str], *, reply_to: list[
 
 
 def build_internal_message(app: ProjectApplication) -> tuple[str, list[str]]:
+    sector = app.sector_ref.name if app.sector_ref_id else app.sector
+    # Mismo asunto que la notificación de WordPress.
     subject = (
-        f"[Postulación CNI] {app.company or '—'} | {app.sector_ref.name if app.sector_ref_id else app.sector or '—'}"
-        f" | {app.get_investment_range_display() or '—'} | {app.country or '—'}"
+        f"[Postulación CNI] {app.company or '—'} | {sector or '—'}"
+        f" | {app.get_project_stage_display() or '—'} | {app.country or '—'}"
     )
-    location = app.department_ref.name if app.department_ref_id else app.department
-    if app.municipality_id:
-        location = f"{app.municipality.name}, {location}"
     lines = [
         "Se ha recibido una nueva postulación de proyecto de inversión:",
         f"Referencia: {app.reference_code}",
         f"Nombre completo: {app.full_name}",
         f"Empresa: {app.company}",
-        f"Correo: {app.email}",
-        f"Teléfono: {app.phone}",
+        f"Cargo: {app.job_title or '—'}",
+        f"Correo corporativo: {app.email}",
         f"Sitio web: {app.website or '—'}",
         f"País de origen: {app.country}",
-        f"Proyecto: {app.project_name}",
-        f"Sector estratégico: {app.sector_ref.name if app.sector_ref_id else app.sector}",
-        f"Monto de inversión: {app.get_investment_range_display()}",
-        f"Empleos estimados: {app.expected_jobs if app.expected_jobs is not None else '—'}",
-        f"Ubicación: {location or '—'}",
-        "Descripción del proyecto:",
-        app.details or "—",
+        f"Nombre del proyecto: {app.project_name or '—'}",
+        f"Sector estratégico: {sector or '—'}",
+        f"¿Tiene presencia en Honduras?: {app.get_honduras_presence_display() or '—'}",
+        f"Tipo de proyecto: {app.get_project_type_display() or '—'}",
+        f"Descripción corta: {app.details or '—'}",
+        f"Monto de inversión: {app.get_investment_range_display() or '—'}",
+        f"¿Tiene estudios de factibilidad?: {app.get_feasibility_studies_display() or '—'}",
+        f"Etapa del proyecto: {app.get_project_stage_display() or '—'}",
         "Ver y gestionar en el administrador: /admin/forms_app/projectapplication/",
     ]
     return subject, lines
@@ -145,7 +145,7 @@ def send_project_application_emails(application_id: int, locale: str = "es") -> 
     if not settings.PROJECT_EMAILS_ENABLED:
         return
     app = (
-        ProjectApplication.objects.select_related("sector_ref", "department_ref", "municipality")
+        ProjectApplication.objects.select_related("sector_ref")
         .filter(pk=application_id)
         .first()
     )

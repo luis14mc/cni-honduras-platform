@@ -60,16 +60,26 @@ class ProjectApplicationAdmin(admin.ModelAdmin):
         "full_name",
         "email",
         "company",
-        "project_name",
         "sector_ref",
         "investment_range",
+        "project_stage",
         "status",
         "assigned_to",
         "crm_synced",
         "created_at",
     )
-    list_filter = ("status", "sector_ref", "investment_range", "assigned_to", "created_at")
-    search_fields = ("reference_code", "full_name", "email", "company")
+    list_filter = (
+        "status",
+        "sector_ref",
+        "investment_range",
+        "project_stage",
+        "honduras_presence",
+        "project_type",
+        "feasibility_studies",
+        "assigned_to",
+        "created_at",
+    )
+    search_fields = ("reference_code", "full_name", "email", "company", "project_name", "country")
     readonly_fields = ("reference_code", "created_at", "updated_at", "crm_synced", "crm_record_id")
     date_hierarchy = "created_at"
     inlines = (ProjectApplicationNoteInline, ProjectApplicationHistoryInline)
@@ -87,9 +97,10 @@ class ProjectApplicationAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "full_name",
+                    "company",
+                    "job_title",
                     "email",
                     "phone",
-                    "company",
                     "website",
                     "country",
                     "consent",
@@ -102,16 +113,28 @@ class ProjectApplicationAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "project_name",
-                    "sector",
                     "sector_ref",
+                    "honduras_presence",
+                    "project_type",
+                    "details",
+                    "investment_range",
+                    "feasibility_studies",
+                    "project_stage",
+                )
+            },
+        ),
+        (
+            "Datos del formulario anterior",
+            {
+                "classes": ("collapse",),
+                "fields": (
+                    "sector",
                     "department",
                     "department_ref",
                     "municipality",
                     "project_location",
-                    "investment_range",
                     "estimated_investment",
                     "expected_jobs",
-                    "details",
                     "message",
                 )
             },

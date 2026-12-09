@@ -34,19 +34,21 @@ class ProjectSubmissionAPITests(APITestCase):
 
     def payload(self, **changes):
         data = {
-            "contact_name": " Ana López ",
-            "email": "ana@example.com",
-            "phone": "+504 9999-9999",
-            "country": "Honduras",
+            "first_name": " Ana ",
+            "last_name": " López ",
             "company_name": "Empresa Uno",
+            "job_title": "Gerente general",
+            "email": "ana@example.com",
             "website": "https://example.com",
+            "country": "Honduras",
             "project_name": "Proyecto Solar",
             "sector": self.sector.slug,
+            "honduras_presence": "evaluating",
+            "project_type": "new",
             "project_description": "Parque de generación solar.",
             "investment_range": "10m_50m",
-            "estimated_jobs": 20,
-            "department": self.department.slug,
-            "municipality": self.municipality.slug,
+            "feasibility_studies": "in_progress",
+            "project_stage": "planning",
             "consent": True,
         }
         data.update(changes)
@@ -71,23 +73,27 @@ class ProjectSubmissionAPITests(APITestCase):
         self.assertEqual(submission.source, "website_project_submission")
         self.assertEqual(submission.full_name, "Ana López")
         self.assertEqual(submission.sector, "energia")
-        self.assertEqual(submission.department, "cortes")
-        self.assertEqual(submission.project_location, "san-pedro-sula")
+        self.assertEqual(submission.job_title, "Gerente general")
+        self.assertEqual(submission.project_stage, "planning")
+        self.assertEqual(submission.feasibility_studies, "in_progress")
         self.assertEqual(submission.message, "")
         enqueue.assert_called_once_with(submission)
 
     def test_required_public_fields_are_enforced(self):
         for field in (
-            "contact_name",
-            "email",
-            "phone",
-            "country",
+            "first_name",
+            "last_name",
             "company_name",
-            "project_name",
+            "job_title",
+            "email",
+            "country",
             "sector",
+            "honduras_presence",
+            "project_type",
             "project_description",
             "investment_range",
-            "department",
+            "feasibility_studies",
+            "project_stage",
             "consent",
         ):
             with self.subTest(field=field):
@@ -107,10 +113,11 @@ class ProjectSubmissionAPITests(APITestCase):
             ({"email": "bad"}, "email"),
             ({"consent": False}, "consent"),
             ({"sector": "missing"}, "sector"),
-            ({"department": "missing"}, "department"),
-            ({"municipality": self.other_municipality.slug}, "municipality"),
             ({"investment_range": "huge"}, "investment_range"),
-            ({"estimated_jobs": -1}, "estimated_jobs"),
+            ({"project_stage": "idea"}, "project_stage"),
+            ({"honduras_presence": "maybe"}, "honduras_presence"),
+            ({"project_description": "x" * 151}, "project_description"),
+            ({"phone": "+504 9999-9999"}, "phone"),
             ({"website": "not-a-url"}, "website"),
             ({"company_fax": "bot"}, "company_fax"),
         )
@@ -128,14 +135,6 @@ class ProjectSubmissionAPITests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("sector", response.data)
 
-        self.sector.is_active = True
-        self.sector.save(update_fields=("is_active",))
-        cache.clear()
-        self.department.is_active = False
-        self.department.save(update_fields=("is_active",))
-        response = self.client.post(self.url, self.payload(), format="json")
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("department", response.data)
 
     def test_payload_over_64_kib_is_rejected(self):
         response = self.client.post(
@@ -153,14 +152,14 @@ class ProjectSubmissionAPITests(APITestCase):
             self.assertEqual(self.client.post(self.url, self.payload(), format="json").status_code, 201)
         self.assertEqual(self.client.post(self.url, self.payload(), format="json").status_code, 429)
 
-    def test_webhook_contains_reference_and_canonical_slugs(self):
+    def test_webhook_contains_reference_and_wordpress_fields(self):
         response = self.client.post(self.url, self.payload(), format="json")
         submission = ProjectApplication.objects.get(reference_code=response.data["reference_code"])
         payload = build_project_application_webhook_payload(submission)
         self.assertEqual(payload["reference_code"], submission.reference_code)
         self.assertEqual(payload["sector_slug"], "energia")
-        self.assertEqual(payload["department_slug"], "cortes")
-        self.assertEqual(payload["municipality_slug"], "san-pedro-sula")
+        self.assertEqual(payload["project_stage"], "planning")
+        self.assertEqual(payload["job_title"], "Gerente general")
 
     @patch("apps.forms.viewsets.WebhookEvent.objects.create", side_effect=RuntimeError("offline"))
     def test_webhook_failure_does_not_rollback_submission(self, _create):

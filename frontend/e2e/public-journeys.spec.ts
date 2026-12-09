@@ -34,23 +34,27 @@ test("opens a news article and switches between its ES and EN pages", async ({ p
 });
 
 test("validates a project submission and displays its reference after acceptance", async ({ page }) => {
-  await page.goto("/postula-tu-proyecto");
-  const submit = page.getByRole("button", { name: "Enviar proyecto", exact: true });
-  const contact = page.getByLabel(/Nombre de contacto/);
+  await page.goto("/postula-tu-proyecto#formulario");
+  const submit = page.getByRole("button", { name: "Enviar", exact: true });
+  const firstName = page.getByLabel("Nombre", { exact: true });
   await submit.click();
-  await expect(contact).toHaveAttribute("aria-invalid", "true");
-  await expect(contact).toBeFocused();
+  await expect(firstName).toHaveAttribute("aria-invalid", "true");
+  await expect(firstName).toBeFocused();
 
-  await contact.fill("Ana Prueba");
+  await firstName.fill("Ana");
+  await page.getByLabel("Apellidos", { exact: true }).fill("Prueba");
+  await page.getByLabel(/Nombre de empresa/).fill("Empresa QA");
+  await page.getByLabel(/^Cargo/).fill("Gerente");
   await page.getByLabel(/Correo electrónico/).fill("ana@example.test");
-  await page.getByLabel(/Teléfono/).fill("+504 2222-2222");
-  await page.getByLabel(/País/).fill("Honduras");
-  await page.getByLabel(/Nombre de la empresa/).fill("Empresa QA");
-  await page.getByLabel(/Nombre del proyecto/).fill("Proyecto QA");
-  await page.getByLabel(/Descripción del proyecto/).fill("Proyecto de prueba para verificar el flujo de postulación del portal.");
-  await page.getByLabel(/Sector/).selectOption("turismo");
-  await page.getByLabel(/Rango de inversión/).selectOption("2m_10m");
-  await page.getByLabel(/Departamento/).selectOption("cortes");
+  await page.getByLabel(/País de origen/).fill("Honduras");
+  await page.getByLabel(/Sector estratégico/).selectOption("turismo");
+  await page.getByRole("radio", { name: "En evaluación" }).check();
+  await page.getByRole("radio", { name: "Nuevo proyecto" }).check();
+  await page.getByLabel(/Descripción corta del proyecto/).fill("Hotel boutique en Roatán.");
+  await expect(page.getByText("25 de 150 caracteres máximos")).toBeVisible();
+  await page.getByLabel(/Monto de inversión/).selectOption("2m_10m");
+  await page.getByLabel(/estudios de factibilidad/).selectOption("in_progress");
+  await page.getByLabel(/Etapa del proyecto/).selectOption("permits");
   await page.getByRole("checkbox").check();
   const created = page.waitForResponse((response) =>
     response.url().endsWith("/forms/project-application/") && response.request().method() === "POST");
@@ -58,8 +62,9 @@ test("validates a project submission and displays its reference after acceptance
   const response = await created;
   expect(response.status()).toBe(201);
   expect(response.request().postDataJSON()).toMatchObject({
-    project_name: "Proyecto QA", department: "cortes", sector: "turismo", consent: true, locale: "es",
-    investment_range: "2m_10m",
+    first_name: "Ana", last_name: "Prueba", job_title: "Gerente", sector: "turismo", consent: true, locale: "es",
+    honduras_presence: "evaluating", project_type: "new", investment_range: "2m_10m",
+    feasibility_studies: "in_progress", project_stage: "permits",
   });
   await expect(page.getByRole("status").filter({ hasText: "Código de referencia" })).toContainText("CNI-QA-001");
 });

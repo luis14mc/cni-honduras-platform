@@ -23,12 +23,36 @@ class ProjectApplicationStatus(models.TextChoices):
 
 
 class InvestmentRange(models.TextChoices):
-    FROM_2M_TO_10M = "2m_10m", "USD 2 a 10 millones"
+    FROM_2M_TO_10M = "2m_10m", "De 2 a 10 millones de dólares"
     # Opción anterior; se conserva para registros existentes, el formulario ya no la ofrece.
     UNDER_10M = "under_10m", "Menos de USD 10 millones"
-    FROM_10M_TO_50M = "10m_50m", "USD 10 a 50 millones"
-    FROM_50M_TO_100M = "50m_100m", "USD 50 a 100 millones"
-    OVER_100M = "over_100m", "Más de USD 100 millones"
+    FROM_10M_TO_50M = "10m_50m", "De 10 a 50 millones de dólares"
+    FROM_50M_TO_100M = "50m_100m", "De 50 a 100 millones de dólares"
+    OVER_100M = "over_100m", "Mayor de 100 millones de dólares"
+
+
+class HondurasPresence(models.TextChoices):
+    YES = "yes", "Sí"
+    NO = "no", "No"
+    EVALUATING = "evaluating", "En evaluación"
+
+
+class ProjectType(models.TextChoices):
+    NEW = "new", "Nuevo proyecto"
+    EXPANSION = "expansion", "Expansión"
+
+
+class FeasibilityStudies(models.TextChoices):
+    YES = "yes", "Sí"
+    IN_PROGRESS = "in_progress", "En proceso"
+    NO = "no", "No"
+
+
+class ProjectStage(models.TextChoices):
+    PLANNING = "planning", "Estructura de planificación"
+    PERMITS = "permits", "Tramitología"
+    EXECUTION = "execution", "Ejecución y monitoreo"
+    OPERATING = "operating", "Empresa en operación (expansión)"
 
 
 #: Montos que reciben la invitación a reunión (USD 10 millones o más).
@@ -92,6 +116,22 @@ class ProjectApplication(BaseSubmission):
         verbose_name="Código de referencia",
     )
     website = models.URLField(blank=True, default="", verbose_name="Sitio web")
+    job_title = models.CharField(max_length=150, blank=True, default="", verbose_name="Cargo")
+    honduras_presence = models.CharField(
+        max_length=12, choices=HondurasPresence.choices, blank=True, default="",
+        verbose_name="¿Tiene presencia en Honduras?",
+    )
+    project_type = models.CharField(
+        max_length=12, choices=ProjectType.choices, blank=True, default="", verbose_name="Tipo de proyecto"
+    )
+    feasibility_studies = models.CharField(
+        max_length=12, choices=FeasibilityStudies.choices, blank=True, default="",
+        verbose_name="¿Tiene estudios de factibilidad?",
+    )
+    project_stage = models.CharField(
+        max_length=12, choices=ProjectStage.choices, blank=True, default="", db_index=True,
+        verbose_name="Etapa del proyecto",
+    )
     sector_ref = models.ForeignKey(
         "investment.Sector",
         on_delete=models.PROTECT,

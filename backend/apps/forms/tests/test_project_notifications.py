@@ -1,12 +1,10 @@
 from unittest.mock import patch
 
-from django.contrib.gis.geos import MultiPolygon, Polygon
 from django.core import mail
 from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from apps.geo.models import Department
 from apps.investment.models import Sector
 
 
@@ -23,25 +21,27 @@ class ProjectApplicationEmailTests(APITestCase):
 
     @classmethod
     def setUpTestData(cls):
-        geometry = MultiPolygon(Polygon(((0, 0), (0, 1), (1, 1), (0, 0))))
         cls.sector = Sector.objects.create(name="Energía", slug="energia")
-        cls.department = Department.objects.create(name="Cortés", slug="cortes", geometry=geometry)
 
     def setUp(self):
         cache.clear()
 
     def post(self, **changes):
         data = {
-            "contact_name": "Ana López",
-            "email": "ana@example.com",
-            "phone": "+504 9999-9999",
-            "country": "Guatemala",
+            "first_name": "Ana",
+            "last_name": "López",
             "company_name": "Empresa Uno",
+            "job_title": "Gerente general",
+            "email": "ana@example.com",
+            "country": "Guatemala",
             "project_name": "Proyecto Solar",
             "sector": self.sector.slug,
+            "honduras_presence": "no",
+            "project_type": "new",
             "project_description": "Parque de generación solar en Cortés.",
             "investment_range": "2m_10m",
-            "department": self.department.slug,
+            "feasibility_studies": "yes",
+            "project_stage": "permits",
             "consent": True,
         }
         data.update(changes)
@@ -57,8 +57,8 @@ class ProjectApplicationEmailTests(APITestCase):
 
         self.assertEqual(internal.to, ["inversiones@cni.hn"])
         self.assertEqual(internal.reply_to, ["ana@example.com"])
-        self.assertTrue(internal.subject.startswith("[Postulación CNI] Empresa Uno | Energía"))
-        self.assertIn("Guatemala", internal.subject)
+        self.assertEqual(internal.subject, "[Postulación CNI] Empresa Uno | Energía | Tramitología | Guatemala")
+        self.assertIn("Cargo: Gerente general", internal.body)
         self.assertIn(response.data["reference_code"], internal.body)
 
         self.assertEqual(investor.to, ["ana@example.com"])
@@ -81,7 +81,7 @@ class ProjectApplicationEmailTests(APITestCase):
     def test_legacy_under_10m_is_rejected(self, _enqueue):
         response = self.client.post(
             self.url,
-            {"contact_name": "x", "email": "a@b.co", "investment_range": "under_10m", "consent": True},
+            {"email": "a@b.co", "investment_range": "under_10m", "consent": True},
             format="json",
         )
         self.assertEqual(response.status_code, 400)
