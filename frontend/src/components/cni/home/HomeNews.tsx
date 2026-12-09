@@ -11,6 +11,9 @@ import type { HomePageModel } from "./useHomePage";
 export function HomeNews({
   locale, latestNewsStatus, L, visibleNews, prensaCopy
 }: Pick<HomePageModel, "locale" | "latestNewsStatus" | "L" | "visibleNews" | "prensaCopy">) {
+  // Sin noticias publicadas (o si el CMS falla) la sección no se muestra en el Home.
+  if (latestNewsStatus === "error" || visibleNews.length === 0) return null;
+
   return (
     <section className="py-14 md:py-20 bg-cni-surface-low border-t border-cni-primary/5">
         <div className="max-w-screen-2xl mx-auto px-8">
@@ -35,14 +38,6 @@ export function HomeNews({
             </Link>
           </div>
 
-          {latestNewsStatus === "error" ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-6 py-12 text-center text-sm text-red-800"
-            >
-              {prensaCopy.error}
-            </div>
-          ) : visibleNews.length > 0 ? (
             <div className="grid grid-cols-1">
               {visibleNews.map((article, idx) => (
                 <Link
@@ -88,18 +83,6 @@ export function HomeNews({
                 </Link>
               ))}
             </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-cni-primary/15 bg-white px-6 py-12 text-center">
-              <p className="font-body text-sm text-cni-primary/60">{prensaCopy.empty}</p>
-              <Link
-                href={L("/prensa")}
-                className="mt-4 inline-flex items-center gap-2 font-headline text-[10px] font-extrabold uppercase tracking-[0.14em] text-cni-primary hover:text-cni-gold"
-              >
-                {prensaCopy.cta}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          )}
         </div>
       </section>
   );
