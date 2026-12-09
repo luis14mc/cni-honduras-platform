@@ -49,7 +49,7 @@ test("validates a project submission and displays its reference after acceptance
   await page.getByLabel(/Nombre del proyecto/).fill("Proyecto QA");
   await page.getByLabel(/Descripción del proyecto/).fill("Proyecto de prueba para verificar el flujo de postulación del portal.");
   await page.getByLabel(/Sector/).selectOption("turismo");
-  await page.getByLabel(/Rango de inversión/).selectOption("under_10m");
+  await page.getByLabel(/Rango de inversión/).selectOption("2m_10m");
   await page.getByLabel(/Departamento/).selectOption("cortes");
   await page.getByRole("checkbox").check();
   const created = page.waitForResponse((response) =>
@@ -58,7 +58,8 @@ test("validates a project submission and displays its reference after acceptance
   const response = await created;
   expect(response.status()).toBe(201);
   expect(response.request().postDataJSON()).toMatchObject({
-    project_name: "Proyecto QA", department: "cortes", sector: "turismo", consent: true,
+    project_name: "Proyecto QA", department: "cortes", sector: "turismo", consent: true, locale: "es",
+    investment_range: "2m_10m",
   });
   await expect(page.getByRole("status").filter({ hasText: "Código de referencia" })).toContainText("CNI-QA-001");
 });

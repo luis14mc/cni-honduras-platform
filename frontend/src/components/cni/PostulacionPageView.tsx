@@ -49,7 +49,7 @@ export function PostulacionPageView({ locale, sectors, sectorsStatus = "ok" }: {
     if (Object.keys(nextErrors).length) { setErrors(nextErrors); setState("validation-error"); focusFirst(nextErrors); return; }
     submittingRef.current = true; setState("submitting");
     try {
-      const response = await submitProjectApplication(buildProjectApplicationPayload(form));
+      const response = await submitProjectApplication(buildProjectApplicationPayload(form, locale));
       setReference(response.reference_code);
       setState("success");
       const analytics = { form: "project_application", locale } as const;

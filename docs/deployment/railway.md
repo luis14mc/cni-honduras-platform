@@ -139,6 +139,25 @@ Use el origen de cada entorno exactamente como figura en la tabla, sin barra fin
 
 `PORT=3000`, `DATABASE_URL=${{db-umami.DATABASE_PRIVATE_URL}}`, `APP_SECRET=<clave aleatoria de Umami>`. Cambie la contraseña inicial, cree el sitio `cni.hn` y copie el ID al frontend. [Guía de Umami y Search Console](umami-railway.md).
 
+### Correo de «Postula tu proyecto» (Backend)
+
+El Backend envía tres correos por cada postulación: aviso interno al CNI, y al inversionista una confirmación (menos de USD 10 M) o una invitación a reunión (USD 10 M o más). Salen por **Microsoft 365** con un buzón de `cni.hn`.
+
+| Variable | Valor |
+|---|---|
+| `EMAIL_HOST` | `smtp.office365.com` (valor por defecto) |
+| `EMAIL_PORT` | `587` (valor por defecto) |
+| `EMAIL_HOST_USER` | buzón que envía, p. ej. `no-reply@cni.hn` |
+| `EMAIL_HOST_PASSWORD` | contraseña del buzón (o contraseña de aplicación si tiene MFA) |
+| `DEFAULT_FROM_EMAIL` | `CNI Honduras <no-reply@cni.hn>`: debe ser el mismo buzón o uno con permiso «Enviar como» |
+| `PROJECT_NOTIFY_TO` | correos internos separados por coma (por defecto `asandoval@cni.hn`) |
+| `PROJECT_MEETING_URL` | enlace de agenda (por defecto `https://meetings.hubspot.com/aida-sandoval`) |
+| `PROJECT_EMAILS_ENABLED` | `true` / `false` para apagar los correos sin redeploy de código |
+
+En Microsoft 365 el buzón debe tener activado **SMTP autenticado** (Centro de administración → Usuarios → el buzón → Correo → Administrar aplicaciones de correo electrónico → «SMTP autenticado»). Si falla el envío, la postulación igual se guarda y el error queda en los logs del Backend.
+
+Las postulaciones se consultan en el admin de Django: `/admin/forms_app/projectapplication/`.
+
 ## DNS y almacenamiento
 
 El DNS autoritativo de `cni.hn` se mantiene en **punto.hn**. Cree allí los registros para ambos entornos y use los destinos y TXT que Railway emita. Railway provisiona los certificados TLS. [Dominios en Railway](https://docs.railway.com/networking/domains/working-with-domains).

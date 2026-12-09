@@ -2,6 +2,7 @@ import logging
 from decimal import Decimal
 
 from django.core import signing
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.exceptions import ValidationError
@@ -19,6 +20,7 @@ from apps.integrations.models import (
     WebhookEvent,
 )
 
+from .notifications import send_project_application_emails_async
 from .resource_downloads import (
     DOWNLOAD_TTL_SECONDS,
     REMEMBER_SALT,
@@ -168,8 +170,11 @@ class ProjectApplicationViewSet(PublicCreateViewSet):
         return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):
+        locale = serializer.validated_data.get("locale", "es")
         super().perform_create(serializer)
         enqueue_project_application_webhook(serializer.instance)
+        application_id = serializer.instance.pk
+        transaction.on_commit(lambda: send_project_application_emails_async(application_id, locale))
 
 
 class AdvisoryRequestViewSet(PublicCreateViewSet):

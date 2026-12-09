@@ -23,10 +23,18 @@ class ProjectApplicationStatus(models.TextChoices):
 
 
 class InvestmentRange(models.TextChoices):
+    FROM_2M_TO_10M = "2m_10m", "USD 2 a 10 millones"
+    # Opción anterior; se conserva para registros existentes, el formulario ya no la ofrece.
     UNDER_10M = "under_10m", "Menos de USD 10 millones"
     FROM_10M_TO_50M = "10m_50m", "USD 10 a 50 millones"
     FROM_50M_TO_100M = "50m_100m", "USD 50 a 100 millones"
     OVER_100M = "over_100m", "Más de USD 100 millones"
+
+
+#: Montos que reciben la invitación a reunión (USD 10 millones o más).
+MEETING_INVESTMENT_RANGES = frozenset(
+    {InvestmentRange.FROM_10M_TO_50M, InvestmentRange.FROM_50M_TO_100M, InvestmentRange.OVER_100M}
+)
 
 
 def generate_project_reference() -> str:

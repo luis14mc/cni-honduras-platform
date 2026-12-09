@@ -26,3 +26,6 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 ENABLE_GIS = True
 
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+# Los correos de postulación se envían en línea en pruebas (sin hilo).
+PROJECT_EMAILS_SYNC = True

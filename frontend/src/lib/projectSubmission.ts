@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ProjectApplicationPayload } from "@/src/types/forms";
 
-export const investmentRanges = ["under_10m", "10m_50m", "50m_100m", "over_100m"] as const;
+export const investmentRanges = ["2m_10m", "10m_50m", "50m_100m", "over_100m"] as const;
 
 export const projectSubmissionFields = [
   "contact_name", "email", "phone", "country", "company_name", "website", "project_name",
@@ -61,9 +61,13 @@ export function resetMunicipalityOnDepartmentChange(values: ProjectSubmissionVal
   return { ...values, department, municipality: "" };
 }
 
-export function buildProjectApplicationPayload(values: ProjectSubmissionValues): ProjectApplicationPayload {
+export function buildProjectApplicationPayload(
+  values: ProjectSubmissionValues,
+  locale: ProjectApplicationPayload["locale"] = "es",
+): ProjectApplicationPayload {
   const jobs = values.estimated_jobs === "" ? null : Number(values.estimated_jobs);
   return {
+    locale,
     contact_name: values.contact_name.trim(), email: values.email.trim(), phone: values.phone.trim(),
     country: values.country.trim(), company_name: values.company_name.trim(),
     ...(values.website.trim() ? { website: values.website.trim() } : {}),

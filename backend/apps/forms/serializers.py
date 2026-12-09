@@ -7,6 +7,7 @@ from apps.investment.models import Sector
 from .models import (
     AdvisoryRequest,
     ContactSubmission,
+    InvestmentRange,
     ProjectApplication,
     ProjectApplicationStatus,
     ResourceDownloadLead,
@@ -64,10 +65,12 @@ class ProjectApplicationSerializer(serializers.ModelSerializer):
     municipality = serializers.SlugField(required=False, allow_null=True, write_only=True)
     company_fax = serializers.CharField(required=False, allow_blank=True, write_only=True)
     status = serializers.CharField(read_only=True)
+    locale = serializers.ChoiceField(choices=("es", "en"), required=False, default="es", write_only=True)
 
     class Meta:
         model = ProjectApplication
         fields = (
+            "locale",
             "contact_name",
             "email",
             "phone",
@@ -113,6 +116,11 @@ class ProjectApplicationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Debe aceptar el consentimiento de contacto.")
         return value
 
+    def validate_investment_range(self, value):
+        if value == InvestmentRange.UNDER_10M:
+            raise serializers.ValidationError("Seleccione un rango de inversión válido.")
+        return value
+
     def validate(self, attrs):
         if attrs.pop("company_fax", "").strip():
             raise serializers.ValidationError({"company_fax": "Solicitud inválida."})
@@ -130,6 +138,7 @@ class ProjectApplicationSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
+        validated_data.pop("locale", None)
         sector = validated_data["sector_ref"]
         department = validated_data["department_ref"]
         municipality = validated_data.get("municipality")
