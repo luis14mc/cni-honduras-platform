@@ -60,6 +60,10 @@ export const facilidadesMigratoriasPageCopy: Record<
     mapBaseline: string;
     mapLegend: ReadonlyArray<{ tone: "green" | "amber" | "red"; label: string; text: string }>;
     mapNote: string;
+    mapHondurasLabel: string;
+    mapShowAll: string;
+    mapCountries: string;
+    mapFilterHint: string;
     socialEyebrow: string;
     socialTitle: string;
     socialDescription: string;
@@ -177,28 +181,32 @@ export const facilidadesMigratoriasPageCopy: Record<
         ],
       },
     ],
-    mapEyebrow: "Investor Facilitation",
-    mapTitle: "Honduras Investor Entry Access Map",
+    mapEyebrow: "Facilitación al inversionista",
+    mapTitle: "Mapa de acceso migratorio para inversionistas",
     mapDescription:
       "Vista pública de acceso migratorio para inversionistas por país de pasaporte/origen. Clasificación visual tipo semáforo para orientar el acompañamiento inicial.",
-    mapBaseline: "Baseline: Anexo I Listado de Visas · 23 Oct 2024",
+    mapBaseline: "Base: Anexo I Listado de Visas · 23 oct 2024",
     mapLegend: [
       {
         tone: "green",
-        label: "Green",
-        text: "Visa-exempt / fast access. Enviar checklist estándar de entrada y agenda de reuniones.",
+        label: "Verde",
+        text: "Exento de visa / acceso ágil. Enviar la lista estándar de requisitos de entrada y la agenda de reuniones.",
       },
       {
         tone: "amber",
-        label: "Amber",
+        label: "Ámbar",
         text: "Ruta consular. Confirmar requisitos y tiempos antes de fijar agenda comercial.",
       },
       {
         tone: "red",
-        label: "Red",
+        label: "Rojo",
         text: "Visa consultada / autorización previa. Coordinar acompañamiento con anticipación.",
       },
     ],
+    mapHondurasLabel: "País de destino",
+    mapShowAll: "Ver todos",
+    mapCountries: "países",
+    mapFilterHint: "Toca una categoría para filtrar el mapa.",
     mapNote:
       "Nota: esta visualización es una guía pública de facilitación; la validación final debe realizarse contra la normativa migratoria aplicable.",
     socialEyebrow: "Noticias y publicaciones",
@@ -318,8 +326,8 @@ export const facilidadesMigratoriasPageCopy: Record<
         ],
       },
     ],
-    mapEyebrow: "Investor Facilitation",
-    mapTitle: "Honduras Investor Entry Access Map",
+    mapEyebrow: "Investor facilitation",
+    mapTitle: "Investor Entry Access Map",
     mapDescription:
       "Public view of migratory access for investors by passport/country of origin. Traffic-light classification to guide initial support.",
     mapBaseline: "Baseline: Annex I Visa List · Oct 23, 2024",
@@ -340,6 +348,10 @@ export const facilidadesMigratoriasPageCopy: Record<
         text: "Consulted visa / prior authorization. Coordinate support well in advance.",
       },
     ],
+    mapHondurasLabel: "Destination country",
+    mapShowAll: "Show all",
+    mapCountries: "countries",
+    mapFilterHint: "Tap a category to filter the map.",
     mapNote:
       "Note: this visualization is a public facilitation guide; final validation must be performed against applicable immigration regulations.",
     socialEyebrow: "News and publications",
