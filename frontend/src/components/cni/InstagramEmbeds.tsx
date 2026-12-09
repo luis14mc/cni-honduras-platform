@@ -43,28 +43,18 @@ export function InstagramEmbeds({ posts, moreHref, moreLabel }: Props) {
         onLoad={processInstagramEmbeds}
       />
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {posts.map((post) => (
-          <article
-            key={post.href}
-            className="overflow-hidden rounded-[1.25rem] border border-cni-primary/10 bg-white p-3.5 shadow-sm md:rounded-[1.35rem] md:p-4"
-          >
-            <div className="mb-3 flex items-start justify-between gap-3 px-1 pt-1">
-              <div>
-                <p className="font-headline text-[11px] font-extrabold uppercase tracking-wide text-cni-primary">
-                  {post.officialLabel}
-                </p>
-                <p className="mt-1 text-sm font-medium text-cni-primary/65">{post.title}</p>
-              </div>
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#833AB4] via-[#FD1D1D] to-[#F77737] font-headline text-[11px] font-extrabold text-white"
-                aria-hidden
-              >
-                IG
-              </div>
+      <ol className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+        {posts.map((post, index) => (
+          <li key={post.href} className="flex flex-col">
+            <div className="mb-4 flex items-baseline gap-3 border-b border-cni-primary/10 pb-3">
+              <span className="font-display text-2xl font-extrabold leading-none tabular-nums text-cni-primary/20">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <p className="min-w-0 flex-1 font-display text-base font-bold text-cni-primary">{post.title}</p>
+              <span className="sr-only">{post.officialLabel}</span>
             </div>
 
-            <div className="al-instagram-embed-wrap overflow-hidden rounded-[1.125rem] bg-[#f8fafc]">
+            <div className="al-instagram-embed-wrap overflow-hidden rounded-xl border border-cni-primary/10 bg-white">
               <blockquote
                 className="instagram-media"
                 data-instgrm-permalink={post.href}
@@ -72,7 +62,7 @@ export function InstagramEmbeds({ posts, moreHref, moreLabel }: Props) {
                 style={{
                   background: "#FFF",
                   border: 0,
-                  borderRadius: "18px",
+                  borderRadius: 0,
                   boxShadow: "none",
                   margin: 0,
                   maxWidth: "100%",
@@ -80,23 +70,42 @@ export function InstagramEmbeds({ posts, moreHref, moreLabel }: Props) {
                   padding: 0,
                   width: "100%",
                 }}
-              />
+              >
+                <a
+                  href={post.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-6 font-body text-sm text-cni-primary/60 hover:text-cni-primary"
+                >
+                  {post.officialLabel} · Instagram
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </a>
+              </blockquote>
             </div>
-          </article>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <div className="mt-10 text-center md:mt-11">
-        <a
-          href={moreHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2.5 rounded-[0.875rem] bg-cni-primary px-6 py-3.5 font-headline text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#35A8E0]"
-        >
-          {moreLabel}
-          <ArrowUpRight className="h-4 w-4" aria-hidden />
-        </a>
-      </div>
+      {moreHref ? (
+        <div className="mt-10 md:hidden">
+          <MoreLink href={moreHref} label={moreLabel} />
+        </div>
+      ) : null}
     </>
+  );
+}
+
+/** Enlace de texto «Ver más en Instagram»; se usa en el encabezado (desktop) y bajo la grilla (móvil). */
+export function MoreLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group inline-flex items-center gap-2 font-headline text-[12px] font-bold uppercase tracking-[0.14em] text-cni-primary transition-colors hover:text-[#16744F]"
+    >
+      {label}
+      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+    </a>
   );
 }

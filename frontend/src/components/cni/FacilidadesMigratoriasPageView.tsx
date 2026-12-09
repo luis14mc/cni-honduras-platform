@@ -3,7 +3,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { BadgeCheck, Check, Download, ExternalLink, FileText, Info, ScrollText } from "lucide-react";
 import { BrandPageHero, brandHeroCta } from "@/src/components/cni/BrandPageHero";
-import { InstagramEmbeds } from "@/src/components/cni/InstagramEmbeds";
+import { InstagramEmbeds, MoreLink } from "@/src/components/cni/InstagramEmbeds";
 import { InvestorEntryMap } from "@/src/components/cni/InvestorEntryMap";
 import type { Locale } from "@/src/i18n/config";
 import {
@@ -18,6 +18,8 @@ import { cn } from "@/src/lib/utils";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1974&auto=format&fit=crop";
+
+const INSTAGRAM_URL = "https://www.instagram.com/promocionhn/";
 
 const DOC_ICONS = {
   solicitud: FileText,
@@ -327,15 +329,19 @@ export function FacilidadesMigratoriasPageView({ locale }: Props) {
       {/* 6 · Publicaciones oficiales */}
       <section aria-labelledby="fm-social-title" className={cn("bg-[#f8f9fa]", layout.section)}>
         <div className={layout.container}>
-          <header className="mb-10 max-w-3xl">
-            <p className={t.eyebrow}>{c.socialEyebrow}</p>
-            <h2 id="fm-social-title" className={cn("mt-3", t.h2)}>
-              {c.socialTitle}
-            </h2>
-            <div className={cn("mt-5", t.sectionRule)} aria-hidden />
-            <p className={cn("mt-6", t.lead)}>{c.socialDescription}</p>
+          <header className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl">
+              <h2 id="fm-social-title" className={t.h2}>
+                {c.socialTitle}
+              </h2>
+              <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+              <p className={cn("mt-6", t.lead)}>{c.socialDescription}</p>
+            </div>
+            <div className="hidden shrink-0 md:block">
+              <MoreLink href={INSTAGRAM_URL} label={c.socialMore} />
+            </div>
           </header>
-          <InstagramEmbeds posts={socialPosts} moreHref="https://www.instagram.com/promocionhn/" moreLabel={c.socialMore} />
+          <InstagramEmbeds posts={socialPosts} moreHref={INSTAGRAM_URL} moreLabel={c.socialMore} />
         </div>
       </section>
 
