@@ -81,7 +81,7 @@ createServer(async (request, response) => {
   }
   if (pathname === "/api/v1/forms/project-application/" && request.method === "POST") {
     const payload = await readJson(request);
-    if (!payload.consent || payload.sector !== sector.slug || payload.department !== department.slug) {
+    if (!payload.consent || payload.sector !== sector.slug || !payload.project_stage || !payload.job_title) {
       return json(response, { detail: "Invalid submission" }, 400);
     }
     return json(response, { reference_code: "CNI-QA-001" }, 201);

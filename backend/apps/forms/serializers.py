@@ -1,12 +1,12 @@
 from rest_framework import serializers
 
 from apps.cms.models import Document
-from apps.geo.models import Department, Municipality
 from apps.investment.models import Sector
 
 from .models import (
     AdvisoryRequest,
     ContactSubmission,
+    InvestmentRange,
     ProjectApplication,
     ProjectApplicationStatus,
     ResourceDownloadLead,
@@ -46,41 +46,38 @@ class ContactSubmissionSerializer(SubmissionSerializerMixin, serializers.ModelSe
 
 
 class ProjectApplicationSerializer(serializers.ModelSerializer):
-    contact_name = serializers.CharField(source="full_name", max_length=200, write_only=True)
+    """Formulario público «Postula tu proyecto» (mismos campos que el formulario de WordPress)."""
+
+    first_name = serializers.CharField(max_length=100, write_only=True)
+    last_name = serializers.CharField(max_length=100, write_only=True)
     company_name = serializers.CharField(source="company", max_length=200, write_only=True)
-    project_description = serializers.CharField(source="details", max_length=10000, write_only=True)
-    estimated_jobs = serializers.IntegerField(
-        source="expected_jobs", min_value=0, required=False, allow_null=True, write_only=True
-    )
+    project_description = serializers.CharField(source="details", max_length=150, write_only=True)
     sector = serializers.SlugRelatedField(
         source="sector_ref", slug_field="slug", queryset=Sector.objects.filter(is_active=True), write_only=True
     )
-    department = serializers.SlugRelatedField(
-        source="department_ref",
-        slug_field="slug",
-        queryset=Department.objects.filter(is_active=True),
-        write_only=True,
-    )
-    municipality = serializers.SlugField(required=False, allow_null=True, write_only=True)
     company_fax = serializers.CharField(required=False, allow_blank=True, write_only=True)
     status = serializers.CharField(read_only=True)
+    locale = serializers.ChoiceField(choices=("es", "en"), required=False, default="es", write_only=True)
 
     class Meta:
         model = ProjectApplication
         fields = (
-            "contact_name",
-            "email",
-            "phone",
-            "country",
+            "locale",
+            "first_name",
+            "last_name",
             "company_name",
+            "job_title",
+            "email",
             "website",
+            "country",
             "project_name",
             "sector",
+            "honduras_presence",
+            "project_type",
             "project_description",
             "investment_range",
-            "estimated_jobs",
-            "department",
-            "municipality",
+            "feasibility_studies",
+            "project_stage",
             "consent",
             "company_fax",
             "status",
@@ -88,13 +85,18 @@ class ProjectApplicationSerializer(serializers.ModelSerializer):
             "created_at",
         )
         read_only_fields = ("reference_code", "created_at")
+        _required = {"required": True, "allow_blank": False, "write_only": True}
         extra_kwargs = {
+            "job_title": {**_required, "max_length": 150},
             "email": {"required": True, "max_length": 254, "write_only": True},
-            "phone": {"required": True, "allow_blank": False, "max_length": 50, "write_only": True},
-            "country": {"required": True, "allow_blank": False, "max_length": 120, "write_only": True},
             "website": {"required": False, "allow_blank": True, "write_only": True},
-            "project_name": {"required": True, "allow_blank": False, "max_length": 255, "write_only": True},
-            "investment_range": {"required": True, "allow_blank": False, "write_only": True},
+            "country": {**_required, "max_length": 120},
+            "project_name": {"required": False, "allow_blank": True, "max_length": 255, "write_only": True},
+            "honduras_presence": _required,
+            "project_type": _required,
+            "investment_range": _required,
+            "feasibility_studies": _required,
+            "project_stage": _required,
             "consent": {"required": True, "write_only": True},
         }
 
@@ -113,33 +115,27 @@ class ProjectApplicationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Debe aceptar el consentimiento de contacto.")
         return value
 
+    def validate_investment_range(self, value):
+        if value == InvestmentRange.UNDER_10M:
+            raise serializers.ValidationError("Seleccione un rango de inversión válido.")
+        return value
+
     def validate(self, attrs):
         if attrs.pop("company_fax", "").strip():
             raise serializers.ValidationError({"company_fax": "Solicitud inválida."})
-        municipality_slug = attrs.pop("municipality", None)
-        department = attrs.get("department_ref")
-        if municipality_slug:
-            try:
-                attrs["municipality"] = Municipality.objects.get(
-                    slug=municipality_slug, department=department, is_active=True
-                )
-            except Municipality.DoesNotExist:
-                raise serializers.ValidationError(
-                    {"municipality": "Municipio inválido para el departamento seleccionado."}
-                )
+        first = attrs.pop("first_name").strip()
+        last = attrs.pop("last_name").strip()
+        attrs["full_name"] = f"{first} {last}".strip()
         return attrs
 
     def create(self, validated_data):
+        validated_data.pop("locale", None)
         sector = validated_data["sector_ref"]
-        department = validated_data["department_ref"]
-        municipality = validated_data.get("municipality")
         return ProjectApplication.objects.create(
             **validated_data,
             source="website_project_submission",
             status=ProjectApplicationStatus.NEW,
             sector=sector.slug,
-            department=department.slug,
-            project_location=municipality.slug if municipality else department.slug,
             message="",
         )
 

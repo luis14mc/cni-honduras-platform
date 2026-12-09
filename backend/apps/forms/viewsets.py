@@ -2,6 +2,7 @@ import logging
 from decimal import Decimal
 
 from django.core import signing
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.exceptions import ValidationError
@@ -19,6 +20,7 @@ from apps.integrations.models import (
     WebhookEvent,
 )
 
+from .notifications import send_project_application_emails_async
 from .resource_downloads import (
     DOWNLOAD_TTL_SECONDS,
     REMEMBER_SALT,
@@ -52,6 +54,7 @@ def build_project_application_webhook_payload(submission: ProjectApplication) ->
         "submission_id": submission.pk,
         "reference_code": submission.reference_code,
         "full_name": submission.full_name,
+        "job_title": submission.job_title,
         "email": submission.email,
         "phone": submission.phone,
         "company": submission.company,
@@ -64,6 +67,10 @@ def build_project_application_webhook_payload(submission: ProjectApplication) ->
         "municipality_slug": submission.municipality.slug if submission.municipality else "",
         "project_location": submission.project_location,
         "investment_range": submission.investment_range,
+        "honduras_presence": submission.honduras_presence,
+        "project_type": submission.project_type,
+        "feasibility_studies": submission.feasibility_studies,
+        "project_stage": submission.project_stage,
         "estimated_investment": estimated_investment,
         "expected_jobs": submission.expected_jobs,
         "details": submission.details,
@@ -168,8 +175,11 @@ class ProjectApplicationViewSet(PublicCreateViewSet):
         return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):
+        locale = serializer.validated_data.get("locale", "es")
         super().perform_create(serializer)
         enqueue_project_application_webhook(serializer.instance)
+        application_id = serializer.instance.pk
+        transaction.on_commit(lambda: send_project_application_emails_async(application_id, locale))
 
 
 class AdvisoryRequestViewSet(PublicCreateViewSet):

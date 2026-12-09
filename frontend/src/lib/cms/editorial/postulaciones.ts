@@ -158,6 +158,7 @@ export const PROJECT_APPLICATION_STATUS_LABELS: Record<ProjectApplicationStatus,
 };
 
 export const INVESTMENT_RANGE_LABELS: Record<string, string> = {
+  "2m_10m": "USD 2 a 10 millones",
   under_10m: "Menos de USD 10 millones",
   "10m_50m": "USD 10 a 50 millones",
   "50m_100m": "USD 50 a 100 millones",

@@ -123,6 +123,21 @@ STATICFILES_DIRS = [_static_dir] if _static_dir.is_dir() else []
 MEDIA_URL = env("DJANGO_MEDIA_URL", default="/media/")
 MEDIA_ROOT = BASE_DIR / env.path("DJANGO_MEDIA_ROOT_REL", default="media")
 
+# --- Correo (Microsoft 365 en producción; ver docs/deployment/railway.md) ---
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", default="smtp.office365.com")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=15)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="CNI Honduras <no-reply@cni.hn>")
+
+# Notificaciones de «Postula tu proyecto»
+PROJECT_NOTIFY_TO = env.list("PROJECT_NOTIFY_TO", default=["asandoval@cni.hn"])
+PROJECT_MEETING_URL = env("PROJECT_MEETING_URL", default="https://meetings.hubspot.com/aida-sandoval")
+PROJECT_EMAILS_ENABLED = env.bool("PROJECT_EMAILS_ENABLED", default=True)
+
 from config.settings.storage import configure_media_storage  # noqa: E402
 
 _media_storage = configure_media_storage(env, BASE_DIR)
