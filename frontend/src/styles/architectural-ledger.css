@@ -860,7 +860,7 @@
 }
 
 .theme-architectural-ledger .al-migratory-map-plot {
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .theme-architectural-ledger .al-migratory-map-plot .js-plotly-plot,

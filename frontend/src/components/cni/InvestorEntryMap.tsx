@@ -1,20 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/src/i18n/config";
 import { facilidadesMigratoriasPageCopy } from "@/src/i18n/copy/facilidadesMigratoriasPage";
-import mapSpec from "@/src/data/investorEntryMap.json";
+import mapData from "@/src/data/investorEntryMap.json";
+import { type as t } from "@/src/lib/typography";
 import { cn } from "@/src/lib/utils";
 
 const PLOTLY_SRC = "https://cdn.plot.ly/plotly-3.3.1.min.js";
 
 type PlotlyInstance = {
-  newPlot: (
-    root: HTMLElement,
-    data: unknown,
-    layout?: unknown,
-    config?: unknown,
-  ) => Promise<void>;
+  react: (root: HTMLElement, data: unknown, layout?: unknown, config?: unknown) => Promise<void>;
   purge: (root: HTMLElement) => void;
 };
 
@@ -44,9 +40,14 @@ function loadPlotly(): Promise<PlotlyInstance> {
   });
 }
 
-type Props = {
-  locale: Locale;
+type Tone = "green" | "amber" | "red";
+
+const TONE_COLOR: Record<Tone, string> = {
+  green: "#35A963",
+  amber: "#E9A23B",
+  red: "#D64545",
 };
+const DESTINATION_COLOR = "#252A58";
 
 const MAP_CONFIG = {
   responsive: true,
@@ -56,86 +57,172 @@ const MAP_CONFIG = {
   showTips: false,
 } as const;
 
-const MAP_LAYOUT = {
-  ...mapSpec.layout,
-  dragmode: false,
-  geo: {
-    ...mapSpec.layout.geo,
-  },
-};
+const NAMES = mapData.names as Record<string, { es: string; en: string }>;
+const CATEGORIES = mapData.categories as Record<Tone, string[]>;
 
-const legendToneClass = {
-  green: "bg-[#16A34A]",
-  amber: "bg-[#F59E0B]",
-  red: "bg-[#DC2626]",
-} as const;
+const HOVER = "<b>%{customdata[0]}</b><br><span style='color:#5b6075'>%{customdata[1]}</span><extra></extra>";
+
+type Props = {
+  locale: Locale;
+};
 
 export function InvestorEntryMap({ locale }: Props) {
   const copy = facilidadesMigratoriasPageCopy[locale];
   const containerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<Tone | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  // Trazas Plotly construidas en el idioma elegido (nombres de país, categoría y tooltip).
+  const traces = useMemo(() => {
+    const layer = (locations: string[], color: string, label: string, dim: boolean) => ({
+      type: "choropleth",
+      locationmode: "ISO-3",
+      locations,
+      z: locations.map(() => 1),
+      customdata: locations.map((iso) => [NAMES[iso]?.[locale] ?? iso, label]),
+      hovertemplate: HOVER,
+      colorscale: [
+        [0, color],
+        [1, color],
+      ],
+      showscale: false,
+      showlegend: false,
+      marker: { line: { color: "#ffffff", width: 0.4 }, opacity: dim ? 0.18 : 1 },
+      hoverlabel: { bgcolor: "#ffffff", bordercolor: "#e3e5ee", font: { family: "Montserrat, sans-serif", size: 13, color: DESTINATION_COLOR } },
+    });
+
+    return [
+      ...copy.mapLegend.map((item) =>
+        layer(CATEGORIES[item.tone], TONE_COLOR[item.tone], item.label, active !== null && active !== item.tone),
+      ),
+      layer([mapData.destination], DESTINATION_COLOR, copy.mapHondurasLabel, false),
+    ];
+  }, [active, copy, locale]);
+
+  const layout = useMemo(
+    () => ({
+      geo: {
+        ...mapData.geo,
+        showcoastlines: false,
+        showcountries: true,
+        countrycolor: "#ffffff",
+        landcolor: "#eef0f5",
+        showocean: false,
+        bgcolor: "rgba(0,0,0,0)",
+        lataxis: { range: [-56, 84] },
+        projection: { type: "natural earth", scale: 1.05 },
+      },
+      margin: { l: 0, r: 0, t: 0, b: 0 },
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
+      dragmode: false,
+      autosize: true,
+    }),
+    [],
+  );
 
   useEffect(() => {
     let cancelled = false;
-
     loadPlotly()
       .then((Plotly) => {
         if (cancelled || !containerRef.current) return;
-        return Plotly.newPlot(containerRef.current, mapSpec.data, MAP_LAYOUT, MAP_CONFIG);
+        return Plotly.react(containerRef.current, traces, layout, MAP_CONFIG);
       })
       .catch(() => {
-        if (containerRef.current) {
-          containerRef.current.innerHTML =
-            locale === "es"
-              ? '<p class="p-6 text-sm text-red-700">No se pudo cargar el mapa interactivo.</p>'
-              : '<p class="p-6 text-sm text-red-700">Could not load the interactive map.</p>';
-        }
+        if (!cancelled) setFailed(true);
       });
-
     return () => {
       cancelled = true;
-      if (containerRef.current && window.Plotly) {
-        window.Plotly.purge(containerRef.current);
-      }
     };
-  }, [locale]);
+  }, [traces, layout]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    return () => {
+      if (el && window.Plotly) window.Plotly.purge(el);
+    };
+  }, []);
 
   return (
     <div className="al-migratory-map">
-      <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <header className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div className="max-w-3xl">
-          <p className="font-headline text-[10px] font-bold uppercase tracking-[0.22em] text-[#29AB85]">
-            {copy.mapEyebrow}
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-tight text-cni-primary md:text-3xl">
-            {copy.mapTitle}
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-cni-primary/70 md:text-base">{copy.mapDescription}</p>
+          <h2 className={t.h2}>{copy.mapTitle}</h2>
+          <div className={cn("mt-5", t.sectionRule)} aria-hidden />
+          <p className={cn("mt-6", t.lead)}>{copy.mapDescription}</p>
         </div>
-        <span className="inline-flex shrink-0 self-start rounded-full border border-cni-primary/10 bg-white px-4 py-2 font-headline text-[10px] font-bold uppercase tracking-[0.12em] text-cni-primary/70">
-          {copy.mapBaseline}
-        </span>
-      </div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-cni-primary/50">{copy.mapBaseline}</p>
+      </header>
 
-      <div className="overflow-hidden rounded-2xl border border-cni-primary/10 bg-white shadow-sm">
-        <div ref={containerRef} className="al-migratory-map-plot h-[520px] w-full md:h-[820px]" />
-      </div>
+      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="relative overflow-hidden rounded-2xl border border-cni-primary/10 bg-white">
+          {failed ? (
+            <p className="p-6 text-sm text-red-700">
+              {locale === "es" ? "No se pudo cargar el mapa interactivo." : "Could not load the interactive map."}
+            </p>
+          ) : null}
+          <div
+            ref={containerRef}
+            role="img"
+            aria-label={copy.mapTitle}
+            className="al-migratory-map-plot aspect-[2/1] w-full"
+          />
+        </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {copy.mapLegend.map((item) => (
-          <article
-            key={item.tone}
-            className="rounded-xl border border-cni-primary/8 bg-white p-5 shadow-sm"
+        <aside className="flex flex-col">
+          <p className="font-headline text-[10px] font-bold uppercase tracking-[0.18em] text-cni-primary/50">
+            {copy.mapFilterHint}
+          </p>
+          <ul className="mt-3 divide-y divide-cni-primary/10 border-y border-cni-primary/10">
+            {copy.mapLegend.map((item) => {
+              const isActive = active === item.tone;
+              const isDimmed = active !== null && !isActive;
+              return (
+                <li key={item.tone}>
+                  <button
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActive(isActive ? null : item.tone)}
+                    className={cn(
+                      "group flex w-full gap-4 py-5 text-left transition-opacity",
+                      isDimmed ? "opacity-45 hover:opacity-80" : "opacity-100",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "mt-1 h-3.5 w-3.5 shrink-0 rounded-full ring-4 transition",
+                        isActive ? "ring-cni-primary/15" : "ring-transparent",
+                      )}
+                      style={{ backgroundColor: TONE_COLOR[item.tone] }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="font-display text-base font-bold text-cni-primary">{item.label}</span>
+                        <span className="font-mono text-xs tabular-nums text-cni-primary/50">
+                          {CATEGORIES[item.tone].length} {copy.mapCountries}
+                        </span>
+                      </span>
+                      <span className="mt-1.5 block font-body text-sm leading-relaxed text-cni-primary/70">{item.text}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            onClick={() => setActive(null)}
+            disabled={active === null}
+            className={cn(
+              "mt-4 self-start font-headline text-[11px] font-bold uppercase tracking-[0.14em] text-[#16744F] underline-offset-4 transition hover:underline disabled:pointer-events-none disabled:opacity-0",
+            )}
           >
-            <div className="mb-2 flex items-center gap-2 font-headline text-[11px] font-bold uppercase tracking-wide text-cni-primary">
-              <span className={cn("h-3 w-3 rounded-full", legendToneClass[item.tone])} aria-hidden />
-              {item.label}
-            </div>
-            <p className="text-sm leading-relaxed text-cni-primary/70">{item.text}</p>
-          </article>
-        ))}
+            {copy.mapShowAll}
+          </button>
+          <p className="mt-auto pt-6 font-body text-xs leading-relaxed text-cni-primary/55">{copy.mapNote}</p>
+        </aside>
       </div>
-
-      <p className="mt-4 text-sm leading-relaxed text-cni-primary/60">{copy.mapNote}</p>
     </div>
   );
 }
